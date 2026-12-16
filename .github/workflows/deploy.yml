@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master ]
   schedule:
     - cron: "30 2 */3 * *"
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 20
       - name: Install deps
-        run: npm install
+        run: npm ci
       - name: Build
         run: npm run build
       - name: Add 404.html for SPA routing
