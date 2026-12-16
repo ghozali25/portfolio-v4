@@ -19,7 +19,11 @@ const Header = memo(() => (
     <p 
       className="mt-2 text-gray-400 max-w-2xl mx-auto text-base sm:text-lg flex items-center justify-center gap-2"
       data-aos="zoom-in-up"
-      data-aos-duration="800">
+      data-aos-duration="800"
+    >
+      <Sparkles className="w-5 h-5 text-purple-400" />
+      Data Analyst Expert
+      <Sparkles className="w-5 h-5 text-purple-400" />
     </p>
   </div>
 ));
@@ -121,7 +125,6 @@ const StatCard = memo(({ icon: Icon, color, value, label, description, animation
 const AboutPage = () => {
   const [aboutSummary, setAboutSummary] = useState("");
   const [cvLink, setCvLink] = useState("");
-
   // Memoized calculations
   const { totalProjects, totalCertificates, YearExperience } = useMemo(() => {
     const storedProjects = JSON.parse(localStorage.getItem("projects") || "[]");
