@@ -71,7 +71,7 @@ const Navbar = () => {
             isOpen
                 ? "bg-[#030014] opacity-100"
                 : scrolled
-                ? "bg-[#030014]/50 backdrop-blur-xl"
+                ? "bg-[#030014]/70 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] border-b border-white/5"
                 : "bg-transparent"
         }`}
     >
@@ -123,7 +123,7 @@ const Navbar = () => {
                 <div className="md:hidden">
                     <button
                         onClick={() => setIsOpen(!isOpen)}
-                        className={`relative p-2 text-[#e2d3fd] hover:text-white transition-transform duration-300 ease-in-out transform ${
+                        className={`relative p-2 active:scale-90 text-[#e2d3fd] hover:text-white transition-transform duration-300 ease-in-out transform ${
                             isOpen ? "rotate-90 scale-125" : "rotate-0 scale-100"
                         }`}
                     >
@@ -139,7 +139,7 @@ const Navbar = () => {
     
         {/* Mobile Menu Overlay */}
         <div
-            className={`md:hidden fixed inset-0 bg-[#030014] transition-all duration-300 ease-in-out ${
+            className={`md:hidden fixed inset-0 bg-[#030014] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isOpen
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-[-100%] pointer-events-none"

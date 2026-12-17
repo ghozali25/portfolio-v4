@@ -184,3 +184,35 @@ body {
 	user-select: none;
 	cursor: default;
   } */
+/* ===== Lively upgrade (2026-12-17): transform/opacity only ===== */
+@keyframes gradient-pan {
+  0%, 100% { transform: translate3d(-4%, -2%, 0) scale(1); opacity: .55; }
+  50% { transform: translate3d(4%, 3%, 0) scale(1.12); opacity: .8; }
+}
+.animate-gradient-pan { animation: gradient-pan 14s ease-in-out infinite; will-change: transform, opacity; }
+
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float-soft { animation: float-soft 6s ease-in-out infinite; }
+
+/* Press feedback for any button/link styled as button */
+button, a { -webkit-tap-highlight-color: transparent; }
+button:active { transform: scale(.97); }
+button { transition: transform .15s ease; }
+
+/* Card lift (used with Tailwind group hover) */
+.card-lift { transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease, border-color .35s ease; }
+.card-lift:hover { transform: translateY(-8px); }
+
+/* Respect reduced motion: kill decorative animation, keep content visible */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-aos] { opacity: 1 !important; transform: none !important; }
+}

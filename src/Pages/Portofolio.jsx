@@ -132,7 +132,11 @@ export default function FullWidthTabs() {
   useEffect(() => {
     // Initialize AOS once
     AOS.init({
-      once: false, // This will make animations occur only once
+      once: true,
+      offset: 60,
+      duration: 700,
+      easing: "ease-out-cubic",
+      disable: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     });
   }, [sortAscending]);
 
@@ -213,6 +217,10 @@ export default function FullWidthTabs() {
     fetchData();
   }, [fetchData]);
 
+  useEffect(() => {
+    AOS.refreshHard();
+  }, [projects.length, certificates.length, value, showAllProjects]);
+
   const toggleSort = () => {
     setSortAscending((prev) => !prev);
     // Instant UI feedback: reverse current lists
@@ -236,7 +244,7 @@ export default function FullWidthTabs() {
   const displayedCertificates = showAllCertificates ? certificates : certificates.slice(0, initialItems);
 
   return (
-    <div className="md:px-[10%] px-[5%] w-full sm:mt-0 mt-[3rem] bg-[#030014] overflow-hidden" id="Portofolio">
+    <div className="md:px-[6%] xl:px-[10%] px-[5%] w-full sm:mt-0 mt-[3rem] bg-[#030014] overflow-hidden" id="Portofolio">
       {/* Header section - unchanged */}
       <div className="text-center pb-6" data-aos="fade-up" data-aos-duration="1000">
         <h2 className="inline-block text-3xl md:text-5xl font-bold text-center mx-auto text-transparent bg-clip-text bg-gradient-to-r from-[#6366f1] to-[#a855f7]">
@@ -355,12 +363,12 @@ export default function FullWidthTabs() {
 
           <TabPanel value={value} index={0} dir={theme.direction}>
             <div className="container mx-auto flex justify-center items-center overflow-hidden">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 w-full">
                 {displayedProjects.map((project, index) => (
                   <div
                     key={project.id || index}
                     data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
-                    data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
+                    data-aos-duration="700" data-aos-delay={(index % 3) * 110}
                   >
                     <CardProject
                       Img={project.Img}
@@ -390,7 +398,7 @@ export default function FullWidthTabs() {
                   <div
                     key={index}
                     data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
-                    data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
+                    data-aos-duration="700" data-aos-delay={(index % 3) * 110}
                   >
                     <Certificate ImgSertif={certificate.Img} CredentialLink={certificate.Link} />
                   </div>
@@ -414,7 +422,7 @@ export default function FullWidthTabs() {
               <div
                 key={index}
                 data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
-                data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
+                data-aos-duration="700" data-aos-delay={(index % 3) * 110}
               >
                 <TechStackIcon TechStackIcon={stack.icon} Language={stack.language} />
               </div>
