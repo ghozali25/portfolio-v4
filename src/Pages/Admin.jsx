@@ -265,6 +265,9 @@ const Admin = () => {
   const [cvLink, setCvLink] = useState("");
   const [cvSaving, setCvSaving] = useState(false);
   const [projectImgPreview, setProjectImgPreview] = useState("");
+  // Bumping this key remounts the uncontrolled file input, clearing the
+  // previously chosen filename the browser keeps in it between saves/edits.
+  const [projectImgInputKey, setProjectImgInputKey] = useState(0);
   const [certificatePreview, setCertificatePreview] = useState("");
   const [aboutSelectedFile, setAboutSelectedFile] = useState(null);
   const [aboutPreviewUrl, setAboutPreviewUrl] = useState("");
@@ -288,12 +291,19 @@ const Admin = () => {
       if (file) {
         const url = URL.createObjectURL(file);
         setProjectImgPreview((prev) => {
-          if (prev) URL.revokeObjectURL(prev);
+          if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
           return url;
         });
       } else {
-        if (projectImgPreview) URL.revokeObjectURL(projectImgPreview);
-        setProjectImgPreview("");
+        // No new file chosen: when editing, fall back to the project's
+        // existing image preview instead of clearing it.
+        setProjectImgPreview((prev) => {
+          if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+          const current = editingProjectId
+            ? projects.find((p) => String(p.id) === String(editingProjectId))?.Img || ""
+            : "";
+          return current;
+        });
       }
     } else {
       setProjectForm((prev) => ({ ...prev, [name]: value }));
@@ -303,6 +313,11 @@ const Admin = () => {
   const resetProjectForm = () => {
     setProjectForm({ Title: "", Description: "", Link: "", Github: "", TechStack: "", Features: "", Img: null });
     setEditingProjectId(null);
+    setProjectImgPreview((prev) => {
+      if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+      return "";
+    });
+    setProjectImgInputKey((k) => k + 1);
   };
 
   const onCreateProject = async (e) => {
@@ -348,8 +363,6 @@ const Admin = () => {
 
       Swal.fire("Success", "Project created", "success");
       resetProjectForm();
-      const projInput = document.querySelector('input[name="Img"]');
-      if (projInput) projInput.value = "";
       await loadProjects();
     } catch (err) {
       console.error(err);
@@ -463,6 +476,12 @@ const Admin = () => {
       Features: (p.Features || []).join(","),
       Img: null,
     });
+    // Show the project's current image; clear any stale chosen file.
+    setProjectImgPreview((prev) => {
+      if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+      return p.Img || "";
+    });
+    setProjectImgInputKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -890,12 +909,7 @@ const Admin = () => {
           </div>
           <div className="col-span-1 md:col-span-2">
             <label className="block text-sm text-gray-300 mb-1">Image {editingProjectId ? '(kosongkan jika tidak ganti)' : ''}</label>
-            <input name="Img" type="file" accept="image/*" onChange={(e) => {
-              const file = e.target.files?.[0] || null;
-              setProjectForm({ ...projectForm, Img: file });
-              if (projectImgPreview) { URL.revokeObjectURL(projectImgPreview); }
-              if (file) setProjectImgPreview(URL.createObjectURL(file)); else setProjectImgPreview("");
-            }} className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20 file:cursor-pointer cursor-pointer" />
+            <input key={projectImgInputKey} name="Img" type="file" accept="image/*" onChange={handleProjectChange} className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20 file:cursor-pointer cursor-pointer" />
             {projectImgPreview && (
               <div className="mt-3">
                 <img src={projectImgPreview} alt="preview" className="w-48 h-32 object-cover rounded-lg border border-white/10" />
