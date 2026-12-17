@@ -369,6 +369,7 @@ export default function FullWidthTabs() {
                     key={project.id || index}
                     data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
                     data-aos-duration="700" data-aos-delay={(index % 3) * 110}
+                    className="h-full"
                   >
                     <CardProject
                       Img={project.Img}
@@ -399,6 +400,7 @@ export default function FullWidthTabs() {
                     key={index}
                     data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
                     data-aos-duration="700" data-aos-delay={(index % 3) * 110}
+                    className="h-full"
                   >
                     <Certificate ImgSertif={certificate.Img} CredentialLink={certificate.Link} />
                   </div>

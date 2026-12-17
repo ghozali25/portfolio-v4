@@ -26,17 +26,16 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
       <div className="card-lift relative h-full overflow-hidden rounded-xl bg-gradient-to-br from-slate-900/90 to-slate-800/90 backdrop-blur-lg border border-white/10 shadow-2xl hover:shadow-[0_24px_50px_-12px_rgba(168,85,247,0.45)] hover:border-purple-400/40">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-pink-500/10 opacity-50 group-hover:opacity-70 transition-opacity duration-300"></div>
     
-        <div className="relative p-5 z-10">
-          <div className="relative overflow-hidden rounded-lg flex items-center justify-center h-[180px] sm:h-[200px] md:h-[220px] lg:h-[240px]">
+        <div className="relative p-5 z-10 flex h-full flex-col">
+          <div className="relative overflow-hidden rounded-lg aspect-video w-full shrink-0">
             <img
               src={Img}
               alt={Title}
-              className="transform transition-transform duration-700 ease-out group-hover:scale-105" loading="lazy"
-              style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+              className="absolute inset-0 h-full w-full object-cover transform transition-transform duration-700 ease-out group-hover:scale-105" loading="lazy"
             />
           </div>
           
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 flex flex-1 flex-col space-y-3">
             <h3 className="text-xl font-semibold bg-gradient-to-r from-blue-200 via-purple-200 to-pink-200 bg-clip-text text-transparent">
               {Title}
             </h3>
@@ -45,7 +44,7 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
               {Description}
             </p>
             
-            <div className="pt-4 flex items-center justify-between">
+            <div className="mt-auto pt-4 flex items-center justify-between">
               {ProjectLink ? (
                 <a
                   href={ProjectLink || "#"}
@@ -76,7 +75,6 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
             </div>
           </div>
           
-          <div className="absolute inset-0 border border-white/0 group-hover:border-purple-500/50 rounded-xl transition-colors duration-300 -z-50"></div>
         </div>
       </div>
     </div>
