@@ -4,7 +4,12 @@ import { cn } from "../../lib/utils";
 // shadcn/ui Table (https://ui.shadcn.com/docs/components/table), adapted to
 // this project's slate/indigo palette. No extra dependency.
 const Table = React.forwardRef(({ className, containerClassName, ...props }, ref) => (
-  <div className={cn("relative w-full overflow-x-auto", containerClassName)}>
+  <div
+    className={cn(
+      "relative w-full overflow-auto max-h-[max(320px,calc(100dvh-340px))]",
+      containerClassName
+    )}
+  >
     <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
   </div>
 ));
@@ -45,7 +50,7 @@ const TableHead = React.forwardRef(({ className, ...props }, ref) => (
   <th
     ref={ref}
     className={cn(
-      "h-11 px-4 text-left align-middle text-xs font-semibold uppercase tracking-wider text-slate-500 [&:has([role=checkbox])]:pr-0",
+      "sticky top-0 z-10 h-11 bg-white px-4 text-left align-middle text-xs font-semibold uppercase tracking-wider text-slate-500 shadow-[inset_0_-1px_0_0_rgb(226_232_240)] [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}

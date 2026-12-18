@@ -231,7 +231,7 @@ body { background-color: #030014; }
 .admin-dark .text-slate-400 { color: #64748b !important; }
 .admin-dark .border-slate-200, .admin-dark .border-slate-100 { border-color: #1e293b !important; }
 .admin-dark input, .admin-dark textarea, .admin-dark select { background-color: #0f172a !important; color: #e2e8f0 !important; border-color: #334155 !important; }
-.admin-dark table th { color: #94a3b8 !important; }
+.admin-dark table th { color: #94a3b8 !important; background-color: #0f172a !important; box-shadow: inset 0 -1px 0 0 #1e293b !important; }
 .admin-dark table td { color: #cbd5e1 !important; }
 .admin-dark table tr { border-color: #1e293b !important; }
 .admin-dark table tbody tr:hover { background-color: #1e293b !important; }

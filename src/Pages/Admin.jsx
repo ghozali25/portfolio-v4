@@ -10,6 +10,35 @@ const paginate = (items, page) => items.slice((page - 1) * PAGE_SIZE, page * PAG
 const pageCount = (items) => Math.max(1, Math.ceil(items.length / PAGE_SIZE));
 const matches = (q, ...fields) => !q || fields.some((f) => String(f || "").toLowerCase().includes(q.toLowerCase()));
 
+const MAX_PAGE_NUMBERS = 10;
+function pageNumbers(page, total) {
+  const size = Math.min(MAX_PAGE_NUMBERS, total);
+  let start = Math.max(1, Math.min(page - Math.floor(size / 2), total - size + 1));
+  return Array.from({ length: size }, (_, i) => start + i);
+}
+
+function PageNumbers({ page, total, onPage }) {
+  return (
+    <div className="flex items-center gap-1">
+      {pageNumbers(page, total).map((n) => (
+        <button
+          key={n}
+          type="button"
+          onClick={() => onPage(n)}
+          aria-current={n === page ? "page" : undefined}
+          className={
+            n === page
+              ? "min-w-[40px] min-h-[40px] px-2 rounded-lg bg-indigo-600 text-white font-semibold transition"
+              : "min-w-[40px] min-h-[40px] px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition"
+          }
+        >
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Pagination({ page, total, count, onPage }) {
   if (count === 0) return null;
   const from = (page - 1) * PAGE_SIZE + 1;
@@ -17,9 +46,9 @@ function Pagination({ page, total, count, onPage }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pt-4 text-sm text-slate-500">
       <span>Showing {from}–{to} of {count}</span>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button type="button" disabled={page === 1} onClick={() => onPage(page - 1)} className="inline-flex items-center gap-1 px-3 min-h-[40px] rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 transition"><ChevronLeft className="w-4 h-4" /> Prev</button>
-        <span className="px-2 font-medium text-slate-700">{page} / {total}</span>
+        <PageNumbers page={page} total={total} onPage={onPage} />
         <button type="button" disabled={page === total} onClick={() => onPage(page + 1)} className="inline-flex items-center gap-1 px-3 min-h-[40px] rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 transition">Next <ChevronRight className="w-4 h-4" /></button>
       </div>
     </div>
@@ -1005,6 +1034,7 @@ const Admin = () => {
                 >
                   Prev
                 </button>
+                <PageNumbers page={safeContactsPage} total={totalContactsPages} onPage={setContactsPage} />
                 <button
                   type="button"
                   onClick={() => setContactsPage((p) => Math.min(totalContactsPages, p + 1))}
