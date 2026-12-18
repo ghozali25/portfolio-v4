@@ -97,28 +97,30 @@ const handleGithubClick = (githubLink) => {
 const ProjectDetails = ({ id }) => {
   const [project, setProject] = useState(null);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  // Banner (project.Img) berdiri sendiri: tidak pernah berubah karena gallery.
+  // Gallery punya state aktif + lightbox sendiri.
+  const [galleryActive, setGalleryActive] = useState(0);
+  const [lightbox, setLightbox] = useState(null); // { source: "banner" | "gallery", index }
 
-  // Main image first, then gallery images (deduped)
-  const images = project
-    ? [project.Img, ...(Array.isArray(project.Gallery) ? project.Gallery : [])].filter(Boolean).filter((u, i, a) => a.indexOf(u) === i)
+  const galleryImages = project
+    ? (Array.isArray(project.Gallery) ? project.Gallery : []).filter(Boolean).filter((u, i, a) => a.indexOf(u) === i && u !== project.Img)
     : [];
-  const activeImage = images[Math.min(activeIndex, Math.max(images.length - 1, 0))] || project?.Img;
+  const lightboxImages = lightbox?.source === "gallery" ? galleryImages : [project?.Img].filter(Boolean);
+  const lightboxImage = lightbox ? lightboxImages[Math.min(lightbox.index, Math.max(lightboxImages.length - 1, 0))] : null;
 
-  useEffect(() => { setActiveIndex(0); setLightboxOpen(false); }, [id]);
+  useEffect(() => { setGalleryActive(0); setLightbox(null); }, [id]);
 
   useEffect(() => {
-    if (!lightboxOpen) return;
+    if (!lightbox) return;
     const onKey = (e) => {
-      if (e.key === "Escape") setLightboxOpen(false);
-      if (e.key === "ArrowRight") setActiveIndex((i) => (i + 1) % images.length);
-      if (e.key === "ArrowLeft") setActiveIndex((i) => (i - 1 + images.length) % images.length);
+      if (e.key === "Escape") setLightbox(null);
+      if (lightboxImages.length > 1 && e.key === "ArrowRight") setLightbox((lb) => ({ ...lb, index: (lb.index + 1) % lightboxImages.length }));
+      if (lightboxImages.length > 1 && e.key === "ArrowLeft") setLightbox((lb) => ({ ...lb, index: (lb.index - 1 + lightboxImages.length) % lightboxImages.length }));
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
-  }, [lightboxOpen, images.length]);
+  }, [lightbox, lightboxImages.length]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -257,12 +259,12 @@ const ProjectDetails = ({ id }) => {
             <div className="space-y-6 md:space-y-10 animate-slideInRight">
               <div
                 className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group cursor-zoom-in"
-                onClick={() => setLightboxOpen(true)}
+                onClick={() => setLightbox({ source: "banner", index: 0 })}
                 title="Klik untuk memperbesar"
               >
                 <div className="absolute inset-0 bg-gradient-to-t from-[#030014] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
                 <img
-                  src={activeImage}
+                  src={project.Img}
                   alt={project.Title}
                   className="w-full  object-cover transform transition-transform duration-700 will-change-transform group-hover:scale-105"
                   onLoad={() => setIsImageLoaded(true)}
@@ -290,7 +292,7 @@ const ProjectDetails = ({ id }) => {
           </div>
 
           {/* Gallery full width di paling bawah */}
-            {images.length > 1 && (
+            {galleryImages.length > 0 && (
               <div className="space-y-3 mt-12 md:mt-16">
                 <h3 className="text-lg md:text-xl font-semibold text-white/90 flex items-center gap-2 md:gap-3">
                   <Layers className="w-4 h-4 md:w-5 md:h-5 text-purple-400" />
@@ -299,17 +301,17 @@ const ProjectDetails = ({ id }) => {
                 {/* Accordion Gallery (adaptasi React Bits): panel melebar saat hover/klik,
                     klik panel aktif membuka lightbox */}
                 <div className="flex gap-2 h-[320px] md:h-[420px]" onMouseLeave={() => {}}>
-                  {images.map((url, idx) => {
-                    const isActive = idx === activeIndex;
+                  {galleryImages.map((url, idx) => {
+                    const isActive = idx === galleryActive;
                     return (
                       <div
                         key={url + idx}
                         role="button"
                         tabIndex={0}
-                        onMouseEnter={() => setActiveIndex(idx)}
-                        onFocus={() => setActiveIndex(idx)}
-                        onClick={() => { if (isActive) setLightboxOpen(true); else setActiveIndex(idx); }}
-                        onKeyDown={(e) => { if (e.key === "Enter") { if (isActive) setLightboxOpen(true); else setActiveIndex(idx); } }}
+                        onMouseEnter={() => setGalleryActive(idx)}
+                        onFocus={() => setGalleryActive(idx)}
+                        onClick={() => { if (isActive) setLightbox({ source: "gallery", index: idx }); else setGalleryActive(idx); }}
+                        onKeyDown={(e) => { if (e.key === "Enter") { if (isActive) setLightbox({ source: "gallery", index: idx }); else setGalleryActive(idx); } }}
                         className={`relative overflow-hidden rounded-2xl border cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive ? "border-purple-400/60" : "border-white/10"}`}
                         style={{ flexGrow: isActive ? 5 : 1, flexBasis: 0, minWidth: isActive ? undefined : "2.5rem" }}
                         title={isActive ? "Klik untuk memperbesar" : "Klik untuk menampilkan"}
@@ -322,7 +324,7 @@ const ProjectDetails = ({ id }) => {
                         />
                         <div className={`absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent transition-opacity duration-500 ${isActive ? "opacity-100" : "opacity-40"}`} />
                         <div className={`absolute bottom-3 left-3 right-3 text-white text-sm font-medium truncate transition-all duration-500 ${isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}>
-                          {project.Title} — {idx + 1}/{images.length}
+                          {project.Title} — {idx + 1}/{galleryImages.length}
                         </div>
                         {!isActive && (
                           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-white/80 text-xs font-semibold">
@@ -339,24 +341,24 @@ const ProjectDetails = ({ id }) => {
         </div>
       </div>
 
-      {lightboxOpen && activeImage && (
+      {lightbox && lightboxImage && (
         <div
           className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setLightboxOpen(false)}
+          onClick={() => setLightbox(null)}
         >
           <button
             type="button"
-            onClick={() => setLightboxOpen(false)}
+            onClick={() => setLightbox(null)}
             className="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition"
             title="Tutup (Esc)"
           >
             <X className="w-6 h-6" />
           </button>
-          {images.length > 1 && (
+          {galleryImages.length > 0 && (
             <>
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); setActiveIndex((i) => (i - 1 + images.length) % images.length); }}
+                onClick={(e) => { e.stopPropagation(); setLightbox((lb) => ({ ...lb, index: (lb.index - 1 + lightboxImages.length) % lightboxImages.length })); }}
                 className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition"
                 title="Sebelumnya"
               >
@@ -364,19 +366,19 @@ const ProjectDetails = ({ id }) => {
               </button>
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); setActiveIndex((i) => (i + 1) % images.length); }}
+                onClick={(e) => { e.stopPropagation(); setLightbox((lb) => ({ ...lb, index: (lb.index + 1) % lightboxImages.length })); }}
                 className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition"
                 title="Berikutnya"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
               <div className="absolute bottom-5 left-1/2 -translate-x-1/2 text-white/70 text-sm bg-black/50 px-3 py-1 rounded-full">
-                {activeIndex + 1} / {images.length}
+                {lightbox.index + 1} / {lightboxImages.length}
               </div>
             </>
           )}
           <img
-            src={activeImage}
+            src={project.Img}
             alt={project.Title}
             className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl"
             onClick={(e) => e.stopPropagation()}
