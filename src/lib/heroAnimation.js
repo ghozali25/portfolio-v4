@@ -5,6 +5,7 @@ import { supabase } from "./supabaseClient";
 // (value jsonb { preset, type, url, name }). Default: animasi
 // Lottie yang sekarang. Upload sendiri (SVG/Lottie/GIF/PNG)
 // tersimpan di Storage profile-images/hero/.
+const BASE = import.meta.env.BASE_URL || "/";
 export const HERO_PRESETS = [
   {
     id: "current",
@@ -14,23 +15,44 @@ export const HERO_PRESETS = [
     url: "https://lottie.host/dd30f903-ab97-477a-857c-687a0ed0bdc3/OIFSEihm4U.lottie",
   },
   {
+    id: "animated-dashboard",
+    name: "Animated Dashboard (Moving)",
+    desc: "Animated bars and line chart dashboard",
+    type: "image",
+    url: `${BASE}hero-anim/dashboard-animated.svg`,
+  },
+  {
+    id: "animated-analytics",
+    name: "Animated Analytics (Moving)",
+    desc: "Animated donut and line chart analytics",
+    type: "image",
+    url: `${BASE}hero-anim/analytics-donut-animated.svg`,
+  },
+  {
+    id: "animated-data-analyst",
+    name: "Animated Data Analyst (Moving)",
+    desc: "Data analyst with animated growth chart",
+    type: "image",
+    url: `${BASE}hero-anim/data-analyst-animated.svg`,
+  },
+  {
     id: "undraw-dashboard",
-    name: "unDraw Dashboard",
-    desc: "Person with analytics dashboard illustration",
+    name: "unDraw Dashboard (Static)",
+    desc: "Static illustration - person with analytics dashboard",
     type: "image",
     url: "https://cdn.undraw.co/illustrations/dashboard_p93p.svg",
   },
   {
     id: "undraw-data-analysis",
-    name: "unDraw Data Analysis",
-    desc: "Data analyst with charts illustration",
+    name: "unDraw Data Analysis (Static)",
+    desc: "Static illustration - data analyst with charts",
     type: "image",
     url: "https://cdn.undraw.co/illustration/data-analysis_b7cp.svg",
   },
   {
     id: "undraw-analytics",
-    name: "unDraw Analytics",
-    desc: "Analytics charts illustration",
+    name: "unDraw Analytics (Static)",
+    desc: "Static illustration - analytics charts",
     type: "image",
     url: "https://cdn.undraw.co/illustrations/analytics_6mru.svg",
   },
