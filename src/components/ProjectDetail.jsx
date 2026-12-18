@@ -354,7 +354,7 @@ const ProjectDetails = ({ id }) => {
           >
             <X className="w-6 h-6" />
           </button>
-          {galleryImages.length > 0 && (
+          {lightboxImages.length > 1 && (
             <>
               <button
                 type="button"
@@ -378,7 +378,7 @@ const ProjectDetails = ({ id }) => {
             </>
           )}
           <img
-            src={project.Img}
+            src={lightboxImage}
             alt={project.Title}
             className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl"
             onClick={(e) => e.stopPropagation()}
