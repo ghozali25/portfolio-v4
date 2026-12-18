@@ -963,7 +963,7 @@ const Admin = () => {
             <input name="Features" value={projectForm.Features} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" placeholder="Auth,Dashboard,etc" />
           </div>
           <div className="col-span-1 md:col-span-2">
-            <label className="block text-sm font-semibold text-gray-200 mb-1">Banner <span className="font-normal text-gray-400">— gambar utama {editingProjectId ? '(kosongkan jika tidak ganti)' : ''}</span></label>
+            <label className="block text-sm font-semibold text-gray-200 mb-1">Banner</label>
             <input key={projectImgInputKey} name="Img" type="file" accept="image/*" onChange={handleProjectChange} className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20 file:cursor-pointer cursor-pointer" />
             {projectImgPreview && (
               <div className="mt-3">
@@ -972,7 +972,7 @@ const Admin = () => {
             )}
           </div>
           <div className="col-span-1 md:col-span-2 border-t border-white/10 pt-4 mt-2">
-            <label className="block text-sm font-semibold text-gray-200 mb-1">Gallery <span className="font-normal text-gray-400">— gambar tambahan, boleh pilih banyak</span></label>
+            <label className="block text-sm font-semibold text-gray-200 mb-1">Gallery</label>
             <input key={galleryInputKey} name="Gallery" type="file" accept="image/*" multiple onChange={handleGalleryChange} className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20 file:cursor-pointer cursor-pointer" />
             {(galleryExisting.length > 0 || galleryNew.length > 0) && (
               <div className="mt-3 flex flex-wrap gap-3">

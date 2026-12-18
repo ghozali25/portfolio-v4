@@ -427,7 +427,6 @@ const ProjectDetails = ({ id }) => {
                     </div>
                   )}
                 </div>
-                <p className="text-xs text-gray-500">Gambar bergeser otomatis dan berputar terus; sentuh untuk menjeda sebentar, klik gambar untuk memperbesar.</p>
               </div>
             )}
         </div>
