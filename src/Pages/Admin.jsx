@@ -10,8 +10,8 @@ import { SECTION_DEFS, DEFAULT_SITE_SETTINGS, fetchSiteSettings, saveSiteSetting
 
 // Education & Experience: struktur sama, label beda
 const RESUME_CONFIG = {
-  education: { table: "education", label: "Education", titleLabel: "Degree / Program", orgLabel: "Institution", logoLabel: "University Logo", titlePh: "S1 Teknik Informatika", orgPh: "Nama universitas / sekolah", hasGpa: true },
-  experience: { table: "experience", label: "Experience", titleLabel: "Position", orgLabel: "Company", logoLabel: "Company Logo", titlePh: "Data Analyst", orgPh: "Nama perusahaan" },
+  education: { table: "education", label: "Education", titleLabel: "Degree / Program", orgLabel: "Institution", logoLabel: "University Logo", titlePh: "Bachelor of Informatics", orgPh: "University / school name", hasGpa: true },
+  experience: { table: "experience", label: "Experience", titleLabel: "Position", orgLabel: "Company", logoLabel: "Company Logo", titlePh: "Data Analyst", orgPh: "Company name" },
 };
 
 const PAGE_SIZE = 10;
@@ -120,7 +120,7 @@ function BarChart({ data }) {
   const W = 720, H = 200, padB = 22, padT = 14;
   const bw = W / data.length;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Kunjungan per hari">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Visits per day">
       {data.map((d, i) => {
         const h = Math.max(d.count ? 4 : 1, ((H - padB - padT) * d.count) / max);
         const x = i * bw + bw * 0.18;
@@ -128,7 +128,7 @@ function BarChart({ data }) {
         return (
           <g key={d.key}>
             <rect x={x} y={y} width={bw * 0.64} height={h} rx="3" className="fill-blue-500">
-              <title>{`${d.label}: ${d.count} kunjungan`}</title>
+              <title>{`${d.label}: ${d.count} visits`}</title>
             </rect>
             {d.count > 0 && <text x={x + bw * 0.32} y={y - 4} textAnchor="middle" fontSize="10" className="fill-slate-500">{d.count}</text>}
             {(data.length <= 14 || i % 5 === 0 || i === data.length - 1) && (
@@ -145,7 +145,7 @@ function RankList({ title, icon: Icon, items, total }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
       <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-4"><Icon className="w-4 h-4 text-blue-600" /> {title}</h3>
-      {items.length === 0 ? <p className="text-sm text-slate-500">Belum ada data.</p> : (
+      {items.length === 0 ? <p className="text-sm text-slate-500">No data yet.</p> : (
         <ul className="space-y-3">
           {items.map((it) => (
             <li key={it.name}>
@@ -174,7 +174,7 @@ function DonutChart({ title, items, total }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
       <h3 className="text-sm font-semibold text-slate-800 mb-4">{title}</h3>
-      {data.length===0 ? <p className="text-sm text-slate-500">Belum ada data.</p> : (
+      {data.length===0 ? <p className="text-sm text-slate-500">No data yet.</p> : (
       <div className="flex items-center gap-5">
         <svg viewBox="0 0 140 140" className="w-[120px] h-[120px] shrink-0 -rotate-90" role="img" aria-label={title}>
           <circle cx="70" cy="70" r={R} fill="none" strokeWidth="18" className="stroke-slate-100" />
@@ -200,7 +200,7 @@ function SimpleTable({ title, head, rows }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
       <h3 className="text-sm font-semibold text-slate-800 mb-3">{title}</h3>
-      {rows.length===0 ? <p className="text-sm text-slate-500">Belum ada data.</p> : (
+      {rows.length===0 ? <p className="text-sm text-slate-500">No data yet.</p> : (
       <div className="overflow-x-auto"><table className="w-full text-sm">
         <thead><tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-400">{head.map((h,i)=><th key={h} className={`py-2 pr-3 font-medium ${i===head.length-1?"text-right":""}`}>{h}</th>)}</tr></thead>
         <tbody>{rows.map((r,i)=>(
@@ -234,12 +234,12 @@ function projectCountForTech(projects, name) {
     return arr.some((x) => techKey(x) === key);
   }).length;
 }
-function SkillBars({ title, icon: Icon, items, total, suffix = "proyek" }) {
+function SkillBars({ title, icon: Icon, items, total, suffix = "projects" }) {
   const max = Math.max(1, ...items.map((i) => i.count));
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
       <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-4"><Icon className="w-4 h-4 text-blue-600" /> {title}</h3>
-      {items.length === 0 ? <p className="text-sm text-slate-500">Belum ada data.</p> : (
+      {items.length === 0 ? <p className="text-sm text-slate-500">No data yet.</p> : (
         <ul className="space-y-3">
           {items.map((it) => (
             <li key={it.name} className="grid grid-cols-[minmax(90px,140px)_1fr_64px] items-center gap-3 text-sm">
@@ -252,7 +252,7 @@ function SkillBars({ title, icon: Icon, items, total, suffix = "proyek" }) {
           ))}
         </ul>
       )}
-      {total > 0 && <p className="mt-4 text-xs text-slate-400">Dari {total} proyek</p>}
+      {total > 0 && <p className="mt-4 text-xs text-slate-400">From {total} projects</p>}
     </div>
   );
 }
@@ -358,7 +358,7 @@ const Admin = () => {
     const password = loginForm.pass || "";
 
     if (!username || !password) {
-      Swal.fire("Login gagal", "Username dan password wajib diisi", "warning");
+      Swal.fire("Login failed", "Username and password are required", "warning");
       return;
     }
 
@@ -374,12 +374,12 @@ const Admin = () => {
 
       if (error) {
         console.error(error);
-        Swal.fire("Error", "Gagal menghubungi server auth", "error");
+        Swal.fire("Error", "Failed to contact the auth server", "error");
         return;
       }
 
       if (!data) {
-        Swal.fire("Login gagal", "Username atau password salah", "error");
+        Swal.fire("Login failed", "Incorrect username or password", "error");
         return;
       }
 
@@ -387,7 +387,7 @@ const Admin = () => {
       setIsAuthed(true);
     } catch (err) {
       console.error(err);
-      Swal.fire("Error", "Terjadi kesalahan saat login", "error");
+      Swal.fire("Error", "An error occurred while logging in", "error");
     }
   };
 
@@ -472,7 +472,7 @@ const Admin = () => {
       const isPdf = /\.pdf(\?|#|$)/i.test(cvLink || '');
       const isDrive = /https?:\/\/drive\.google\.com\//i.test(cvLink || '');
       if (!isPdf && !isDrive) {
-        Swal.fire('Format tidak valid', 'Harap masukkan tautan ke file PDF (contoh: Google Drive link ke PDF).', 'warning');
+        Swal.fire('Invalid format', 'Please enter a link to a PDF file (for example, a Google Drive link to a PDF).', 'warning');
         return;
       }
       const blob = new Blob([cvLink || ""], { type: 'text/plain' });
@@ -709,10 +709,10 @@ const Admin = () => {
       : supabase.from('projects').insert([pl]);
     let { error } = await run(payload);
     if (error && /gallery|column/i.test(error.message || "")) {
-      console.warn("Kolom Gallery belum ada di Supabase, menyimpan tanpa gallery. Jalankan SQL gallery dulu.", error.message);
+      console.warn("Gallery column does not exist in Supabase yet, saving without gallery. Run the gallery SQL first.", error.message);
       const { Gallery, ...rest } = payload;
       ({ error } = await run(rest));
-      if (!error) Swal.fire("Gallery belum tersimpan", "Project tersimpan, tapi kolom Gallery belum ada di Supabase. Jalankan SQL gallery di SQL Editor, lalu edit lagi untuk menambah gallery.", "warning");
+      if (!error) Swal.fire("Gallery not saved yet", "The project was saved, but the Gallery column does not exist in Supabase yet. Run the gallery SQL in the SQL Editor, then edit again to add the gallery.", "warning");
     }
     return error;
   };
@@ -766,7 +766,7 @@ const Admin = () => {
         Gallery,
       }, false);
       if (insErr) {
-        Swal.fire("Error", (insErr.message || "Failed to create project") + "\nHint: Pastikan RLS policy INSERT untuk tabel 'projects' sudah diizinkan untuk public.", "error");
+        Swal.fire("Error", (insErr.message || "Failed to create project") + "\nHint: Make sure the RLS INSERT policy for the 'projects' table allows public access.", "error");
         throw insErr;
       }
 
@@ -798,7 +798,7 @@ const Admin = () => {
 
       const { error: insErr } = await supabase.from('certificates').insert([{ Img: ImgUrl, Link: (certificateLink || null) }]);
       if (insErr) {
-        Swal.fire("Error", (insErr.message || "Failed to add certificate") + "\nHint: Pastikan RLS policy INSERT untuk tabel 'certificates' sudah diizinkan untuk public.", "error");
+        Swal.fire("Error", (insErr.message || "Failed to add certificate") + "\nHint: Make sure the RLS INSERT policy for the 'certificates' table allows public access.", "error");
         throw insErr;
       }
 
@@ -905,7 +905,7 @@ const Admin = () => {
     setSavingSetting(null);
     if (error) {
       setSiteSettings((prev) => ({ ...prev, [key]: !next }));
-      Swal.fire("Error", "Gagal menyimpan setting. Pastikan SQL docs/site-settings.sql sudah dijalankan di Supabase SQL Editor.", "error");
+      Swal.fire("Error", "Failed to save setting. Make sure docs/site-settings.sql has been run in the Supabase SQL Editor.", "error");
     } else {
       setSettingsMissing(false);
     }
@@ -975,7 +975,7 @@ const Admin = () => {
       payload.Gallery = await uploadGallery();
       const updErr = await saveProjectRow(payload, true);
       if (updErr) {
-        Swal.fire("Error", (updErr.message || "Failed to update project") + "\nHint: Pastikan RLS policy UPDATE untuk tabel 'projects' sudah diizinkan untuk public.", "error");
+        Swal.fire("Error", (updErr.message || "Failed to update project") + "\nHint: Make sure the RLS UPDATE policy for the 'projects' table allows public access.", "error");
         throw updErr;
       }
       Swal.fire("Updated", "Project updated", "success");
@@ -1110,8 +1110,8 @@ const Admin = () => {
   };
   const onSaveTech = async (e) => {
     e.preventDefault();
-    if (!techName.trim()) { Swal.fire("Required", "Nama tech stack wajib diisi", "warning"); return; }
-    if (!editingTechId && !techIcon) { Swal.fire("Required", "Ikon tech stack wajib diupload", "warning"); return; }
+    if (!techName.trim()) { Swal.fire("Required", "Tech stack name is required", "warning"); return; }
+    if (!editingTechId && !techIcon) { Swal.fire("Required", "Tech stack icon upload is required", "warning"); return; }
     setIsSavingTech(true);
     try {
       let iconUrl;
@@ -1135,7 +1135,7 @@ const Admin = () => {
       await loadTechStacks();
     } catch (err) {
       console.error(err);
-      Swal.fire("Error", (err.message || "Failed to save tech stack") + "\nHint: jalankan SQL docs/tech-stack.sql di Supabase SQL Editor bila tabel tech_stack belum ada.", "error");
+      Swal.fire("Error", (err.message || "Failed to save tech stack") + "\nHint: run docs/tech-stack.sql in the Supabase SQL Editor if the tech_stack table does not exist yet.", "error");
     } finally { setIsSavingTech(false); }
   };
   const deleteTech = async (t) => {
@@ -1176,7 +1176,7 @@ const Admin = () => {
   const onSaveResume = async (e, key) => {
     e.preventDefault();
     const cfg = RESUME_CONFIG[key];
-    if (!resumeForm.title.trim()) { Swal.fire("Required", `${cfg.titleLabel} wajib diisi`, "warning"); return; }
+    if (!resumeForm.title.trim()) { Swal.fire("Required", `${cfg.titleLabel} is required`, "warning"); return; }
     setIsSavingResume(true);
     try {
       let logoUrl;
@@ -1210,7 +1210,7 @@ const Admin = () => {
       await loadResume(key);
     } catch (err) {
       console.error(err);
-      Swal.fire("Error", (err.message || `Failed to save ${cfg.label}`) + "\nHint: jalankan SQL docs/education-experience.sql di Supabase SQL Editor bila tabel / kolom logo / gpa belum ada.", "error");
+      Swal.fire("Error", (err.message || `Failed to save ${cfg.label}`) + "\nHint: run docs/education-experience.sql in the Supabase SQL Editor if the table or logo/gpa columns do not exist yet.", "error");
     } finally { setIsSavingResume(false); }
   };
   const deleteResume = async (key, item) => {
@@ -1254,7 +1254,7 @@ const Admin = () => {
     if (!selectedContactIds.length) return;
     const res = await Swal.fire({
       title: 'Delete selected messages?',
-      text: `Total ${selectedContactIds.length} pesan akan dihapus.`,
+      text: `${selectedContactIds.length} messages will be deleted.`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes, delete',
@@ -1312,7 +1312,7 @@ const Admin = () => {
           <div className="md:w-1/2 bg-white text-slate-900 px-6 sm:px-10 py-8 flex items-center justify-center">
             <div className="w-full max-w-sm">
               <h2 className="text-xl sm:text-2xl font-bold leading-tight">Login</h2>
-              <p className="text-xs text-slate-500 mb-6">Masuk menggunakan akun admin yang sudah terdaftar.</p>
+              <p className="text-xs text-slate-500 mb-6">Sign in with your registered admin account.</p>
               <form onSubmit={handleLogin} className="space-y-4">
                 <div>
                   <label className="block text-xs font-medium text-slate-500 mb-1">Username</label>
@@ -1443,7 +1443,7 @@ const Admin = () => {
                 ["Users", missing ? "–" : stats.users],
                 ["Sessions", missing ? "–" : stats.sessions],
                 ["Pageviews", missing ? "–" : rows.length],
-                ["Hari Ini", missing ? "–" : viewsToday],
+                ["Today", missing ? "–" : viewsToday],
                 ["Projects", projects.length],
                 ["Certificates", certificates.length],
                 ["Clients", clients.length],
@@ -1460,25 +1460,25 @@ const Admin = () => {
                 ))}
                 <span className="ml-auto flex items-center gap-2 text-xs text-slate-500">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Realtime: <b className="text-slate-800">{missing ? "–" : rtStats.users}</b> users · <b className="text-slate-800">{missing ? "–" : rtRows.length}</b> pageviews / 30 mnt
+                  Realtime: <b className="text-slate-800">{missing ? "–" : rtStats.users}</b> users · <b className="text-slate-800">{missing ? "–" : rtRows.length}</b> pageviews / 30 min
                 </span>
               </div>
               {missing ? (
                 <div className="bg-white rounded-2xl border border-amber-200 shadow-sm p-5 text-sm text-slate-600">
-                  <p className="font-semibold text-slate-800 mb-1">Analytics pengunjung belum aktif</p>
-                  <p>Jalankan SQL di <code className="px-1 rounded bg-slate-100">docs/page-views.sql</code> sekali di Supabase SQL Editor untuk membuat tabel <code className="px-1 rounded bg-slate-100">page_views</code>.</p>
+                  <p className="font-semibold text-slate-800 mb-1">Visitor analytics is not active yet</p>
+                  <p>Run the SQL in <code className="px-1 rounded bg-slate-100">docs/page-views.sql</code> once in the Supabase SQL Editor to create the <code className="px-1 rounded bg-slate-100">page_views</code> table.</p>
                 </div>
               ) : (<>
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                  <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800"><BarChart3 className="w-4 h-4 text-blue-600" /> Kunjungan per Hari</h3>
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800"><BarChart3 className="w-4 h-4 text-blue-600" /> Visits per Day</h3>
                   <div className="flex items-center gap-1">
                     {[7,14,30].map((n)=>(
-                      <button key={n} type="button" onClick={()=>setChartDays(n)} className={chartDays===n ? "px-3 min-h-[36px] rounded-lg bg-blue-600 text-white text-sm font-medium transition" : "px-3 min-h-[36px] rounded-lg border border-slate-200 bg-white text-sm hover:bg-slate-50 transition"}>{n} hari</button>
+                      <button key={n} type="button" onClick={()=>setChartDays(n)} className={chartDays===n ? "px-3 min-h-[36px] rounded-lg bg-blue-600 text-white text-sm font-medium transition" : "px-3 min-h-[36px] rounded-lg border border-slate-200 bg-white text-sm hover:bg-slate-50 transition"}>{n} days</button>
                     ))}
                   </div>
                 </div>
-                {rows.length===0 ? <p className="text-sm text-slate-500">Belum ada kunjungan tercatat.</p> : <BarChart data={chart} />}
+                {rows.length===0 ? <p className="text-sm text-slate-500">No visits recorded yet.</p> : <BarChart data={chart} />}
               </div>
               <div className="grid md:grid-cols-3 gap-4">
                 <DonutChart title="Device" items={topCounts(rows,"device",6)} total={rows.length} />
@@ -1486,10 +1486,10 @@ const Admin = () => {
                 <DonutChart title="Country" items={topCounts(rows,"country",6)} total={rows.length} />
               </div>
               <div className="grid md:grid-cols-2 gap-4">
-                <SimpleTable title="Halaman Terpopuler" head={["Halaman","Views"]} rows={topCounts(rows,"path",8).map(i=>[<span className="truncate block max-w-[320px]" title={i.name}>{i.name}</span>, i.count])} />
+                <SimpleTable title="Top Pages" head={["Page","Views"]} rows={topCounts(rows,"path",8).map(i=>[<span className="truncate block max-w-[320px]" title={i.name}>{i.name}</span>, i.count])} />
                 <SimpleTable title="Referrer / Source" head={["Source","Views"]} rows={topCounts(rows,"referrer",8).map(i=>[i.name, i.count])} />
                 <SimpleTable title="OS" head={["OS","Views"]} rows={topCounts(rows,"os",8).map(i=>[i.name, i.count])} />
-                <SimpleTable title="Tech Stack" head={["Tech","Proyek"]} rows={techRows.slice(0,10).map(t=>[<span className="flex items-center gap-2"><img src={techIconSrc(t.icon)} alt="" loading="lazy" className="h-5 w-5 object-contain" />{t.name}</span>, t.count])} />
+                <SimpleTable title="Tech Stack" head={["Tech","Projects"]} rows={techRows.slice(0,10).map(t=>[<span className="flex items-center gap-2"><img src={techIconSrc(t.icon)} alt="" loading="lazy" className="h-5 w-5 object-contain" />{t.name}</span>, t.count])} />
               </div>
               </>)}
               </>);
@@ -1500,7 +1500,7 @@ const Admin = () => {
       <div id="contacts" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-5">Contact Messages</h2>
         {contacts.length === 0 ? (
-          <p className="text-slate-500">Belum ada pesan.</p>
+          <p className="text-slate-500">No messages yet.</p>
         ) : (
           <>
             <div className="mb-4"><SearchInput value={search.contacts} onChange={setSearchFor("contacts")} placeholder="Search messages..." /></div>
@@ -1518,7 +1518,7 @@ const Admin = () => {
                   type="button"
                   onClick={async () => {
                     if (!selectedContactIds.length) {
-                      Swal.fire('Pilih pesan', 'Silakan pilih minimal satu pesan terlebih dahulu.', 'info');
+                      Swal.fire('Select messages', 'Please select at least one message first.', 'info');
                       return;
                     }
                     try {
@@ -1577,10 +1577,10 @@ const Admin = () => {
                       />
                     </TableHead>
                     <TableHead>Tanggal</TableHead>
-                    <TableHead>Nama</TableHead>
+                    <TableHead>Name</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Pesan</TableHead>
+                    <TableHead>Message</TableHead>
                     <TableHead className="text-right">Action</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -1604,8 +1604,8 @@ const Admin = () => {
                       </TableCell>
                       <TableCell className="align-top">
                         {c.is_read
-                          ? <Badge variant="success">Sudah dibaca</Badge>
-                          : <Badge variant="warning">Belum dibaca</Badge>}
+                          ? <Badge variant="success">Read</Badge>
+                          : <Badge variant="warning">Unread</Badge>}
                       </TableCell>
                       <TableCell className="whitespace-pre-wrap align-top min-w-[200px]">
                         {c.message}
@@ -1687,13 +1687,13 @@ const Admin = () => {
                 {galleryExisting.map((url) => (
                   <div key={url} className="relative">
                     <img src={url} alt="gallery" className="w-32 h-24 object-cover rounded-lg border border-slate-200" />
-                    <button type="button" onClick={() => removeGalleryExisting(url)} title="Hapus dari gallery" className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 text-white text-sm leading-none hover:bg-red-500">×</button>
+                    <button type="button" onClick={() => removeGalleryExisting(url)} title="Remove from gallery" className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 text-white text-sm leading-none hover:bg-red-500">×</button>
                   </div>
                 ))}
                 {galleryNew.map((g, idx) => (
                   <div key={g.preview} className="relative">
-                    <img src={g.preview} alt="gallery baru" className="w-32 h-24 object-cover rounded-lg border border-blue-400/50" />
-                    <button type="button" onClick={() => removeGalleryNew(idx)} title="Batalkan gambar ini" className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 text-white text-sm leading-none hover:bg-red-500">×</button>
+                    <img src={g.preview} alt="new gallery image" className="w-32 h-24 object-cover rounded-lg border border-blue-400/50" />
+                    <button type="button" onClick={() => removeGalleryNew(idx)} title="Cancel this image" className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 text-white text-sm leading-none hover:bg-red-500">×</button>
                   </div>
                 ))}
               </div>
@@ -1762,7 +1762,7 @@ const Admin = () => {
               ))}
             </TableBody>
           </Table>
-          {filteredProjects.length === 0 && <p className="text-slate-500 py-4">{projects.length === 0 ? "Belum ada project." : "Tidak ada project yang cocok."}</p>}
+          {filteredProjects.length === 0 && <p className="text-slate-500 py-4">{projects.length === 0 ? "No projects yet." : "No matching projects."}</p>}
         <Pagination page={Math.min(listPage.projects, pageCount(filteredProjects))} total={pageCount(filteredProjects)} count={filteredProjects.length} onPage={setPageFor("projects")} />
       </div>
       </>)}
@@ -1804,7 +1804,7 @@ const Admin = () => {
                 const el = document.getElementById('about-photo-input');
                 if (el) el.click();
               }} className="px-5 min-h-[44px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition" disabled={aboutUploading}>
-                Pilih File
+                Choose File
               </button>
               <button onClick={() => uploadAboutPhoto(aboutSelectedFile)} className="px-5 min-h-[44px] rounded-xl bg-gradient-to-r from-[#2563eb] to-[#14b8a6] text-white disabled:opacity-60 active:scale-[.98] transition" disabled={aboutUploading || !aboutSelectedFile}>
                 {aboutUploading ? 'Uploading...' : 'Upload / Replace'}
@@ -1823,7 +1823,7 @@ const Admin = () => {
         <textarea
           rows={8}
           className="w-full p-3 min-h-[220px] resize-y leading-relaxed text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition"
-          placeholder="Tulis ringkasan About..."
+          placeholder="Write the About summary..."
           value={aboutSummary}
           onChange={(e)=>setAboutSummary(e.target.value)}
         />
@@ -1966,7 +1966,7 @@ const Admin = () => {
             ))}
           </TableBody>
         </Table>
-        {filteredClients.length === 0 && <p className="text-slate-500 py-4">{clients.length === 0 ? "Belum ada client." : "Tidak ada client yang cocok."}</p>}
+        {filteredClients.length === 0 && <p className="text-slate-500 py-4">{clients.length === 0 ? "No clients yet." : "No matching clients."}</p>}
         <Pagination page={Math.min(listPage.clients, pageCount(filteredClients))} total={pageCount(filteredClients)} count={filteredClients.length} onPage={setPageFor("clients")} />
       </div>
       </>)}
@@ -2075,7 +2075,7 @@ const Admin = () => {
             ))}
           </TableBody>
         </Table>
-        {filteredCertificates.length === 0 && <p className="text-slate-500 py-4">{certificates.length === 0 ? "Belum ada certificate." : "Tidak ada certificate yang cocok."}</p>}
+        {filteredCertificates.length === 0 && <p className="text-slate-500 py-4">{certificates.length === 0 ? "No certificates yet." : "No matching certificates."}</p>}
         <Pagination page={Math.min(listPage.certificates, pageCount(filteredCertificates))} total={pageCount(filteredCertificates)} count={filteredCertificates.length} onPage={setPageFor("certificates")} />
       </div>
       </>)}
@@ -2123,7 +2123,7 @@ const Admin = () => {
         </div>
         {techStackMissing && (
           <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-slate-600">
-            Tabel <code className="px-1 rounded bg-white">tech_stack</code> belum ada — daftar di bawah masih seed awal. Jalankan SQL <code className="px-1 rounded bg-white">docs/tech-stack.sql</code> sekali di Supabase SQL Editor, sesudah itu CRUD di sini langsung mengubah halaman publik.
+            The <code className="px-1 rounded bg-white">tech_stack</code> table does not exist yet — the list below is still the initial seed. Run the SQL in <code className="px-1 rounded bg-white">docs/tech-stack.sql</code> once in the Supabase SQL Editor; after that, CRUD here updates the public page directly.
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -2148,7 +2148,7 @@ const Admin = () => {
                     <span className="font-medium text-slate-800 truncate">{t.name}</span>
                   </div>
                 </TableCell>
-                <TableCell><Badge variant="outline">{projectCountForTech(projects, t.name)} proyek</Badge></TableCell>
+                <TableCell><Badge variant="outline">{projectCountForTech(projects, t.name)} projects</Badge></TableCell>
                 <TableCell className="text-slate-500">{t.sort_order ?? "—"}</TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-2">
@@ -2160,7 +2160,7 @@ const Admin = () => {
             ))}
           </TableBody>
         </Table>
-        {filteredTechStacks.length === 0 && <p className="text-slate-500 py-4">Tidak ada tech stack yang cocok.</p>}
+        {filteredTechStacks.length === 0 && <p className="text-slate-500 py-4">No matching tech stack entries.</p>}
         <Pagination page={Math.min(listPage.techstack, pageCount(filteredTechStacks))} total={pageCount(filteredTechStacks)} count={filteredTechStacks.length} onPage={setPageFor("techstack")} />
       </div>
       </>)}
@@ -2214,7 +2214,7 @@ const Admin = () => {
           </div>
           <div className="md:col-span-2">
             <label className="block text-sm text-slate-600 mb-1">Description</label>
-            <textarea rows={6} value={resumeForm.description} onChange={(e)=>setResumeForm({...resumeForm, description:e.target.value})} className={`${inputCls} min-h-[160px] resize-y leading-relaxed`} placeholder="Deskripsi singkat..." />
+            <textarea rows={6} value={resumeForm.description} onChange={(e)=>setResumeForm({...resumeForm, description:e.target.value})} className={`${inputCls} min-h-[160px] resize-y leading-relaxed`} placeholder="Short description..." />
           </div>
           <div className="md:col-span-2">
             <button type="submit" disabled={isSavingResume} className="relative px-6 py-3 min-h-[48px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition">
@@ -2234,7 +2234,7 @@ const Admin = () => {
         </div>
         {resumeData[key].missing && (
           <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-slate-600">
-            Tabel <code className="px-1 rounded bg-white">{cfg.table}</code> belum ada. Jalankan SQL <code className="px-1 rounded bg-white">docs/education-experience.sql</code> sekali di Supabase SQL Editor, sesudah itu CRUD di sini langsung tampil sebagai timeline di halaman publik.
+            The <code className="px-1 rounded bg-white">{cfg.table}</code> table does not exist yet. Run the SQL in <code className="px-1 rounded bg-white">docs/education-experience.sql</code> once in the Supabase SQL Editor; after that, CRUD here appears directly as the timeline on the public page.
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -2277,21 +2277,21 @@ const Admin = () => {
             ))}
           </TableBody>
         </Table>
-        {items.length === 0 && <p className="text-slate-500 py-4">{all.length === 0 ? `Belum ada ${cfg.label.toLowerCase()}. Klik Add ${cfg.label} untuk mengisi.` : `Tidak ada ${cfg.label.toLowerCase()} yang cocok.`}</p>}
+        {items.length === 0 && <p className="text-slate-500 py-4">{all.length === 0 ? `No ${cfg.label.toLowerCase()} entries yet. Click Add ${cfg.label} to add one.` : `No matching ${cfg.label.toLowerCase()} entries.`}</p>}
         <Pagination page={Math.min(listPage[key], pageCount(items))} total={pageCount(items)} count={items.length} onPage={setPageFor(key)} />
       </div>
         );
       })()}
             {activeSection === "settings" && (
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-                <h2 className="text-lg font-semibold text-slate-800">Tampilkan di Front End</h2>
-                <p className="text-sm text-slate-500 mt-1">Aktif = seksi tampil di halaman publik, nonaktif = disembunyikan. Perubahan langsung tersimpan.</p>
+                <h2 className="text-lg font-semibold text-slate-800">Show on Front End</h2>
+                <p className="text-sm text-slate-500 mt-1">On = the section is shown on the public page, off = hidden. Changes are saved immediately.</p>
                 {settingsMissing && (
                   <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-slate-600">
-                    Tabel <code className="px-1 rounded bg-white">site_settings</code> belum ada. Jalankan SQL <code className="px-1 rounded bg-white">docs/site-settings.sql</code> sekali di Supabase SQL Editor, sesudah itu toggle di sini langsung berlaku di halaman publik.
+                    The <code className="px-1 rounded bg-white">site_settings</code> table does not exist yet. Run the SQL in <code className="px-1 rounded bg-white">docs/site-settings.sql</code> once in the Supabase SQL Editor; after that, the toggles here apply directly to the public page.
                   </div>
                 )}
-                {["Seksi Halaman", "Tab Portfolio"].map((group) => (
+                {["Page Sections", "Portfolio Tabs"].map((group) => (
                   <div key={group} className="mt-6">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 pb-2">{group}</p>
                     <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
@@ -2303,12 +2303,12 @@ const Admin = () => {
                               <p className="text-sm font-medium text-slate-800">{d.label}</p>
                               <p className="text-xs text-slate-500">{d.desc}</p>
                             </div>
-                            <span className={`text-xs font-semibold ${on ? "text-teal-600" : "text-slate-400"}`}>{on ? "Tampil" : "Sembunyi"}</span>
+                            <span className={`text-xs font-semibold ${on ? "text-teal-600" : "text-slate-400"}`}>{on ? "Shown" : "Hidden"}</span>
                             <button
                               type="button"
                               role="switch"
                               aria-checked={on}
-                              aria-label={`${d.label}: ${on ? "tampil" : "sembunyi"}`}
+                              aria-label={`${d.label}: ${on ? "shown" : "hidden"}`}
                               disabled={savingSetting === d.key}
                               onClick={() => toggleSiteSetting(d.key)}
                               className={`relative shrink-0 w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${on ? "bg-gradient-to-r from-blue-600 to-teal-500" : "bg-slate-200"}`}

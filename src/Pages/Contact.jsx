@@ -210,7 +210,7 @@ const ContactPage = ({ showContact = true, showClients = true }) => {
               <p className="text-slate-400 max-w-2xl mx-auto text-sm md:text-base mt-2">Brands and teams I’ve collaborated with.</p>
             </div>
             {clients.length === 0 ? (
-              <p className="text-gray-400">Belum ada data client.</p>
+              <p className="text-gray-400">No client data yet.</p>
             ) : (
               <div className="relative w-full overflow-hidden marquee-wrapper">
                 <div className="animate-marquee marquee-track">

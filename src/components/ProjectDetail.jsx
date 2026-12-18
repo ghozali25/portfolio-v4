@@ -71,7 +71,7 @@ const ProjectStats = ({ project }) => {
         </div>
         <div className="flex-grow">
           <div className="text-lg md:text-xl font-semibold text-teal-200">{featuresCount}</div>
-          <div className="text-[10px] md:text-xs text-gray-400">Fitur Utama</div>
+          <div className="text-[10px] md:text-xs text-gray-400">Key Features</div>
         </div>
       </div>
     </div>
@@ -83,8 +83,8 @@ const handleGithubClick = (githubLink) => {
     Swal.fire({
       icon: 'info',
       title: 'Source Code Private',
-      text: 'Maaf, source code untuk proyek ini bersifat privat.',
-      confirmButtonText: 'Mengerti',
+      text: 'Sorry, the source code for this project is private.',
+      confirmButtonText: 'Got it',
       confirmButtonColor: '#3085d6',
       background: '#020617',
       color: '#ffffff'
@@ -306,7 +306,7 @@ const ProjectDetails = ({ id }) => {
               <div
                 className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group cursor-zoom-in"
                 onClick={() => setLightbox({ source: "banner", index: 0 })}
-                title="Klik untuk memperbesar"
+                title="Click to enlarge"
               >
                 <div className="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
                 <img
@@ -318,7 +318,7 @@ const ProjectDetails = ({ id }) => {
                 <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/10 transition-colors duration-300 rounded-2xl pointer-events-none" />
               </div>
 
-              {/* Fitur Utama */}
+              {/* Key Features */}
               <div className="bg-white/[0.02] backdrop-blur-xl rounded-2xl p-8 border border-white/10 space-y-6 hover:border-white/20 transition-colors duration-300 group">
                 <h3 className="text-xl font-semibold text-white/90 flex items-center gap-3">
                   <Star className="w-5 h-5 text-yellow-400 group-hover:rotate-[20deg] transition-transform duration-300" />
@@ -369,7 +369,7 @@ const ProjectDetails = ({ id }) => {
                             draggable={false}
                             onClick={() => setLightbox({ source: "gallery", index: galleryActive })}
                             className="w-full h-full object-cover object-top cursor-zoom-in select-none"
-                            title="Klik untuk memperbesar"
+                            title="Click to enlarge"
                           />
                         </div>
                       ))}
@@ -378,7 +378,7 @@ const ProjectDetails = ({ id }) => {
                       <>
                         <button
                           type="button"
-                          aria-label="Sebelumnya"
+                          aria-label="Previous"
                           onClick={() => setGalleryPos((pos) => Math.max(0, pos - 1))}
                           className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur border border-white/20 text-white flex items-center justify-center transition"
                         >
@@ -386,7 +386,7 @@ const ProjectDetails = ({ id }) => {
                         </button>
                         <button
                           type="button"
-                          aria-label="Berikutnya"
+                          aria-label="Next"
                           onClick={() => setGalleryPos((pos) => Math.min(galleryImages.length + 1, pos + 1))}
                           className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur border border-white/20 text-white flex items-center justify-center transition"
                         >
@@ -419,7 +419,7 @@ const ProjectDetails = ({ id }) => {
                           data-thumb={idx}
                           onClick={() => setGalleryPos(idx + 1)}
                           className={`relative shrink-0 w-24 md:w-28 aspect-video rounded-lg overflow-hidden transition-all duration-300 ${idx === galleryActive ? "ring-2 ring-teal-400 ring-offset-2 ring-offset-[#020617] opacity-100" : "opacity-45 hover:opacity-90"}`}
-                          title={`Gambar ${idx + 1}`}
+                          title={`Image ${idx + 1}`}
                         >
                           <img src={url} alt={`${project.Title} thumbnail ${idx + 1}`} loading="lazy" decoding="async" draggable={false} className="w-full h-full object-cover object-top" />
                         </button>
@@ -441,7 +441,7 @@ const ProjectDetails = ({ id }) => {
             type="button"
             onClick={() => setLightbox(null)}
             className="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition"
-            title="Tutup (Esc)"
+            title="Close (Esc)"
           >
             <X className="w-6 h-6" />
           </button>
@@ -451,7 +451,7 @@ const ProjectDetails = ({ id }) => {
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setLightbox((lb) => ({ ...lb, index: (lb.index - 1 + lightboxImages.length) % lightboxImages.length })); }}
                 className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition"
-                title="Sebelumnya"
+                title="Previous"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
@@ -459,7 +459,7 @@ const ProjectDetails = ({ id }) => {
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setLightbox((lb) => ({ ...lb, index: (lb.index + 1) % lightboxImages.length })); }}
                 className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition"
-                title="Berikutnya"
+                title="Next"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>

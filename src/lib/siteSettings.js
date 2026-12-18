@@ -5,15 +5,15 @@ import { supabase } from "./supabaseClient";
 // (key-value). Default semua tampil; sebelum SQL dijalankan / tabel
 // belum ada, halaman publik tetap tampil penuh seperti semula.
 export const SECTION_DEFS = [
-  { key: "hero", label: "Hero (Home)", desc: "Seksi pembuka paling atas", group: "Seksi Halaman" },
-  { key: "about", label: "About", desc: "Tentang saya + statistik", group: "Seksi Halaman" },
-  { key: "portfolio", label: "Portfolio", desc: "Portfolio Showcase (semua tab)", group: "Seksi Halaman" },
-  { key: "experience", label: "Experience", desc: "Timeline pengalaman kerja", group: "Seksi Halaman" },
-  { key: "education", label: "Education", desc: "Timeline pendidikan", group: "Seksi Halaman" },
-  { key: "clients", label: "Clients", desc: "Kartu Our Clients di seksi Contact", group: "Seksi Halaman" },
-  { key: "contact", label: "Contact", desc: "Formulir Get in Touch", group: "Seksi Halaman" },
-  { key: "certificates_tab", label: "Tab Certificates", desc: "Tab sertifikat di Portfolio", group: "Tab Portfolio" },
-  { key: "tech_stack_tab", label: "Tab Tech Stack", desc: "Tab tech stack di Portfolio", group: "Tab Portfolio" },
+  { key: "hero", label: "Hero (Home)", desc: "Opening section at the top", group: "Page Sections" },
+  { key: "about", label: "About", desc: "About me and statistics", group: "Page Sections" },
+  { key: "portfolio", label: "Portfolio", desc: "Portfolio Showcase (all tabs)", group: "Page Sections" },
+  { key: "experience", label: "Experience", desc: "Work experience timeline", group: "Page Sections" },
+  { key: "education", label: "Education", desc: "Education timeline", group: "Page Sections" },
+  { key: "clients", label: "Clients", desc: "Our Clients card in the Contact section", group: "Page Sections" },
+  { key: "contact", label: "Contact", desc: "Get in Touch form", group: "Page Sections" },
+  { key: "certificates_tab", label: "Certificates Tab", desc: "Certificates tab in Portfolio", group: "Portfolio Tabs" },
+  { key: "tech_stack_tab", label: "Tech Stack Tab", desc: "Tech Stack tab in Portfolio", group: "Portfolio Tabs" },
 ];
 
 export const DEFAULT_SITE_SETTINGS = Object.fromEntries(

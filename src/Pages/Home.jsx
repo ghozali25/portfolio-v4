@@ -12,7 +12,7 @@ const MainTitle = memo(() => (
       <span className="relative inline-block">
         <span className="absolute -inset-2 bg-gradient-to-r from-[#2563eb] to-[#14b8a6] blur-2xl opacity-20"></span>
         <span className="relative bg-gradient-to-r from-white via-blue-100 to-teal-200 bg-clip-text text-transparent">
-          Hallo,
+          Hello,
         </span>
       </span>
       <br />
