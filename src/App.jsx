@@ -22,7 +22,7 @@ const LandingPage = ({ showWelcome, setShowWelcome }) => {
         )}
       </AnimatePresence>
 
-      {!showWelcome && (
+      {true && (
         <>
           <Navbar />
           <Suspense

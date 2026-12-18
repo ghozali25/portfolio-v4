@@ -375,7 +375,7 @@ const ProjectDetails = ({ id }) => {
                           className={`relative shrink-0 w-24 h-16 md:w-32 md:h-20 rounded-xl overflow-hidden border-2 transition-all duration-300 ${idx === galleryActive ? "border-purple-400 opacity-100" : "border-white/10 opacity-50 hover:opacity-90"}`}
                           title={`Gambar ${idx + 1}`}
                         >
-                          <img src={url} alt={`${project.Title} thumbnail ${idx + 1}`} loading="lazy" className="w-full h-full object-cover" />
+                          <img src={url} alt={`${project.Title} thumbnail ${idx + 1}`} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                         </button>
                       ))}
                     </div>

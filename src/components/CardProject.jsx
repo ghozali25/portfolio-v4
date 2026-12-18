@@ -31,7 +31,7 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
             <img
               src={Img}
               alt={Title}
-              className="absolute inset-0 h-full w-full object-cover transform transition-transform duration-700 ease-out group-hover:scale-105" loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover transform transition-transform duration-700 ease-out group-hover:scale-105" loading="lazy" decoding="async"
             />
           </div>
           

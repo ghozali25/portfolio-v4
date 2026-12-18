@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, memo } from "react"
 import { Github, Linkedin, Mail, ExternalLink, Instagram, Sparkles } from "lucide-react"
-import { DotLottieReact } from '@lottiefiles/dotlottie-react'
+const DotLottieReact = React.lazy(() => import('@lottiefiles/dotlottie-react').then(m => ({ default: m.DotLottieReact })))
 import AOS from 'aos'
 import 'aos/dist/aos.css'
 
@@ -207,7 +207,7 @@ const Home = () => {
                 <div className={`relative z-10 w-full opacity-90 transform transition-transform duration-500 ${
                   isHovering ? "scale-105" : "scale-100"
                 }`}>
-                  <DotLottieReact {...lottieOptions} />
+                  <React.Suspense fallback={null}><DotLottieReact {...lottieOptions} /></React.Suspense>
                 </div>
 
                 <div className={`absolute inset-0 pointer-events-none transition-all duration-700 ${

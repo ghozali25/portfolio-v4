@@ -54,12 +54,13 @@ const WelcomeScreen = ({ onLoadingComplete }) => {
       mirror: false,
     });
 
+    const mobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const timer = setTimeout(() => {
       setIsLoading(false);
       setTimeout(() => {
         onLoadingComplete?.();
-      }, 1000);
-    }, 4000);
+      }, mobile ? 500 : 800);
+    }, mobile ? 1600 : 2600);
     
     return () => clearTimeout(timer);
   }, [onLoadingComplete]);
@@ -93,7 +94,7 @@ const WelcomeScreen = ({ onLoadingComplete }) => {
     <AnimatePresence>
       {isLoading && (
         <motion.div
-          className="fixed inset-0 bg-[#030014]"
+          className="fixed inset-0 z-50 bg-[#030014]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit="exit"
