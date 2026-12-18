@@ -3,7 +3,6 @@ import { supabase } from "../lib/supabaseClient"
 import { FileText, Code, Award, Globe, ArrowUpRight, Sparkles, UserCheck } from "lucide-react"
 import AOS from 'aos'
 import 'aos/dist/aos.css'
-import ResumeTimeline from "../components/ResumeTimeline"
 
 // Memoized Components
 const Header = memo(() => (
@@ -302,9 +301,6 @@ const AboutPage = () => {
             ))}
           </div>
         </a>
-
-        {/* Experience & Education timeline (dinamis dari admin) */}
-        <ResumeTimeline />
       </div>
 
       <style>{`

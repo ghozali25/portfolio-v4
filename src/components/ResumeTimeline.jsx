@@ -61,7 +61,7 @@ function Timeline({ title, icon: Icon, items }) {
                     {(item.organization || item.logo) && (
                       <div className={`mt-2 flex items-center gap-3 ${left ? "md:flex-row-reverse" : ""}`}>
                         {item.logo && (
-                          <img src={item.logo} alt={item.organization || title} loading="lazy" className="h-14 w-14 shrink-0 object-contain rounded-full bg-white p-1.5 border border-white/20 shadow-sm" />
+                          <img src={item.logo} alt={item.organization || title} loading="lazy" className="h-14 w-14 shrink-0 object-cover rounded-full bg-white border border-white/20 shadow-sm" />
                         )}
                         {item.organization && (
                           <p className="font-medium text-teal-400">{item.organization}</p>
@@ -101,7 +101,10 @@ export default function ResumeTimeline() {
   if (!education.length && !experience.length) return null;
 
   return (
-    <div className="w-full mx-auto">
+    <div
+      className="w-full mx-auto text-white overflow-hidden px-[5%] lg:px-[10%] pb-[5%]"
+      id="Resume"
+    >
       <Timeline title="Experience" icon={Briefcase} items={experience} />
       <Timeline title="Education" icon={GraduationCap} items={education} />
     </div>

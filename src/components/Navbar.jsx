@@ -10,6 +10,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
         { href: "#Home", label: "Home" },
         { href: "#About", label: "About" },
         { href: "#Portofolio", label: "Portofolio" },
+        { href: "#Resume", label: "Resume" },
         { href: "#Contact", label: "Contact" },
     ];
 
