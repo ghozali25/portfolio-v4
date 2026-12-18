@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
 import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut } from "lucide-react";
@@ -12,10 +12,14 @@ const Admin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("dashboard");
+  const contentRef = useRef(null);
+  const scrollContentTop = () => contentRef.current?.scrollTo({ top: 0 });
   const goSection = (id) => {
     setActiveSection(id);
     setSidebarOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Each menu is its own view; only the content container scrolls,
+    // the sidebar never moves.
+    requestAnimationFrame(scrollContentTop);
   };
 
   useEffect(() => {
@@ -69,7 +73,7 @@ const Admin = () => {
     setCertificateImg(null);
     if (certificatePreview && certificatePreview.startsWith("blob:")) URL.revokeObjectURL(certificatePreview);
     setCertificatePreview(c.Img || "");
-    document.getElementById('certificates')?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollContentTop();
   };
 
   const saveEditCertificate = async (e) => {
@@ -548,7 +552,7 @@ const Admin = () => {
     setGalleryExisting(Array.isArray(p.Gallery) ? p.Gallery.filter(Boolean) : []);
     setGalleryNew((prev) => { prev.forEach((g) => g.preview && URL.revokeObjectURL(g.preview)); return []; });
     setGalleryInputKey((k) => k + 1);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollContentTop();
   };
 
   const saveEditProject = async (e) => {
@@ -635,7 +639,7 @@ const Admin = () => {
     if (clientPreview && clientPreview.startsWith("blob:")) URL.revokeObjectURL(clientPreview);
     setClientPreview(c.Img || "");
     const input = document.getElementById('client-input'); if (input) input.value = "";
-    document.getElementById('clients')?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollContentTop();
   };
 
   const resetClientForm = () => {
@@ -739,7 +743,7 @@ const Admin = () => {
   };
 
   return (
-    <div className={isAuthed ? "min-h-screen bg-slate-100 text-slate-800" : "min-h-screen bg-gradient-to-br from-[#4c1d95] via-[#312e81] to-[#1e1b4b] text-white px-3 sm:px-8 py-6 sm:py-10 flex items-center justify-center"}>
+    <div className={isAuthed ? "h-screen overflow-hidden bg-slate-100 text-slate-800" : "min-h-screen bg-gradient-to-br from-[#4c1d95] via-[#312e81] to-[#1e1b4b] text-white px-3 sm:px-8 py-6 sm:py-10 flex items-center justify-center"}>
       {!isAuthed ? (
         <div className="w-full max-w-5xl bg-white/10 backdrop-blur-2xl rounded-3xl shadow-[0_24px_80px_rgba(15,23,42,0.9)] border border-white/10 overflow-hidden flex flex-col md:flex-row">
           {/* Left welcome panel */}
@@ -823,9 +827,9 @@ const Admin = () => {
           </div>
         </div>
       ) : (
-      <div className="flex min-h-screen">
+      <div className="flex h-screen overflow-hidden">
         {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" onClick={() => setSidebarOpen(false)} />}
-        <aside className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <aside className={`fixed inset-y-0 left-0 z-40 w-64 h-screen shrink-0 bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="flex items-center justify-between px-6 h-16 border-b border-slate-100">
             <span className="text-lg font-bold text-slate-800">HiddenLab</span>
             <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden p-2 rounded-lg hover:bg-slate-100" aria-label="Close menu"><X className="w-5 h-5" /></button>
@@ -855,8 +859,8 @@ const Admin = () => {
           </div>
         </aside>
 
-        <div className="flex-1 min-w-0 flex flex-col">
-          <header className="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center gap-3">
+        <div className="flex-1 min-w-0 h-screen overflow-hidden flex flex-col lg:ml-64">
+          <header className="shrink-0 z-20 h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center gap-3">
             <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg border border-slate-200 hover:bg-slate-50" aria-label="Open menu"><Menu className="w-5 h-5" /></button>
             <h1 className="text-lg sm:text-xl font-semibold text-slate-800 flex-1 truncate">Admin Panel</h1>
             <div className="relative p-2 rounded-full border border-slate-200 text-slate-500">
@@ -866,7 +870,8 @@ const Admin = () => {
             <button onClick={handleLogout} className="hidden sm:inline-flex items-center gap-2 px-4 min-h-[40px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"><LogOut className="w-4 h-4" /> Logout</button>
           </header>
 
-          <main id="dashboard" className="w-full max-w-[1400px] mx-auto p-4 sm:p-6 space-y-6 scroll-mt-20">
+          <main ref={contentRef} className="flex-1 overflow-y-auto w-full"><div className="w-full max-w-[1400px] mx-auto p-4 sm:p-6 space-y-6">
+            {activeSection === "dashboard" && (<>
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
               {[
                 { label: "Projects", value: projects.length, icon: Briefcase },
@@ -883,7 +888,9 @@ const Admin = () => {
                 </div>
               ))}
             </div>
+            </>)}
 
+      {activeSection === "contacts" && (<>
       {/* Contacts / Messages */}
       <div id="contacts" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-5">Contact Messages</h2>
@@ -1021,6 +1028,9 @@ const Admin = () => {
         )}
       </div>
 
+      </>)}
+
+      {activeSection === "projects" && (<>
       {/* Project Form */}
       <div id="projects" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-5">{editingProjectId ? 'Edit Project' : 'Create Project'}</h2>
@@ -1139,6 +1149,9 @@ const Admin = () => {
           {projects.length === 0 && <p className="text-slate-500 py-4">Belum ada project.</p>}
       </div>
 
+      </>)}
+
+      {activeSection === "about" && (<>
       {/* About Photo */}
       <div id="about" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-5">About Photo</h2>
@@ -1247,6 +1260,9 @@ const Admin = () => {
         </div>
       </div>
 
+      </>)}
+
+      {activeSection === "clients" && (<>
       {/* Clients Form */}
       <div id="clients" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-5">{editingClientId ? 'Edit Client' : 'Add Client'}</h2>
@@ -1326,6 +1342,9 @@ const Admin = () => {
         {clients.length === 0 && <p className="text-slate-500 py-4">Belum ada client.</p>}
       </div>
 
+      </>)}
+
+      {activeSection === "certificates" && (<>
       {/* Certificate Form */}
       <div id="certificates" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-5">{editingCertificateId ? 'Edit Certificate' : 'Add Certificate'}</h2>
@@ -1421,7 +1440,8 @@ const Admin = () => {
         </Table>
         {certificates.length === 0 && <p className="text-slate-500 py-4">Belum ada certificate.</p>}
       </div>
-          </main>
+      </>)}
+          </div></main>
         </div>
       </div>
       )}
