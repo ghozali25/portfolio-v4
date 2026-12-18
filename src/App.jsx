@@ -96,10 +96,14 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settin
             fallback={<Skeleton label="Loading experience..." />}
           >
             <AnimatedBackground />
-            {settings.hero && <Home />}
-            {settings.tech_marquee && (
-              <Suspense fallback={null}><TechMarquee /></Suspense>
-            )}
+            {/* Layar pertama mobile: Home + marquee saja (100dvh),
+                About mulai di bawah fold. Desktop tidak berubah. */}
+            <div className="max-sm:flex max-sm:flex-col max-sm:min-h-[100dvh]">
+              {settings.hero && <Home />}
+              {settings.tech_marquee && (
+                <Suspense fallback={null}><TechMarquee /></Suspense>
+              )}
+            </div>
             {settings.about && <About />}
             {settings.portfolio && (
               <Portofolio showCertificatesTab={settings.certificates_tab} />

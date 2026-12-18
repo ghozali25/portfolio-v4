@@ -42,7 +42,7 @@ export function TechMarquee() {
     </div>
   );
   return (
-    <section aria-label="Tech stack" className="w-full overflow-hidden pb-2 pt-0 sm:pb-8 sm:pt-1">
+    <section aria-label="Tech stack" className="w-full overflow-hidden pb-24 pt-0 sm:pb-8 sm:pt-1">
       <div className="tech-marquee flex">
         {row(false)}
         {row(true)}
