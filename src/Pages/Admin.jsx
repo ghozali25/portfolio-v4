@@ -2388,7 +2388,7 @@ const Admin = () => {
                         <div className="h-36 rounded-lg bg-transparent flex items-center justify-center overflow-hidden">
                           {item.type === "lottie"
                             ? <React.Suspense fallback={null}><DotLottieReact src={item.url} loop autoplay style={{ width: "100%", height: "100%" }} /></React.Suspense>
-                            : <img src={item.url} alt={item.name} loading="lazy" className="max-h-full max-w-full object-contain" />}
+                            : <img src={item.url} alt={item.name} loading="lazy" className="max-h-full max-w-full object-contain mix-blend-multiply" />}
                         </div>
                         <p className="mt-3 text-sm font-medium text-slate-800 break-words">{item.name}</p>
                         <p className="text-xs text-slate-500 flex-1 break-all">{item.desc || item.url}</p>

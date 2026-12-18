@@ -35,6 +35,64 @@ export const HERO_PRESETS = [
     type: "image",
     url: `${BASE}hero-anim/data-analyst-animated.svg`,
   },
+  // LottieFiles free analytics animations with people (transparent
+  // background, direct .lottie files from assets-v2.lottiefiles.com).
+  {
+    id: "lottie-analytics-character",
+    name: "Analytics Character (Lottie)",
+    desc: "Two analysts with dashboard charts, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/570fdd06-8658-11ee-bac7-37c8dfd00399/9ExY5Dotkw.lottie",
+  },
+  {
+    id: "lottie-sales-presentation",
+    name: "Sales Presentation Analytics (Lottie)",
+    desc: "Presenter and analyst with analytics board, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/2656ff48-1167-11ee-8bb8-3f0d29837ea8/L7xIZ8tcc5.lottie",
+  },
+  {
+    id: "lottie-marketing-analytics",
+    name: "Marketing Analytics Team (Lottie)",
+    desc: "Team around a big analytics dashboard, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/a7952efe-1153-11ee-8450-07d5688708a7/epP9HTDjPo.lottie",
+  },
+  {
+    id: "lottie-woman-statistics",
+    name: "Woman Business Statistics (Lottie)",
+    desc: "Analyst discovering business statistics, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/62c9d8c4-1180-11ee-8c03-4375fe273ca8/8FqVFAr06i.lottie",
+  },
+  {
+    id: "lottie-data-research",
+    name: "Data Analytics and Research (Lottie)",
+    desc: "Two analysts researching data charts, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/a3eec42c-1176-11ee-91a4-f72011c8a623/jtPU0IJhEu.lottie",
+  },
+  {
+    id: "lottie-data-techniques",
+    name: "Data Analytics Techniques (Lottie)",
+    desc: "Analysts working on data charts, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/3cc5f6fe-117f-11ee-8951-97f878212d11/VvxKwbjaiH.lottie",
+  },
+  {
+    id: "lottie-presentation-work",
+    name: "Presentation Work Activity (Lottie)",
+    desc: "Person presenting charts on a board, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/ea96bdd0-f0e0-11ef-941f-9bf9a7b8e030/rgTvc9Rx2O.lottie",
+  },
+  {
+    id: "lottie-office-accountant",
+    name: "Office Accountant (Lottie)",
+    desc: "Accountant working at a desk with reports, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/d0c60af4-1177-11ee-b91f-2f7f1763e853/g5gf2Mph6N.lottie",
+  },
 ];
 
 export const DEFAULT_HERO_ANIMATION = {

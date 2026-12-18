@@ -3,6 +3,7 @@ import { Github, Linkedin, Mail, ExternalLink, Instagram, Sparkles } from "lucid
 const DotLottieReact = React.lazy(() => import('@lottiefiles/dotlottie-react').then(m => ({ default: m.DotLottieReact })))
 import AOS from 'aos'
 import { DEFAULT_HERO_ANIMATION, fetchHeroAnimation } from "../lib/heroAnimation"
+import HeroMediaImage from "../components/HeroMediaImage"
 import 'aos/dist/aos.css'
 
 // Memoized Components
@@ -68,59 +69,6 @@ const SocialLink = memo(({ icon: Icon, link, label, wide }) => (
   </a>
 ));
 
-
-// Hero image: background putih dihilangkan saat render (flood-fill
-// dari tepi, hanya piksel nyaris putih) agar transparan penuh dan
-// menyatu latar hero light+dark, tidak belang kotak putih.
-// SVG/GIF dibiarkan (SVG preset sudah transparan, GIF tetap bergerak).
-const HeroImage = memo(({ src, alt }) => {
-  const [url, setUrl] = useState(src);
-  useEffect(() => {
-    let alive = true;
-    setUrl(src);
-    if (!src || /\.(svg|gif)($|\?)/i.test(src)) return undefined;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      try {
-        const scale = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
-        const w = Math.max(1, Math.round(img.naturalWidth * scale));
-        const h = Math.max(1, Math.round(img.naturalHeight * scale));
-        const canvas = document.createElement("canvas");
-        canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(img, 0, 0, w, h);
-        const data = ctx.getImageData(0, 0, w, h), d = data.data;
-        const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + w - 1) * 4];
-        const nearWhite = (i) => d[i] > 232 && d[i + 1] > 232 && d[i + 2] > 232 && d[i + 3] > 200;
-        if (!corners.every(nearWhite)) return;
-        const seen = new Uint8Array(w * h), stack = [];
-        const push = (x, y) => {
-          if (x < 0 || y < 0 || x >= w || y >= h) return;
-          const k = y * w + x;
-          if (seen[k]) return;
-          seen[k] = 1;
-          const i = k * 4;
-          if (d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200) stack.push(k);
-        };
-        for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
-        for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
-        while (stack.length) {
-          const k = stack.pop(), i = k * 4;
-          const m = Math.min(d[i], d[i + 1], d[i + 2]);
-          d[i + 3] = m > 245 ? 0 : Math.round(d[i + 3] * Math.max(0, (245 - m) / 45));
-          const x = k % w, y = (k / w) | 0;
-          push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
-        }
-        ctx.putImageData(data, 0, 0);
-        if (alive) setUrl(canvas.toDataURL("image/png"));
-      } catch { /* CORS/gagal: tampilkan gambar asli */ }
-    };
-    img.src = src;
-    return () => { alive = false; };
-  }, [src]);
-  return <img src={url} alt={alt} className="w-full h-auto max-h-[560px] object-contain bg-transparent" loading="eager" />;
-});
 
 // Constants
 const TYPING_SPEED = 100;
@@ -282,7 +230,7 @@ const Home = () => {
                 }`}>
                   {heroAnim.type === "lottie"
                     ? <React.Suspense fallback={null}><DotLottieReact key={heroAnim.url} {...lottieOptions} /></React.Suspense>
-                    : <HeroImage key={heroAnim.url} src={heroAnim.url} alt={heroAnim.name || "Hero illustration"} />}
+                    : <HeroMediaImage key={heroAnim.url} src={heroAnim.url} alt={heroAnim.name || "Hero illustration"} />}
                 </div>
 
                 <div className={`absolute inset-0 pointer-events-none transition-all duration-700 ${
