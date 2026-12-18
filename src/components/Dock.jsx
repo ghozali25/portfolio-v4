@@ -10,6 +10,7 @@ const Dock = ({ settings = {} }) => {
   const [mouseX, setMouseX] = useState(null);
   const itemRefs = useRef([]);
   const [active, setActive] = useState("Home");
+  const [bouncing, setBouncing] = useState(null);
   const show = (key) => settings[key] !== false;
 
   const goSection = (id) => {
@@ -24,11 +25,11 @@ const Dock = ({ settings = {} }) => {
   };
 
   const sections = [
-    { id: "Home", label: "Home", icon: Home, visible: show("hero") },
-    { id: "About", label: "About", icon: User, visible: show("about") },
-    { id: "Portofolio", label: "Portfolio", icon: FolderGit2, visible: show("portfolio") },
-    { id: "Resume", label: "Resume", icon: FileText, visible: show("experience") || show("education") },
-    { id: "Contact", label: "Contact", icon: Mail, visible: show("contact") || show("clients") },
+    { id: "Home", label: "Home", icon: Home, visible: show("hero"), tint: "linear-gradient(145deg,#38bdf8,#2563eb)" },
+    { id: "About", label: "About", icon: User, visible: show("about"), tint: "linear-gradient(145deg,#2dd4bf,#0f766e)" },
+    { id: "Portofolio", label: "Portfolio", icon: FolderGit2, visible: show("portfolio"), tint: "linear-gradient(145deg,#60a5fa,#1d4ed8)" },
+    { id: "Resume", label: "Resume", icon: FileText, visible: show("experience") || show("education"), tint: "linear-gradient(145deg,#5eead4,#0d9488)" },
+    { id: "Contact", label: "Contact", icon: Mail, visible: show("contact") || show("clients"), tint: "linear-gradient(145deg,#22d3ee,#0369a1)" },
   ].filter((s) => s.visible);
 
   useEffect(() => {
@@ -48,8 +49,8 @@ const Dock = ({ settings = {} }) => {
   }, [sections.map((s) => s.id).join(",")]);
 
   const items = sections.map((s) => ({
-    key: s.id, label: s.label, icon: s.icon, active: active === s.id,
-    onClick: () => goSection(s.id),
+    key: s.id, label: s.label, icon: s.icon, tint: s.tint, active: active === s.id,
+    onClick: () => { setBouncing(s.id); setTimeout(() => setBouncing(null), 650); goSection(s.id); },
   }));
 
   // Magnification ala macOS: HANYA ikon yang membesar mulus mengikuti
@@ -69,7 +70,7 @@ const Dock = ({ settings = {} }) => {
     const range = 90;
     if (dist > range) return baseIcon;
     const t = 1 - dist / range;
-    return baseIcon + 14 * t * t;
+    return baseIcon + 12 * t * t;
   };
 
   return (
@@ -79,7 +80,7 @@ const Dock = ({ settings = {} }) => {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div
-        className="dock-glass flex items-end gap-1 sm:gap-1.5 rounded-[20px] px-2 py-1.5"
+        className="dock-glass flex items-end gap-1.5 sm:gap-2 rounded-[22px] px-2.5 py-2"
         onMouseMove={(e) => setMouseX(e.clientX)}
         onMouseLeave={() => setMouseX(null)}
       >
@@ -89,11 +90,9 @@ const Dock = ({ settings = {} }) => {
             <>
               <span className="dock-tooltip" role="tooltip">{item.label}</span>
               <span
-                className={`dock-item flex items-center justify-center rounded-[13px] max-sm:!bg-transparent transition-all duration-200 ${
-                  item.active ? "dock-item-active" : ""
-                }`}
+                className={`dock-item flex items-center justify-center rounded-[12px] ${bouncing === item.key ? "dock-bounce" : ""}`}
                 ref={(el) => { itemRefs.current[i] = el; }}
-                style={{ width: baseSize(), height: baseSize() }}
+                style={{ width: baseSize(), height: baseSize(), background: item.tint }}
               >
                 <Icon
                   className="transition-all duration-200"
@@ -105,12 +104,15 @@ const Dock = ({ settings = {} }) => {
           );
           const cls = "group relative flex flex-col items-center justify-end outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-xl";
           return (
+            <React.Fragment key={item.key}>
+            {i === items.length - 1 && items.length > 1 && <span className="dock-divider" aria-hidden="true" />}
             <button
-              key={item.key} type="button" onClick={item.onClick}
+              type="button" onClick={item.onClick}
               aria-label={item.label} title={item.label} className={cls}
             >
               {inner}
             </button>
+            </React.Fragment>
           );
         })}
       </div>

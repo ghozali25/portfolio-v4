@@ -497,12 +497,12 @@ html:not(.light) .dock-glass {
     inset 0 1px 0 rgba(255,255,255,.10),
     0 10px 28px rgba(0,0,0,.35);
 }
-.dock-item { color: #334155; background: transparent; }
-.dock-item:hover { background: rgba(255,255,255,.35); color: #0f172a; }
-.dock-item-active { background: rgba(255,255,255,.45); color: #0f766e; }
-html:not(.light) .dock-item { color: #cbd5e1; }
-html:not(.light) .dock-item:hover { background: rgba(255,255,255,.10); color: #ffffff; }
-html:not(.light) .dock-item-active { background: rgba(255,255,255,.12); color: #5eead4; }
+.dock-item { color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 10px rgba(2,6,23,.25); }
+.dock-divider { width: 1px; align-self: stretch; margin: 4px 2px; background: rgba(15,23,42,.18); border-radius: 1px; }
+html:not(.light) .dock-divider { background: rgba(255,255,255,.18); }
+@keyframes dock-bounce { 0%,100% { transform: translateY(0); } 30% { transform: translateY(-14px); } 55% { transform: translateY(0); } 75% { transform: translateY(-7px); } }
+.dock-bounce { animation: dock-bounce .65s cubic-bezier(.28,.84,.42,1); }
+@media (prefers-reduced-motion: reduce) { .dock-bounce { animation: none; } }
 .dock-dot { background: transparent; }
 .dock-dot-active { background: #0f766e; }
 html:not(.light) .dock-dot-active { background: #5eead4; }
