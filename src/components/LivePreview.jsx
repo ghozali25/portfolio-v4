@@ -8,13 +8,31 @@ const LivePreview = ({ embed, title, dark = false }) => {
   const [loaded, setLoaded] = useState(false);
   const [slow, setSlow] = useState(false);
   const embedUrl = /^https:\/\//i.test(embed || "") ? embed.trim() : "";
+  // Odoo multi-DB (14: HLB + datatest): route /web/auto-login 404 bila
+  // session belum punya db (nodb routing). Prime dulu lewat
+  // /web/login?db=<db> di iframe yang sama supaya session db ter-set,
+  // baru muat URL auto-login. Terverifikasi: fresh 404, sesudah prime 302.
+  // Fix permanen di server: server_wide_modules += ag_auto_login.
+  let primeUrl = "";
+  try {
+    const u = new URL(embedUrl);
+    const db = u.searchParams.get("db");
+    if (db && u.pathname.includes("/web/auto-login")) {
+      primeUrl = `${u.origin}/web/login?db=${encodeURIComponent(db)}`;
+    }
+  } catch { primeUrl = ""; }
+  const [src, setSrc] = useState(primeUrl || embedUrl);
 
   useEffect(() => {
     setLoaded(false);
     setSlow(false);
+    setSrc(primeUrl || embedUrl);
     if (!embedUrl) return undefined;
     const t = setTimeout(() => setSlow(true), 8000);
-    return () => clearTimeout(t);
+    // Jaga-jaga event load prime tidak datang: tetap lanjut ke embed.
+    const p = primeUrl ? setTimeout(() => setSrc(embedUrl), 4000) : undefined;
+    return () => { clearTimeout(t); if (p) clearTimeout(p); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [embedUrl]);
 
   if (!embedUrl) return null;
@@ -31,13 +49,13 @@ const LivePreview = ({ embed, title, dark = false }) => {
           </div>
         )}
         <iframe
-          src={embedUrl}
+          src={src}
           title={`Live preview: ${title || "project"}`}
           loading="lazy"
           allowFullScreen
           referrerPolicy="no-referrer-when-downgrade"
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
-          onLoad={() => setLoaded(true)}
+          onLoad={() => { if (src !== embedUrl) setSrc(embedUrl); else setLoaded(true); }}
           className="relative block h-[68dvh] max-h-[640px] min-h-[420px] w-full bg-white sm:h-[480px]"
         />
       </div>
