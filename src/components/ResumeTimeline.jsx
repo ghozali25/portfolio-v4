@@ -1,0 +1,93 @@
+import React, { useEffect, useState } from "react";
+import { GraduationCap, Briefcase } from "lucide-react";
+import { fetchEducation, fetchExperience } from "../lib/resume";
+
+// Timeline alternating kiri-kanan, garis di tengah (desktop).
+// Mobile: garis di kiri, semua kartu satu sisi.
+// Data dinamis dari Supabase; kosong / tabel belum ada = sembunyi.
+function Timeline({ title, icon: Icon, items }) {
+  if (!items.length) return null;
+  return (
+    <div className="mt-16">
+      <h3
+        className="flex items-center justify-center gap-3 text-2xl sm:text-3xl font-bold text-white"
+        data-aos="fade-up"
+        data-aos-duration="800"
+      >
+        <span className="w-11 h-11 rounded-full flex items-center justify-center bg-gradient-to-r from-[#2563eb] to-[#14b8a6] text-white shrink-0">
+          <Icon className="w-5 h-5" />
+        </span>
+        {title}
+      </h3>
+
+      <div className="relative mt-10">
+        {/* Garis tengah (desktop) / kiri (mobile) */}
+        <div className="absolute top-0 bottom-0 left-5 md:left-1/2 md:-translate-x-1/2 w-[3px] rounded-full bg-gradient-to-b from-[#2563eb] to-[#14b8a6] opacity-70" />
+
+        <div className="space-y-8 md:space-y-0">
+          {items.map((item, i) => {
+            const left = i % 2 === 0;
+            return (
+              <div
+                key={item.id || i}
+                className="relative md:grid md:grid-cols-2 md:gap-16 md:mb-10 last:md:mb-0"
+                data-aos={left ? "fade-right" : "fade-left"}
+                data-aos-duration="800"
+              >
+                {/* Titik di garis */}
+                <span className="absolute top-6 left-5 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-[#14b8a6] border-[3px] border-[#2563eb] z-10 shadow-[0_0_0_4px_rgba(20,184,166,0.25)]" />
+
+                <div
+                  className={`ml-14 md:ml-0 ${
+                    left ? "md:col-start-1 md:text-right" : "md:col-start-2 md:text-left"
+                  }`}
+                >
+                  <div className={`bg-gray-900/50 backdrop-blur-lg rounded-2xl p-5 sm:p-6 border border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl text-left ${left ? "md:text-right" : ""}`}>
+                    {item.period && (
+                      <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-teal-400 border border-[#14b8a6]/50 mb-3">
+                        {item.period}
+                      </span>
+                    )}
+                    <h4 className="text-lg sm:text-xl font-bold text-white">{item.title}</h4>
+                    {item.organization && (
+                      <p className="mt-1 font-medium text-teal-400">{item.organization}</p>
+                    )}
+                    {item.description && (
+                      <p className="mt-2 text-sm sm:text-base text-gray-400 leading-relaxed whitespace-pre-line">
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ResumeTimeline() {
+  const [education, setEducation] = useState([]);
+  const [experience, setExperience] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all([fetchEducation(), fetchExperience()]).then(([edu, exp]) => {
+      if (!alive) return;
+      setEducation(edu.items);
+      setExperience(exp.items);
+    });
+    return () => { alive = false; };
+  }, []);
+
+  if (!education.length && !experience.length) return null;
+
+  return (
+    <div className="w-full mx-auto">
+      <Timeline title="Experience" icon={Briefcase} items={experience} />
+      <Timeline title="Education" icon={GraduationCap} items={education} />
+    </div>
+  );
+}

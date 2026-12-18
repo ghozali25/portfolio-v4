@@ -1,10 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
-import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone, Activity, Timer, MousePointerClick, Radio, Wrench, Layers, Sparkles, Boxes } from "lucide-react";
+import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone, Activity, Timer, MousePointerClick, Radio, Wrench, Layers, Sparkles, Boxes, GraduationCap } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../components/ui/table";
 import { Badge } from "../components/ui/badge";
 import { DEFAULT_TECH_STACKS, fetchTechStacks, techIconSrc } from "../lib/techStack";
+import { fetchResume } from "../lib/resume";
+
+// Education & Experience: struktur sama, label beda
+const RESUME_CONFIG = {
+  education: { table: "education", label: "Education", titleLabel: "Degree / Program", orgLabel: "Institution", titlePh: "S1 Teknik Informatika", orgPh: "Nama universitas / sekolah" },
+  experience: { table: "experience", label: "Experience", titleLabel: "Position", orgLabel: "Company", titlePh: "Data Analyst", orgPh: "Nama perusahaan" },
+};
 
 const PAGE_SIZE = 10;
 const paginate = (items, page) => items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -312,8 +319,8 @@ const Admin = () => {
   const [formView, setFormView] = useState(null);
   const [dark, setDark] = useState(() => localStorage.getItem("admin_theme") === "dark");
   const toggleDark = () => setDark((d) => { localStorage.setItem("admin_theme", d ? "light" : "dark"); return !d; });
-  const [search, setSearch] = useState({ projects: "", clients: "", certificates: "", contacts: "", techstack: "" });
-  const [listPage, setListPage] = useState({ projects: 1, clients: 1, certificates: 1, techstack: 1 });
+  const [search, setSearch] = useState({ projects: "", clients: "", certificates: "", contacts: "", techstack: "", education: "", experience: "" });
+  const [listPage, setListPage] = useState({ projects: 1, clients: 1, certificates: 1, techstack: 1, education: 1, experience: 1 });
   const setSearchFor = (key) => (v) => { setSearch((prev) => ({ ...prev, [key]: v })); setListPage((prev) => ({ ...prev, [key]: 1 })); if (key === "contacts") setContactsPage(1); };
   const setPageFor = (key) => (pg) => setListPage((prev) => ({ ...prev, [key]: pg }));
   const contentRef = useRef(null);
@@ -620,6 +627,11 @@ const Admin = () => {
   const [techPreview, setTechPreview] = useState("");
   const [editingTechId, setEditingTechId] = useState(null);
   const [isSavingTech, setIsSavingTech] = useState(false);
+  // Education & Experience state (dinamis dari tabel education/experience)
+  const [resumeData, setResumeData] = useState({ education: { items: [], missing: false }, experience: { items: [], missing: false } });
+  const [resumeForm, setResumeForm] = useState({ title: "", organization: "", period: "", description: "", sort_order: "" });
+  const [editingResumeId, setEditingResumeId] = useState(null);
+  const [isSavingResume, setIsSavingResume] = useState(false);
   // Contacts state
   const [contacts, setContacts] = useState([]);
   const [contactsPage, setContactsPage] = useState(1);
@@ -823,6 +835,11 @@ const Admin = () => {
     setTechStackMissing(missing);
   };
 
+  const loadResume = async (key) => {
+    const res = await fetchResume(RESUME_CONFIG[key].table);
+    setResumeData((prev) => ({ ...prev, [key]: res }));
+  };
+
   const loadContacts = async () => {
     const { data, error } = await supabase.from('contacts').select('*').order('created_at', { ascending: false });
     if (error) { console.error(error); return; }
@@ -867,7 +884,7 @@ const Admin = () => {
   };
 
   const loadData = async () => {
-    await Promise.all([loadProjects(), loadCertificates(), loadClients(), loadContacts(), loadAboutPhoto(), loadAboutSummary(), loadCvLink(), loadPageViews(), loadTechStacks()]);
+    await Promise.all([loadProjects(), loadCertificates(), loadClients(), loadContacts(), loadAboutPhoto(), loadAboutSummary(), loadCvLink(), loadPageViews(), loadTechStacks(), loadResume("education"), loadResume("experience")]);
   };
 
   // Helpers
@@ -1106,6 +1123,55 @@ const Admin = () => {
     Swal.fire("Deleted", "Tech stack removed", "success");
   };
 
+  // Education & Experience CRUD (generik, key = "education" | "experience")
+  const resetResumeForm = () => {
+    setEditingResumeId(null);
+    setResumeForm({ title: "", organization: "", period: "", description: "", sort_order: "" });
+  };
+  const startEditResume = (item) => {
+    setEditingResumeId(item.id);
+    setResumeForm({
+      title: item.title || "", organization: item.organization || "",
+      period: item.period || "", description: item.description || "",
+      sort_order: item.sort_order ?? "",
+    });
+    scrollContentTop();
+  };
+  const onSaveResume = async (e, key) => {
+    e.preventDefault();
+    const cfg = RESUME_CONFIG[key];
+    if (!resumeForm.title.trim()) { Swal.fire("Required", `${cfg.titleLabel} wajib diisi`, "warning"); return; }
+    setIsSavingResume(true);
+    try {
+      const payload = {
+        title: resumeForm.title.trim(),
+        organization: resumeForm.organization.trim(),
+        period: resumeForm.period.trim(),
+        description: resumeForm.description.trim(),
+        sort_order: resumeForm.sort_order === "" ? 0 : Number(resumeForm.sort_order),
+      };
+      const { error } = editingResumeId
+        ? await supabase.from(cfg.table).update(payload).eq('id', Number(editingResumeId))
+        : await supabase.from(cfg.table).insert([payload]);
+      if (error) throw error;
+      Swal.fire(editingResumeId ? "Updated" : "Success", `${cfg.label} ${editingResumeId ? "updated" : "added"}`, "success");
+      resetResumeForm(); setFormView(null);
+      await loadResume(key);
+    } catch (err) {
+      console.error(err);
+      Swal.fire("Error", (err.message || `Failed to save ${cfg.label}`) + "\nHint: jalankan SQL docs/education-experience.sql di Supabase SQL Editor bila tabel belum ada.", "error");
+    } finally { setIsSavingResume(false); }
+  };
+  const deleteResume = async (key, item) => {
+    const cfg = RESUME_CONFIG[key];
+    const res = await Swal.fire({ title: `Delete ${cfg.label.toLowerCase()}?`, text: item.title, icon: "warning", showCancelButton: true });
+    if (!res.isConfirmed) return;
+    const { error } = await supabase.from(cfg.table).delete().eq('id', Number(item.id));
+    if (error) { Swal.fire("Error", error.message || `Failed to delete ${cfg.label}`, "error"); return; }
+    await loadResume(key);
+    Swal.fire("Deleted", `${cfg.label} removed`, "success");
+  };
+
   // Contacts helpers
   const filteredContacts = contacts.filter((c) => matches(search.contacts, c.name, c.email, c.message));
   const totalContactsPages = pageCount(filteredContacts);
@@ -1157,11 +1223,14 @@ const Admin = () => {
   const filteredClients = clients.filter((c) => matches(search.clients, c.Name));
   const filteredCertificates = certificates.filter((c) => matches(search.certificates, c.Link));
   const filteredTechStacks = techStacks.filter((t) => matches(search.techstack, t.name));
-  const sectionLabel = { dashboard: "Dashboard", contacts: "Contact Messages", projects: "Projects", about: "About", clients: "Clients", certificates: "Certificates", techstack: "Tech Stack" }[activeSection];
+  const filteredResume = (key) => resumeData[key].items.filter((it) => matches(search[key], it.title, it.organization, it.period));
+  const sectionLabel = { dashboard: "Dashboard", contacts: "Contact Messages", projects: "Projects", about: "About", clients: "Clients", certificates: "Certificates", techstack: "Tech Stack", education: "Education", experience: "Experience" }[activeSection];
   const formLabel = formView === "project" ? (editingProjectId ? "Edit Project" : "Create Project")
     : formView === "client" ? (editingClientId ? "Edit Client" : "Create Client")
     : formView === "certificate" ? (editingCertificateId ? "Edit Certificate" : "Create Certificate")
-    : formView === "techstack" ? (editingTechId ? "Edit Tech Stack" : "Create Tech Stack") : null;
+    : formView === "techstack" ? (editingTechId ? "Edit Tech Stack" : "Create Tech Stack")
+    : formView === "education" ? (editingResumeId ? "Edit Education" : "Create Education")
+    : formView === "experience" ? (editingResumeId ? "Edit Experience" : "Create Experience") : null;
 
   return (
     <div className={isAuthed ? `admin-shell ${dark ? "admin-dark dark" : ""} ` + "h-screen overflow-hidden bg-slate-100 text-slate-800" : "min-h-screen bg-gradient-to-br from-[#1e3a8a] via-[#172554] to-[#020617] text-white px-3 sm:px-8 py-6 sm:py-10 flex items-center justify-center"}>
@@ -1265,6 +1334,8 @@ const Admin = () => {
               { id: "clients", label: "Clients", icon: Users, badge: clients.length },
               { id: "certificates", label: "Certificates", icon: Award, badge: certificates.length },
               { id: "techstack", label: "Tech Stack", icon: Boxes, badge: techStacks.length },
+              { id: "experience", label: "Experience", icon: Briefcase, badge: resumeData.experience.items.length },
+              { id: "education", label: "Education", icon: GraduationCap, badge: resumeData.education.items.length },
             ].map((item) => (
               <button key={item.id} type="button" onClick={() => goSection(item.id)} title={sidebarMini ? item.label : undefined}
                 className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${sidebarMini ? "lg:justify-center lg:px-0" : ""} ${activeSection === item.id ? "bg-blue-50 text-blue-600" : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"}`}>
@@ -2038,6 +2109,96 @@ const Admin = () => {
       </div>
       </>)}
       </>)}
+      {(activeSection === "education" || activeSection === "experience") && (() => {
+        const key = activeSection;
+        const cfg = RESUME_CONFIG[key];
+        const items = filteredResume(key);
+        const all = resumeData[key].items;
+        const inputCls = "w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 transition";
+        if (formView === key) return (
+      <div className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <div className="flex items-center gap-3 mb-5">
+          <button type="button" onClick={() => { resetResumeForm(); setFormView(null); }} className="px-4 min-h-[40px] rounded-lg bg-white border border-slate-200 hover:bg-slate-100 transition text-sm font-medium">← Back</button>
+          <h2 className="text-lg font-semibold text-slate-800">{editingResumeId ? `Edit ${cfg.label}` : `Add ${cfg.label}`}</h2>
+        </div>
+        <form onSubmit={(e) => onSaveResume(e, key)} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm text-slate-600 mb-1">{cfg.titleLabel}</label>
+            <input type="text" value={resumeForm.title} onChange={(e)=>setResumeForm({...resumeForm, title:e.target.value})} required className={inputCls} placeholder={cfg.titlePh} />
+          </div>
+          <div>
+            <label className="block text-sm text-slate-600 mb-1">{cfg.orgLabel}</label>
+            <input type="text" value={resumeForm.organization} onChange={(e)=>setResumeForm({...resumeForm, organization:e.target.value})} className={inputCls} placeholder={cfg.orgPh} />
+          </div>
+          <div>
+            <label className="block text-sm text-slate-600 mb-1">Period</label>
+            <input type="text" value={resumeForm.period} onChange={(e)=>setResumeForm({...resumeForm, period:e.target.value})} className={inputCls} placeholder="2020 — Present" />
+          </div>
+          <div>
+            <label className="block text-sm text-slate-600 mb-1">Sort Order</label>
+            <input type="number" value={resumeForm.sort_order} onChange={(e)=>setResumeForm({...resumeForm, sort_order:e.target.value})} className={inputCls} placeholder="1" />
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-sm text-slate-600 mb-1">Description</label>
+            <textarea rows={6} value={resumeForm.description} onChange={(e)=>setResumeForm({...resumeForm, description:e.target.value})} className={`${inputCls} min-h-[160px] resize-y leading-relaxed`} placeholder="Deskripsi singkat..." />
+          </div>
+          <div className="md:col-span-2">
+            <button type="submit" disabled={isSavingResume} className="relative px-6 py-3 min-h-[48px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition">
+              <span className="absolute inset-0 bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#14b8a6]" />
+              <span className="relative z-10">{isSavingResume ? 'Saving...' : (editingResumeId ? `Update ${cfg.label}` : `Save ${cfg.label}`)}</span>
+            </button>
+            <button type="button" onClick={() => { resetResumeForm(); setFormView(null); }} className="ml-3 px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 transition">Cancel</button>
+          </div>
+        </form>
+      </div>
+        );
+        return (
+      <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <h2 className="text-lg font-semibold text-slate-800">{cfg.label}</h2>
+          <button type="button" onClick={() => { resetResumeForm(); setFormView(key); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"><Plus className="w-4 h-4" /> Add {cfg.label}</button>
+        </div>
+        {resumeData[key].missing && (
+          <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-slate-600">
+            Tabel <code className="px-1 rounded bg-white">{cfg.table}</code> belum ada. Jalankan SQL <code className="px-1 rounded bg-white">docs/education-experience.sql</code> sekali di Supabase SQL Editor, sesudah itu CRUD di sini langsung tampil sebagai timeline di halaman publik.
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <SearchInput value={search[key]} onChange={setSearchFor(key)} placeholder={`Search ${cfg.label.toLowerCase()}...`} />
+          <p className="text-xs text-slate-500">{items.length} of {all.length} {cfg.label.toLowerCase()}</p>
+        </div>
+        <Table className="min-w-[720px]" containerClassName="-mx-5 sm:-mx-6 px-5 sm:px-6 w-auto">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>{cfg.titleLabel}</TableHead>
+              <TableHead>{cfg.orgLabel}</TableHead>
+              <TableHead>Period</TableHead>
+              <TableHead>Sort Order</TableHead>
+              <TableHead className="text-right">Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {paginate(items, Math.min(listPage[key], pageCount(items))).map((it) => (
+              <TableRow key={it.id}>
+                <TableCell><span className="font-medium text-slate-800">{it.title}</span></TableCell>
+                <TableCell className="text-slate-500">{it.organization || "—"}</TableCell>
+                <TableCell>{it.period ? <Badge variant="outline">{it.period}</Badge> : "—"}</TableCell>
+                <TableCell className="text-slate-500">{it.sort_order ?? "—"}</TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    <button onClick={() => { startEditResume(it); setFormView(key); scrollContentTop(); }} className="px-4 min-h-[40px] rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition text-sm font-medium">Edit</button>
+                    <button onClick={() => deleteResume(key, it)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {items.length === 0 && <p className="text-slate-500 py-4">{all.length === 0 ? `Belum ada ${cfg.label.toLowerCase()}. Klik Add ${cfg.label} untuk mengisi.` : `Tidak ada ${cfg.label.toLowerCase()} yang cocok.`}</p>}
+        <Pagination page={Math.min(listPage[key], pageCount(items))} total={pageCount(items)} count={items.length} onPage={setPageFor(key)} />
+      </div>
+        );
+      })()}
           </div></main>
         </div>
       </div>
