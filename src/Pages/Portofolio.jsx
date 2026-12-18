@@ -13,6 +13,7 @@ import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
 import { Code, Award, Boxes } from "lucide-react";
+import { DEFAULT_TECH_STACKS, fetchTechStacks } from "../lib/techStack";
 
 // Separate ShowMore/ShowLess button component
 const ToggleButton = ({ onClick, isShowingMore }) => (
@@ -98,31 +99,15 @@ function a11yProps(index) {
   };
 }
 
-const techStacks = [
-  { icon: "looker.svg", language: "Looker" },
-  { icon: "PowerBI.svg", language: "Power BI" },
-  { icon: "tableau.svg", language: "Tableau" },
-  { icon: "excel.svg", language: "Excel" },
-  { icon: "mysql.svg", language: "MySQL" },
-  { icon: "postgresql.svg", language: "PostgreSQL" },
-  { icon: "GCP.svg", language: "Google Cloud" },
-  { icon: "Odoo.svg", language: "Odoo" },
-  { icon: "SAP.svg", language: "SAP" },
-  { icon: "Oracle.svg", language: "Oracle" },
-  { icon: "typescript.svg", language: "Typescript" },
-  { icon: "javascript.svg", language: "JavaScript" },
-  { icon: "tailwind.svg", language: "Tailwind CSS" },
-  { icon: "reactjs.svg", language: "ReactJS" },
-  { icon: "vite.svg", language: "Vite" },
-  { icon: "nodejs.svg", language: "Node JS" },
-  { icon: "firebase.svg", language: "Firebase" },
-];
+// Tech Stack dinamis dari Supabase (tabel tech_stack); seed awal
+// di lib/techStack.js hanya fallback sebelum tabel dibuat/terisi.
 
 export default function FullWidthTabs() {
   const theme = useTheme();
   const [value, setValue] = useState(0);
   const [projects, setProjects] = useState([]);
   const [certificates, setCertificates] = useState([]);
+  const [techStacks, setTechStacks] = useState(DEFAULT_TECH_STACKS);
   const [showAllProjects, setShowAllProjects] = useState(false);
   const [showAllCertificates, setShowAllCertificates] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -139,6 +124,12 @@ export default function FullWidthTabs() {
       disable: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     });
   }, [sortAscending]);
+
+  useEffect(() => {
+    let alive = true;
+    fetchTechStacks().then(({ items }) => { if (alive) setTechStacks(items); });
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -422,11 +413,11 @@ export default function FullWidthTabs() {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 lg:gap-8 gap-5">
             {techStacks.map((stack, index) => (
               <div
-                key={index}
+                key={stack.id || stack.name}
                 data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
                 data-aos-duration="700" data-aos-delay={(index % 3) * 110}
               >
-                <TechStackIcon TechStackIcon={stack.icon} Language={stack.language} />
+                <TechStackIcon TechStackIcon={stack.icon} Language={stack.name} />
               </div>
             ))}
           </div>

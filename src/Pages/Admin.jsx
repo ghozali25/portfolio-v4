@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
-import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone, Activity, Timer, MousePointerClick, Radio, Wrench, Layers, Sparkles } from "lucide-react";
+import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone, Activity, Timer, MousePointerClick, Radio, Wrench, Layers, Sparkles, Boxes } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../components/ui/table";
 import { Badge } from "../components/ui/badge";
+import { DEFAULT_TECH_STACKS, fetchTechStacks, techIconSrc } from "../lib/techStack";
 
 const PAGE_SIZE = 10;
 const paginate = (items, page) => items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -167,6 +168,16 @@ function skillCounts(projects, field, limit = 10) {
   return [...map.entries()].map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, limit);
 }
+const normTech = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const TECH_ALIASES = { powerbi: "powerbi", reactjs: "react", react: "react", nodejs: "node", node: "node", googlecloud: "gcp", gcp: "gcp", tailwindcss: "tailwind", tailwind: "tailwind", typescript: "typescript", ts: "typescript", javascript: "javascript", js: "javascript", postgresql: "postgres", postgres: "postgres" };
+const techKey = (v) => TECH_ALIASES[normTech(v)] || normTech(v);
+function projectCountForTech(projects, name) {
+  const key = techKey(name);
+  return (projects || []).filter((pr) => {
+    const arr = Array.isArray(pr.TechStack) ? pr.TechStack : String(pr.TechStack || "").split(",");
+    return arr.some((x) => techKey(x) === key);
+  }).length;
+}
 function SkillBars({ title, icon: Icon, items, total, suffix = "proyek" }) {
   const max = Math.max(1, ...items.map((i) => i.count));
   return (
@@ -212,8 +223,8 @@ const Admin = () => {
   const [formView, setFormView] = useState(null);
   const [dark, setDark] = useState(() => localStorage.getItem("admin_theme") === "dark");
   const toggleDark = () => setDark((d) => { localStorage.setItem("admin_theme", d ? "light" : "dark"); return !d; });
-  const [search, setSearch] = useState({ projects: "", clients: "", certificates: "", contacts: "" });
-  const [listPage, setListPage] = useState({ projects: 1, clients: 1, certificates: 1 });
+  const [search, setSearch] = useState({ projects: "", clients: "", certificates: "", contacts: "", techstack: "" });
+  const [listPage, setListPage] = useState({ projects: 1, clients: 1, certificates: 1, techstack: 1 });
   const setSearchFor = (key) => (v) => { setSearch((prev) => ({ ...prev, [key]: v })); setListPage((prev) => ({ ...prev, [key]: 1 })); if (key === "contacts") setContactsPage(1); };
   const setPageFor = (key) => (pg) => setListPage((prev) => ({ ...prev, [key]: pg }));
   const contentRef = useRef(null);
@@ -511,6 +522,15 @@ const Admin = () => {
   const [isSavingClient, setIsSavingClient] = useState(false);
   const [clientPreview, setClientPreview] = useState("");
   const [editingClientId, setEditingClientId] = useState(null);
+  // Tech Stack state (dinamis dari tabel tech_stack)
+  const [techStacks, setTechStacks] = useState(DEFAULT_TECH_STACKS);
+  const [techStackMissing, setTechStackMissing] = useState(false);
+  const [techName, setTechName] = useState("");
+  const [techIcon, setTechIcon] = useState(null);
+  const [techSort, setTechSort] = useState("");
+  const [techPreview, setTechPreview] = useState("");
+  const [editingTechId, setEditingTechId] = useState(null);
+  const [isSavingTech, setIsSavingTech] = useState(false);
   // Contacts state
   const [contacts, setContacts] = useState([]);
   const [contactsPage, setContactsPage] = useState(1);
@@ -708,6 +728,12 @@ const Admin = () => {
     setClients(data || []);
   };
 
+  const loadTechStacks = async () => {
+    const { items, missing } = await fetchTechStacks();
+    setTechStacks(items);
+    setTechStackMissing(missing);
+  };
+
   const loadContacts = async () => {
     const { data, error } = await supabase.from('contacts').select('*').order('created_at', { ascending: false });
     if (error) { console.error(error); return; }
@@ -752,7 +778,7 @@ const Admin = () => {
   };
 
   const loadData = async () => {
-    await Promise.all([loadProjects(), loadCertificates(), loadClients(), loadContacts(), loadAboutPhoto(), loadAboutSummary(), loadCvLink(), loadPageViews()]);
+    await Promise.all([loadProjects(), loadCertificates(), loadClients(), loadContacts(), loadAboutPhoto(), loadAboutSummary(), loadCvLink(), loadPageViews(), loadTechStacks()]);
   };
 
   // Helpers
@@ -931,6 +957,64 @@ const Admin = () => {
     Swal.fire("Deleted", "Client removed", "success");
   };
 
+
+  // Tech Stack CRUD
+  const resetTechForm = () => {
+    setEditingTechId(null); setTechName(""); setTechIcon(null); setTechSort("");
+    if (techPreview && techPreview.startsWith("blob:")) URL.revokeObjectURL(techPreview);
+    setTechPreview("");
+    const input = document.getElementById('tech-input'); if (input) input.value = "";
+  };
+  const startEditTech = (t) => {
+    setEditingTechId(t.id); setTechName(t.name || ""); setTechIcon(null);
+    setTechSort(t.sort_order ?? "");
+    if (techPreview && techPreview.startsWith("blob:")) URL.revokeObjectURL(techPreview);
+    setTechPreview(techIconSrc(t.icon));
+    const input = document.getElementById('tech-input'); if (input) input.value = "";
+    scrollContentTop();
+  };
+  const onSaveTech = async (e) => {
+    e.preventDefault();
+    if (!techName.trim()) { Swal.fire("Required", "Nama tech stack wajib diisi", "warning"); return; }
+    if (!editingTechId && !techIcon) { Swal.fire("Required", "Ikon tech stack wajib diupload", "warning"); return; }
+    setIsSavingTech(true);
+    try {
+      let iconUrl;
+      if (techIcon) {
+        const filePath = `tech-stack/${Date.now()}_${techIcon.name}`;
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, techIcon, { upsert: true });
+        if (upErr) throw upErr;
+        const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
+        iconUrl = pub?.publicUrl;
+      }
+      const payload = { name: techName.trim(), sort_order: techSort === "" ? 0 : Number(techSort) };
+      if (iconUrl) payload.icon = iconUrl;
+      const q = editingTechId
+        ? supabase.from('tech_stack').update(payload).eq('id', Number(editingTechId))
+        : supabase.from('tech_stack').insert([payload]);
+      const { error } = await q;
+      if (error) throw error;
+      Swal.fire(editingTechId ? "Updated" : "Success", editingTechId ? "Tech stack updated" : "Tech stack added", "success");
+      resetTechForm(); setFormView(null);
+      await loadTechStacks();
+    } catch (err) {
+      console.error(err);
+      Swal.fire("Error", (err.message || "Failed to save tech stack") + "\nHint: jalankan SQL docs/tech-stack.sql di Supabase SQL Editor bila tabel tech_stack belum ada.", "error");
+    } finally { setIsSavingTech(false); }
+  };
+  const deleteTech = async (t) => {
+    const res = await Swal.fire({ title: "Delete tech stack?", text: t.name, icon: "warning", showCancelButton: true });
+    if (!res.isConfirmed) return;
+    try {
+      const path = getStoragePathFromUrl(t.icon);
+      if (path) await supabase.storage.from('profile-images').remove([path]);
+    } catch (e) { console.warn('Storage remove failed:', e?.message || e); }
+    const { error } = await supabase.from('tech_stack').delete().eq('id', Number(t.id));
+    if (error) { Swal.fire("Error", error.message || "Failed to delete tech stack", "error"); return; }
+    await loadTechStacks();
+    Swal.fire("Deleted", "Tech stack removed", "success");
+  };
+
   // Contacts helpers
   const filteredContacts = contacts.filter((c) => matches(search.contacts, c.name, c.email, c.message));
   const totalContactsPages = pageCount(filteredContacts);
@@ -981,10 +1065,12 @@ const Admin = () => {
   const filteredProjects = projects.filter((p) => matches(search.projects, p.Title, p.Description, (p.TechStack || []).join(" ")));
   const filteredClients = clients.filter((c) => matches(search.clients, c.Name));
   const filteredCertificates = certificates.filter((c) => matches(search.certificates, c.Link));
-  const sectionLabel = { dashboard: "Dashboard", contacts: "Contact Messages", projects: "Projects", about: "About", clients: "Clients", certificates: "Certificates" }[activeSection];
+  const filteredTechStacks = techStacks.filter((t) => matches(search.techstack, t.name));
+  const sectionLabel = { dashboard: "Dashboard", contacts: "Contact Messages", projects: "Projects", about: "About", clients: "Clients", certificates: "Certificates", techstack: "Tech Stack" }[activeSection];
   const formLabel = formView === "project" ? (editingProjectId ? "Edit Project" : "Create Project")
     : formView === "client" ? (editingClientId ? "Edit Client" : "Create Client")
-    : formView === "certificate" ? (editingCertificateId ? "Edit Certificate" : "Create Certificate") : null;
+    : formView === "certificate" ? (editingCertificateId ? "Edit Certificate" : "Create Certificate")
+    : formView === "techstack" ? (editingTechId ? "Edit Tech Stack" : "Create Tech Stack") : null;
 
   return (
     <div className={isAuthed ? `admin-shell ${dark ? "admin-dark dark" : ""} ` + "h-screen overflow-hidden bg-slate-100 text-slate-800" : "min-h-screen bg-gradient-to-br from-[#4c1d95] via-[#312e81] to-[#1e1b4b] text-white px-3 sm:px-8 py-6 sm:py-10 flex items-center justify-center"}>
@@ -1087,6 +1173,7 @@ const Admin = () => {
               { id: "about", label: "About", icon: User },
               { id: "clients", label: "Clients", icon: Users, badge: clients.length },
               { id: "certificates", label: "Certificates", icon: Award, badge: certificates.length },
+              { id: "techstack", label: "Tech Stack", icon: Boxes, badge: techStacks.length },
             ].map((item) => (
               <button key={item.id} type="button" onClick={() => goSection(item.id)} title={sidebarMini ? item.label : undefined}
                 className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${sidebarMini ? "lg:justify-center lg:px-0" : ""} ${activeSection === item.id ? "bg-indigo-50 text-indigo-600" : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"}`}>
@@ -1173,13 +1260,24 @@ const Admin = () => {
 
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-800"><Wrench className="w-4 h-4 text-indigo-600" /> Keahlian / Tech Stack</div>
               <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-                {statCard("Total Keahlian", skillCounts(projects, "TechStack", 999).length, Wrench)}
-                {statCard("Tech Stack Teratas", skillCounts(projects, "TechStack", 1)[0]?.name || "-", Sparkles)}
-                {statCard("Proyek per Keahlian Teratas", skillCounts(projects, "TechStack", 1)[0]?.count || 0, Layers)}
+                {statCard("Total Tech Stack", techStacks.length, Wrench)}
+                {statCard("Tech Stack Teratas", [...techStacks].map((t) => ({ name: t.name, count: projectCountForTech(projects, t.name) })).sort((a, b) => b.count - a.count)[0]?.name || "-", Sparkles)}
+                {statCard("Proyek per Tech Teratas", Math.max(0, ...techStacks.map((t) => projectCountForTech(projects, t.name))), Layers)}
                 {statCard("Certificates", certificates.length, Award)}
               </div>
-              <div className="grid md:grid-cols-2 gap-4">
-                <SkillBars title="Tech Stack Terpopuler" icon={Wrench} items={skillCounts(projects, "TechStack", 10)} total={projects.length} />
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-4"><Boxes className="w-4 h-4 text-indigo-600" /> Tech Stack</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                  {techStacks.map((t) => (
+                    <div key={t.id || t.name} className="rounded-2xl bg-slate-50 border border-slate-100 p-4 flex flex-col items-center justify-center gap-2 text-center">
+                      <img src={techIconSrc(t.icon)} alt={`${t.name} icon`} loading="lazy" className="h-12 w-12 object-contain" />
+                      <span className="text-sm font-semibold text-slate-700">{t.name}</span>
+                      <Badge variant="outline">{projectCountForTech(projects, t.name)} proyek</Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="grid md:grid-cols-1 gap-4">
                 <SkillBars title="Fitur / Keahlian Lain" icon={Sparkles} items={skillCounts(projects, "Features", 10)} total={projects.length} />
               </div>
               {pageViews === "missing" ? (
@@ -1804,6 +1902,91 @@ const Admin = () => {
         </Table>
         {filteredCertificates.length === 0 && <p className="text-slate-500 py-4">{certificates.length === 0 ? "Belum ada certificate." : "Tidak ada certificate yang cocok."}</p>}
         <Pagination page={Math.min(listPage.certificates, pageCount(filteredCertificates))} total={pageCount(filteredCertificates)} count={filteredCertificates.length} onPage={setPageFor("certificates")} />
+      </div>
+      </>)}
+      </>)}
+
+      {activeSection === "techstack" && (<>
+      {formView === "techstack" ? (<>
+      <div id="techstack" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <div className="flex items-center gap-3 mb-5">
+          <button type="button" onClick={() => { resetTechForm(); setFormView(null); }} className="px-4 min-h-[40px] rounded-lg bg-white border border-slate-200 hover:bg-slate-100 transition text-sm font-medium">← Back</button>
+          <h2 className="text-lg font-semibold text-slate-800">{editingTechId ? 'Edit Tech Stack' : 'Add Tech Stack'}</h2>
+        </div>
+        <form onSubmit={onSaveTech} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm text-slate-600 mb-1">Name</label>
+            <input type="text" value={techName} onChange={(e)=>setTechName(e.target.value)} required
+              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 transition" placeholder="Odoo" />
+          </div>
+          <div>
+            <label className="block text-sm text-slate-600 mb-1">Sort Order</label>
+            <input type="number" value={techSort} onChange={(e)=>setTechSort(e.target.value)}
+              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 transition" placeholder="1" />
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-sm text-slate-600 mb-1">Icon</label>
+            <input id="tech-input" type="file" accept="image/*" required={!editingTechId}
+              className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer cursor-pointer"
+              onChange={(e)=>{ const file=e.target.files?.[0]||null; setTechIcon(file); if (techPreview && techPreview.startsWith("blob:")) URL.revokeObjectURL(techPreview); if (file) setTechPreview(URL.createObjectURL(file)); else if (!editingTechId) setTechPreview(""); }} />
+            {techPreview && <div className="mt-3"><img src={techPreview} alt="preview" className="w-24 h-24 object-contain rounded-lg border border-slate-200 bg-slate-50 p-2" /></div>}
+          </div>
+          <div className="md:col-span-2">
+            <button type="submit" disabled={isSavingTech} className="relative px-6 py-3 min-h-[48px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition">
+              <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899]" />
+              <span className="relative z-10">{isSavingTech ? 'Saving...' : (editingTechId ? 'Update Tech Stack' : 'Save Tech Stack')}</span>
+            </button>
+            <button type="button" onClick={() => { resetTechForm(); setFormView(null); }} className="ml-3 px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 transition">Cancel</button>
+          </div>
+        </form>
+      </div>
+      </>) : (<>
+      <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <h2 className="text-lg font-semibold text-slate-800">Tech Stack</h2>
+          <button type="button" onClick={() => { resetTechForm(); setFormView("techstack"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"><Plus className="w-4 h-4" /> Add Tech Stack</button>
+        </div>
+        {techStackMissing && (
+          <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-slate-600">
+            Tabel <code className="px-1 rounded bg-white">tech_stack</code> belum ada — daftar di bawah masih seed awal. Jalankan SQL <code className="px-1 rounded bg-white">docs/tech-stack.sql</code> sekali di Supabase SQL Editor, sesudah itu CRUD di sini langsung mengubah halaman publik.
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <SearchInput value={search.techstack} onChange={setSearchFor("techstack")} placeholder="Search tech stack..." />
+          <p className="text-xs text-slate-500">{filteredTechStacks.length} of {techStacks.length} tech stack</p>
+        </div>
+        <Table className="min-w-[640px]" containerClassName="-mx-5 sm:-mx-6 px-5 sm:px-6 w-auto">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Tech Stack</TableHead>
+              <TableHead>Projects</TableHead>
+              <TableHead>Sort Order</TableHead>
+              <TableHead className="text-right">Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {paginate(filteredTechStacks, Math.min(listPage.techstack, pageCount(filteredTechStacks))).map((t) => (
+              <TableRow key={t.id || t.name}>
+                <TableCell>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img src={techIconSrc(t.icon)} alt={t.name} loading="lazy" className="w-12 h-12 shrink-0 object-contain rounded-lg border border-slate-200 bg-slate-50 p-1.5" />
+                    <span className="font-medium text-slate-800 truncate">{t.name}</span>
+                  </div>
+                </TableCell>
+                <TableCell><Badge variant="outline">{projectCountForTech(projects, t.name)} proyek</Badge></TableCell>
+                <TableCell className="text-slate-500">{t.sort_order ?? "—"}</TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    <button onClick={() => { startEditTech(t); setFormView("techstack"); scrollContentTop(); }} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                    <button onClick={() => deleteTech(t)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {filteredTechStacks.length === 0 && <p className="text-slate-500 py-4">Tidak ada tech stack yang cocok.</p>}
+        <Pagination page={Math.min(listPage.techstack, pageCount(filteredTechStacks))} total={pageCount(filteredTechStacks)} count={filteredTechStacks.length} onPage={setPageFor("techstack")} />
       </div>
       </>)}
       </>)}
