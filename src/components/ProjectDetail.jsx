@@ -270,53 +270,6 @@ const ProjectDetails = ({ id }) => {
                 <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/10 transition-colors duration-300 rounded-2xl pointer-events-none" />
               </div>
 
-              {images.length > 1 && (
-                <div className="space-y-3">
-                  <h3 className="text-lg md:text-xl font-semibold text-white/90 flex items-center gap-2 md:gap-3">
-                    <Layers className="w-4 h-4 md:w-5 md:h-5 text-purple-400" />
-                    Gallery
-                  </h3>
-                  {/* Accordion Gallery (adaptasi React Bits): panel melebar saat hover/klik,
-                      klik panel aktif membuka lightbox */}
-                  <div className="flex gap-2 h-56 md:h-72" onMouseLeave={() => {}}>
-                    {images.map((url, idx) => {
-                      const isActive = idx === activeIndex;
-                      return (
-                        <div
-                          key={url + idx}
-                          role="button"
-                          tabIndex={0}
-                          onMouseEnter={() => setActiveIndex(idx)}
-                          onFocus={() => setActiveIndex(idx)}
-                          onClick={() => { if (isActive) setLightboxOpen(true); else setActiveIndex(idx); }}
-                          onKeyDown={(e) => { if (e.key === "Enter") { if (isActive) setLightboxOpen(true); else setActiveIndex(idx); } }}
-                          className={`relative overflow-hidden rounded-2xl border cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive ? "border-purple-400/60" : "border-white/10"}`}
-                          style={{ flexGrow: isActive ? 5 : 1, flexBasis: 0, minWidth: isActive ? undefined : "2.5rem" }}
-                          title={isActive ? "Klik untuk memperbesar" : "Klik untuk menampilkan"}
-                        >
-                          <img
-                            src={url}
-                            alt={`${project.Title} ${idx + 1}`}
-                            loading="lazy"
-                            className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${isActive ? "scale-100 opacity-100" : "scale-110 opacity-60"}`}
-                          />
-                          <div className={`absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent transition-opacity duration-500 ${isActive ? "opacity-100" : "opacity-40"}`} />
-                          <div className={`absolute bottom-3 left-3 right-3 text-white text-sm font-medium truncate transition-all duration-500 ${isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}>
-                            {project.Title} — {idx + 1}/{images.length}
-                          </div>
-                          {!isActive && (
-                            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-white/80 text-xs font-semibold">
-                              {idx + 1}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <p className="text-xs text-gray-500">Arahkan kursor / klik panel untuk melihat gambar, klik panel aktif untuk memperbesar.</p>
-                </div>
-              )}
-
               {/* Fitur Utama */}
               <div className="bg-white/[0.02] backdrop-blur-xl rounded-2xl p-8 border border-white/10 space-y-6 hover:border-white/20 transition-colors duration-300 group">
                 <h3 className="text-xl font-semibold text-white/90 flex items-center gap-3">
@@ -335,6 +288,54 @@ const ProjectDetails = ({ id }) => {
               </div>
             </div>
           </div>
+
+          {/* Gallery full width di paling bawah */}
+            {images.length > 1 && (
+              <div className="space-y-3 mt-12 md:mt-16">
+                <h3 className="text-lg md:text-xl font-semibold text-white/90 flex items-center gap-2 md:gap-3">
+                  <Layers className="w-4 h-4 md:w-5 md:h-5 text-purple-400" />
+                  Gallery
+                </h3>
+                {/* Accordion Gallery (adaptasi React Bits): panel melebar saat hover/klik,
+                    klik panel aktif membuka lightbox */}
+                <div className="flex gap-2 h-[320px] md:h-[420px]" onMouseLeave={() => {}}>
+                  {images.map((url, idx) => {
+                    const isActive = idx === activeIndex;
+                    return (
+                      <div
+                        key={url + idx}
+                        role="button"
+                        tabIndex={0}
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onFocus={() => setActiveIndex(idx)}
+                        onClick={() => { if (isActive) setLightboxOpen(true); else setActiveIndex(idx); }}
+                        onKeyDown={(e) => { if (e.key === "Enter") { if (isActive) setLightboxOpen(true); else setActiveIndex(idx); } }}
+                        className={`relative overflow-hidden rounded-2xl border cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive ? "border-purple-400/60" : "border-white/10"}`}
+                        style={{ flexGrow: isActive ? 5 : 1, flexBasis: 0, minWidth: isActive ? undefined : "2.5rem" }}
+                        title={isActive ? "Klik untuk memperbesar" : "Klik untuk menampilkan"}
+                      >
+                        <img
+                          src={url}
+                          alt={`${project.Title} ${idx + 1}`}
+                          loading="lazy"
+                          className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${isActive ? "scale-100 opacity-100" : "scale-110 opacity-60"}`}
+                        />
+                        <div className={`absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent transition-opacity duration-500 ${isActive ? "opacity-100" : "opacity-40"}`} />
+                        <div className={`absolute bottom-3 left-3 right-3 text-white text-sm font-medium truncate transition-all duration-500 ${isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}>
+                          {project.Title} — {idx + 1}/{images.length}
+                        </div>
+                        {!isActive && (
+                          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-white/80 text-xs font-semibold">
+                            {idx + 1}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-gray-500">Arahkan kursor / klik panel untuk melihat gambar, klik panel aktif untuk memperbesar.</p>
+              </div>
+            )}
         </div>
       </div>
 
