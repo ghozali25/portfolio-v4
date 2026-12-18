@@ -36,7 +36,7 @@ const Certificate = ({ ImgSertif, CredentialLink }) => {
 							opacity: 1,
 						},
 						"& .certificate-image": {
-							filter: "contrast(1.05) brightness(1) saturate(1.1)",
+							filter: "none",
 						},
 					},
 				}}>
@@ -48,29 +48,21 @@ const Certificate = ({ ImgSertif, CredentialLink }) => {
 						display: 'flex',
 						alignItems: 'center',
 						justifyContent: 'center',
-						backgroundColor: 'rgba(0,0,0,0.02)',
-						"&::before": {
-							content: '""',
-							position: "absolute",
-							top: 0,
-							left: 0,
-							right: 0,
-							bottom: 0,
-							backgroundColor: "rgba(0, 0, 0, 0.1)",
-							zIndex: 1,
-							pointerEvents: 'none',
-						},
+						backgroundColor: '#ffffff',
 					}}>
 					<img
 						className="certificate-image"
 						src={ImgSertif}
 						alt="Certificate"
+						loading="lazy"
+						decoding="async"
 						style={{
-							maxWidth: "100%",
-							maxHeight: "100%",
+							width: "100%",
+							height: "100%",
 							display: "block",
 							objectFit: "contain",
-							filter: "contrast(1.05) brightness(0.95) saturate(1.05)",
+							filter: "none",
+							opacity: 1,
 							transition: "filter 0.3s ease",
 						}}
 						onClick={handleOpen}
