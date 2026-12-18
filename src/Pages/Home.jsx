@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, memo } from "react"
-import { Github, Linkedin, Mail, ExternalLink, Instagram, Sparkles } from "lucide-react"
+import { Github, Linkedin, Mail, ExternalLink, FileText, Briefcase } from "lucide-react"
+import { supabase } from "../lib/supabaseClient"
 const DotLottieReact = React.lazy(() => import('@lottiefiles/dotlottie-react').then(m => ({ default: m.DotLottieReact })))
 import AOS from 'aos'
 import { DEFAULT_HERO_ANIMATION, fetchHeroAnimation, HERO_MEDIA_BOX_CLASS, HERO_MEDIA_CLASS } from "../lib/heroAnimation"
@@ -34,8 +35,8 @@ const TechStack = memo(({ tech }) => (
   </div>
 ));
 
-const CTAButton = memo(({ href, text, icon: Icon }) => (
-  <a href={href}>
+const CTAButton = memo(({ href, text, icon: Icon, external }) => (
+  <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
     <button className="group relative w-[160px] active:scale-95 transition-transform duration-150">
       <div className="absolute -inset-0.5 bg-gradient-to-r from-[#2563eb] to-[#0d9488] rounded-xl opacity-50 blur-md group-hover:opacity-90 transition-all duration-700"></div>
       <div className="relative h-11 bg-[#020617] backdrop-blur-xl rounded-lg border border-white/10 leading-none overflow-hidden">
@@ -90,6 +91,19 @@ const Home = () => {
   const [isLoaded, setIsLoaded] = useState(false)
   const [isHovering, setIsHovering] = useState(false)
   const [heroAnim, setHeroAnim] = useState(DEFAULT_HERO_ANIMATION)
+  const [cvLink, setCvLink] = useState("");
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const { data } = supabase.storage.from('profile-images').getPublicUrl('about/cv_link.txt');
+        if (!data?.publicUrl) return;
+        const res = await fetch(`${data.publicUrl}?v=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok && alive) setCvLink((await res.text())?.trim() || "");
+      } catch (_) { /* fallback link below */ }
+    })();
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -199,7 +213,9 @@ const Home = () => {
                 </div>
 
                 {/* CTA Buttons */}
-                <div className="flex flex-row gap-3 w-full justify-start" data-aos="fade-up" data-aos-delay="1400">
+                <div className="flex flex-row flex-wrap gap-3 w-full justify-start" data-aos="fade-up" data-aos-delay="1400">
+                  <CTAButton href="#Contact" text="Hire Me" icon={Briefcase} />
+                  <CTAButton href={cvLink || "https://drive.google.com/drive/folders/1BOm51Grsabb3zj6Xk27K-iRwI1zITcpo"} text="Download CV" icon={FileText} external />
                   <CTAButton href="#Portofolio" text="Projects" icon={ExternalLink} />
                   <CTAButton href="#Contact" text="Contact" icon={Mail} />
                 </div>

@@ -13,7 +13,7 @@ import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
 import SectionHeading from "../components/SectionHeading";
-import { Code, Award, Boxes } from "lucide-react";
+import { Code, Award, Boxes, Search } from "lucide-react";
 import { DEFAULT_TECH_STACKS, fetchTechStacks } from "../lib/techStack";
 
 // Separate ShowMore/ShowLess button component
@@ -114,6 +114,10 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const initialItems = isMobile ? 4 : 6;
   const [sortAscending, setSortAscending] = useState(false); // true: oldest->newest, false: newest->oldest
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [search, setSearch] = useState("");
+  const [techFilter, setTechFilter] = useState("All");
 
   useEffect(() => {
     // Initialize AOS once
@@ -141,6 +145,8 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
   }, [sortAscending]);
 
   const fetchData = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
     try {
       const [{ data: proj, error: pErr }, { data: cert, error: cErr }] = await Promise.all([
         supabase.from('projects').select('*').order('created_at', { ascending: sortAscending }),
@@ -203,6 +209,9 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
       localStorage.setItem("certificates", JSON.stringify(certificateData));
     } catch (error) {
       console.error("Error fetching data:", error);
+      setLoadError("Failed to load portfolio data. Please check your connection and try again.");
+    } finally {
+      setLoading(false);
     }
   }, [sortAscending]);
 
@@ -242,7 +251,15 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
   const activeTab = Math.min(value, tabDefs.length - 1);
   const tabIndex = (id) => tabDefs.findIndex((t) => t.id === id);
 
-  const displayedProjects = showAllProjects ? projects : projects.slice(0, initialItems);
+  const techOptions = ["All", ...Array.from(new Set(projects.flatMap((p) => p.TechStack || []))).sort()];
+  const filteredProjects = projects.filter((p) => {
+    const q = search.trim().toLowerCase();
+    const matchesSearch = !q || [p.Title, p.Description, ...(p.TechStack || [])]
+      .filter(Boolean).join(" ").toLowerCase().includes(q);
+    const matchesTech = techFilter === "All" || (p.TechStack || []).includes(techFilter);
+    return matchesSearch && matchesTech;
+  });
+  const displayedProjects = showAllProjects ? filteredProjects : filteredProjects.slice(0, initialItems);
   const displayedCertificates = showAllCertificates ? certificates : certificates.slice(0, initialItems);
 
   return (
@@ -347,6 +364,43 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
         </AppBar>
 
           <TabPanel value={activeTab} index={tabIndex("projects")} dir={theme.direction}>
+            <div className="flex flex-col sm:flex-row gap-3 mb-6">
+              <label className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => { setSearch(e.target.value); setShowAllProjects(false); }}
+                  placeholder="Search projects..."
+                  aria-label="Search projects"
+                  className="w-full pl-9 pr-3 py-2 rounded-md bg-white/5 border border-white/10 text-sm text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-teal-400/60"
+                />
+              </label>
+              <select
+                value={techFilter}
+                onChange={(e) => { setTechFilter(e.target.value); setShowAllProjects(false); }}
+                aria-label="Filter by technology"
+                className="px-3 py-2 rounded-md bg-white/5 border border-white/10 text-sm text-slate-200 focus:outline-none focus:border-teal-400/60 [&>option]:text-slate-900"
+              >
+                {techOptions.map((t) => <option key={t} value={t}>{t === "All" ? "All Technologies" : t}</option>)}
+              </select>
+            </div>
+            {loading && projects.length === 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8" role="status" aria-label="Loading projects">
+                {[0,1,2,3,4,5].map((i) => (
+                  <div key={i} className="animate-pulse rounded-2xl bg-slate-400/20 h-64" />
+                ))}
+              </div>
+            ) : loadError && projects.length === 0 ? (
+              <div className="text-center py-12" role="alert">
+                <p className="text-slate-300 text-sm">{loadError}</p>
+                <button onClick={fetchData} className="mt-4 px-4 py-2 rounded-md bg-gradient-to-r from-[#2563eb] to-[#0d9488] text-white text-sm font-medium">
+                  Try Again
+                </button>
+              </div>
+            ) : filteredProjects.length === 0 ? (
+              <p className="text-center py-12 text-slate-400 text-sm">No projects match your search.</p>
+            ) : (
             <div className="container mx-auto flex justify-center items-center overflow-hidden">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 w-full">
                 {displayedProjects.map((project, index) => (
@@ -367,7 +421,8 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
                 ))}
               </div>
             </div>
-            {projects.length > initialItems && (
+            )}
+            {filteredProjects.length > initialItems && (
               <div className="mt-6 w-full flex justify-start">
                 <ToggleButton
                   onClick={() => toggleShowMore('projects')}

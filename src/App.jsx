@@ -3,6 +3,63 @@ import Navbar from "./components/Navbar";
 import { AnimatePresence } from 'framer-motion';
 import { trackPageView } from "./lib/analytics";
 import { DEFAULT_SITE_SETTINGS, fetchSiteSettings } from "./lib/siteSettings";
+import { ArrowUp } from "lucide-react";
+
+const Footer = () => (
+  <footer>
+    <hr className="my-3 border-gray-400 opacity-15 sm:mx-auto lg:my-6 text-center" />
+    <span className="block text-sm pb-4 text-gray-500 text-center dark:text-gray-400">
+      © {new Date().getFullYear()}{" "}
+      <a href="https://hiddenlab.me/" className="hover:underline">Ahmad Ghozali</a>
+      {" "}· Data Analyst &amp; Odoo Developer
+    </span>
+  </footer>
+);
+
+const Skeleton = ({ label = "Loading..." }) => (
+  <div className="w-full max-w-6xl mx-auto px-[5%] py-16" role="status" aria-label={label}>
+    <div className="animate-pulse space-y-4">
+      <div className="h-8 w-1/3 mx-auto rounded bg-slate-400/20" />
+      <div className="h-4 w-1/2 mx-auto rounded bg-slate-400/20" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 pt-6">
+        {[0,1,2].map((i) => <div key={i} className="h-56 rounded-2xl bg-slate-400/20" />)}
+      </div>
+    </div>
+    <span className="sr-only">{label}</span>
+  </div>
+);
+
+const BackToTop = () => {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 600);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  if (!visible) return null;
+  return (
+    <button
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label="Back to top"
+      title="Back to top"
+      className="fixed bottom-5 right-5 z-50 p-3 rounded-full bg-gradient-to-r from-[#2563eb] to-[#14b8a6] text-white shadow-lg hover:-translate-y-0.5 transition-transform"
+    >
+      <ArrowUp className="w-5 h-5" />
+    </button>
+  );
+};
+
+const NotFound = () => (
+  <div className="public-site min-h-screen flex flex-col items-center justify-center px-6 text-center">
+    <p className="text-6xl font-bold bg-gradient-to-r from-[#2563eb] to-[#14b8a6] bg-clip-text text-transparent">404</p>
+    <h1 className="mt-4 text-2xl font-semibold">Page Not Found</h1>
+    <p className="mt-2 text-gray-400">The page you are looking for does not exist.</p>
+    <a href="#Home" className="mt-6 px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#2563eb] to-[#0d9488] text-white text-sm font-medium">
+      Back to Home
+    </a>
+  </div>
+);
 
 const Home = React.lazy(() => import("./Pages/Home"));
 const About = React.lazy(() => import("./Pages/About"));
@@ -29,11 +86,7 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settin
         <>
           <Navbar theme={theme} onToggleTheme={onToggleTheme} settings={settings} />
           <Suspense
-            fallback={
-              <div className="w-full flex justify-center py-10 text-gray-400 text-sm">
-                Loading experience...
-              </div>
-            }
+            fallback={<Skeleton label="Loading experience..." />}
           >
             <AnimatedBackground />
             {settings.hero && <Home />}
@@ -49,17 +102,7 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settin
               <ContactPage showContact={settings.contact} showClients={settings.clients} />
             )}
           </Suspense>
-          <footer>
-            <center>
-              <hr className="my-3 border-gray-400 opacity-15 sm:mx-auto lg:my-6 text-center" />
-              <span className="block text-sm pb-4 text-gray-500 text-center dark:text-gray-400">
-                2025{" "}
-                <a href="https://flowbite.com/" className="hover:underline">
-                  Ahmad Ghozali
-                </a>
-              </span>
-            </center>
-          </footer>
+          <Footer />
         </>
       )}
     </div>
@@ -70,25 +113,11 @@ const ProjectPageLayout = ({ id, theme, onToggleTheme, settings }) => (
   <div className="public-site pt-16">
     <Navbar theme={theme} onToggleTheme={onToggleTheme} settings={settings} />
     <Suspense
-      fallback={
-        <div className="w-full flex justify-center py-10 text-gray-400 text-sm">
-          Loading project details...
-        </div>
-      }
+      fallback={<Skeleton label="Loading project details..." />}
     >
       <ProjectDetails id={id} />
     </Suspense>
-    <footer>
-      <center>
-        <hr className="my-3 border-gray-400 opacity-15 sm:mx-auto lg:my-6 text-center" />
-        <span className="block text-sm pb-4 text-gray-500 text-center dark:text-gray-400">
-          2025{" "}
-          <a href="https://flowbite.com/" className="hover:underline">
-            Ahmad Ghozali
-          </a>
-        </span>
-      </center>
-    </footer>
+    <Footer />
   </div>
 );
 
@@ -137,7 +166,9 @@ function App() {
       return { name: 'project', id };
     }
     if (hash === '#admin') return { name: 'admin' };
-    return { name: 'home' };
+    const sections = ['', '#', '#home', '#about', '#portofolio', '#resume', '#contact', '#clients', '#projects', '#certificates', '#techstack', '#contacts'];
+    if (sections.includes(hash.toLowerCase())) return { name: 'home' };
+    return { name: 'notfound' };
   }, [hash]);
 
   // Visitor analytics: public pages only, never the admin panel.
@@ -154,13 +185,11 @@ function App() {
       {route.name === 'project' && (
         <ProjectPageLayout id={route.id} theme={theme} onToggleTheme={toggleTheme} settings={settings} />
       )}
+      {route.name === 'notfound' && <NotFound />}
+      {route.name !== 'admin' && <BackToTop />}
       {route.name === 'admin' && (
         <Suspense
-          fallback={
-            <div className="w-full flex justify-center py-10 text-gray-400 text-sm">
-              Loading admin panel...
-            </div>
-          }
+          fallback={<Skeleton label="Loading admin panel..." />}
         >
           <Admin />
         </Suspense>
