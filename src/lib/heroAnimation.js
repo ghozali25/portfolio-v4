@@ -6,6 +6,18 @@ import { supabase } from "./supabaseClient";
 // Lottie yang sekarang. Upload sendiri (SVG/Lottie/GIF/PNG)
 // tersimpan di Storage profile-images/hero/.
 const BASE = import.meta.env.BASE_URL || "/";
+
+// Ukuran hero animation DITETAPKAN seragam untuk semua tipe
+// (Lottie/GIF/SVG/gambar): kotak lebar+tinggi tetap per breakpoint,
+// media mengisi kotak dengan object-contain, jadi ganti animasi
+// tidak mengubah ukuran dan layout tidak melompat.
+export const HERO_MEDIA_BOX_CLASS =
+  "relative w-full max-w-[520px] h-[320px] sm:h-[420px] lg:h-[520px] xl:h-[560px] mx-auto shrink-0";
+export const HERO_MEDIA_CLASS = "block w-full h-full object-contain bg-transparent";
+// Preview tabel admin: kotak tetap yang sama untuk semua baris/tipe.
+export const HERO_PREVIEW_BOX_CLASS =
+  "h-16 w-24 shrink-0 rounded-lg bg-transparent flex items-center justify-center overflow-hidden";
+export const HERO_PREVIEW_MEDIA_CLASS = "block w-full h-full object-contain";
 export const HERO_PRESETS = [
   {
     id: "current",
@@ -92,6 +104,68 @@ export const HERO_PRESETS = [
     desc: "Accountant working at a desk with reports, LottieFiles free",
     type: "lottie",
     url: "https://assets-v2.lottiefiles.com/a/d0c60af4-1177-11ee-b91f-2f7f1763e853/g5gf2Mph6N.lottie",
+  },  {
+    id: "lottie-team-dashboard",
+    name: "Analytics Team Dashboard (Lottie)",
+    desc: "Team analyzing a big dashboard screen, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/0f1b3204-117b-11ee-95ef-7f8db45b8bb7/xzyc1xEWDj.lottie",
+  },
+  {
+    id: "lottie-woman-donut-chart",
+    name: "Woman Donut Chart Analytics (Lottie)",
+    desc: "Woman with laptop beside donut charts, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/26742426-1179-11ee-9cfc-bb3dbaf21098/OV19R9l1tG.lottie",
+  },
+  {
+    id: "lottie-man-growth-charts",
+    name: "Man Growth Charts (Lottie)",
+    desc: "Man presenting growth and money charts, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/9bbb9346-1182-11ee-83b1-478bbd25a481/z2LGy0iRM8.lottie",
+  },
+  {
+    id: "lottie-analyst-laptop-bars",
+    name: "Analyst Laptop Bar Chart (Lottie)",
+    desc: "Analyst with laptop sitting on bar chart, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/616aac70-1170-11ee-80cb-2b3cc7331995/5lIzSNDqJ2.lottie",
+  },
+  {
+    id: "lottie-woman-data-charts",
+    name: "Woman Data Charts (Lottie)",
+    desc: "Woman presenting pie and bar charts, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/b3b3b41e-1151-11ee-93e0-b3047aacc604/9RXqpMOPLq.lottie",
+  },
+  {
+    id: "lottie-data-search-laptop",
+    name: "Data Search Laptop (Lottie)",
+    desc: "Person searching data on laptop with magnifier, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/93da1cde-118b-11ee-918f-37694729fb16/jTcxlMQ8iF.lottie",
+  },
+  {
+    id: "lottie-man-dashboard-board",
+    name: "Man Dashboard Board (Lottie)",
+    desc: "Man presenting analytics dashboard board, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/5bd895d8-1175-11ee-a2e8-733e00dffa07/qv1SUvqPDd.lottie",
+  },
+  {
+    id: "lottie-team-presentation-board",
+    name: "Team Presentation Board (Lottie)",
+    desc: "Two people presenting on analytics board, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/ebc34b96-1177-11ee-84ff-67ca4dbbbbc1/OawB0OQZwb.lottie",
+  },
+  {
+    id: "lottie-woman-bar-chart",
+    name: "Woman Bar Chart Report (Lottie)",
+    desc: "Woman with laptop beside bar chart report, LottieFiles free",
+    type: "lottie",
+    url: "https://assets-v2.lottiefiles.com/a/6a7cc23c-1178-11ee-a84c-0bb8a951fa27/ko0a2vrb8v.lottie",
   },
 ];
 

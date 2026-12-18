@@ -37,7 +37,7 @@ function keyOutWhiteBackground(ctx, w, h) {
   return true;
 }
 
-const HeroMediaImage = memo(({ src, alt, className = "w-full h-auto max-h-[560px] object-contain bg-transparent" }) => {
+const HeroMediaImage = memo(({ src, alt, className = "block w-full h-full object-contain bg-transparent" }) => {
   const canvasRef = useRef(null);
   const [mode, setMode] = useState("img"); // img | canvas
   const [url, setUrl] = useState(src);

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, memo } from "react"
 import { Github, Linkedin, Mail, ExternalLink, Instagram, Sparkles } from "lucide-react"
 const DotLottieReact = React.lazy(() => import('@lottiefiles/dotlottie-react').then(m => ({ default: m.DotLottieReact })))
 import AOS from 'aos'
-import { DEFAULT_HERO_ANIMATION, fetchHeroAnimation } from "../lib/heroAnimation"
+import { DEFAULT_HERO_ANIMATION, fetchHeroAnimation, HERO_MEDIA_BOX_CLASS, HERO_MEDIA_CLASS } from "../lib/heroAnimation"
 import HeroMediaImage from "../components/HeroMediaImage"
 import 'aos/dist/aos.css'
 
@@ -155,7 +155,7 @@ const Home = () => {
     loop: true,
     autoplay: true,
     style: { width: "100%", height: "100%" },
-    className: `w-full h-full transition-all duration-500 ${
+    className: `${HERO_MEDIA_CLASS} transition-all duration-500 ${
       isDefaultAnim
         ? (isHovering
           ? "scale-[180%] sm:scale-[160%] md:scale-[150%] lg:scale-[145%] rotate-2"
@@ -214,23 +214,23 @@ const Home = () => {
             </div>
 
             {/* Right Column - Optimized Lottie Animation */}
-            <div className="w-full max-w-[520px] mx-auto py-[10%] sm:py-0 lg:w-1/2 h-auto lg:h-[600px] xl:h-[750px] relative flex items-center justify-center order-2 lg:order-2 mt-8 lg:mt-0 overflow-hidden"
+            <div className="w-full lg:w-1/2 relative flex items-center justify-center order-2 lg:order-2 mt-8 lg:mt-0 overflow-hidden"
               onMouseEnter={() => setIsHovering(true)}
               onMouseLeave={() => setIsHovering(false)}
               data-aos="fade-left"
               data-aos-delay="600">
-              <div className="relative w-full opacity-90">
+              <div className={`${HERO_MEDIA_BOX_CLASS} opacity-90`}>
                 <div className={`absolute inset-0 bg-gradient-to-r from-[#2563eb]/10 to-[#14b8a6]/10 rounded-3xl blur-3xl transition-all duration-700 ease-in-out ${
                   isHovering ? "opacity-50 scale-105" : "opacity-20 scale-100"
                 }`}>
                 </div>
 
-                <div className={`relative z-10 w-full opacity-90 transform transition-transform duration-500 ${
+                <div className={`relative z-10 w-full h-full opacity-90 transform transition-transform duration-500 ${
                   isHovering ? "scale-105" : "scale-100"
                 }`}>
                   {heroAnim.type === "lottie"
-                    ? <React.Suspense fallback={null}><DotLottieReact key={heroAnim.url} {...lottieOptions} /></React.Suspense>
-                    : <HeroMediaImage key={heroAnim.url} src={heroAnim.url} alt={heroAnim.name || "Hero illustration"} />}
+                    ? <React.Suspense fallback={<div className="w-full h-full" aria-hidden="true" />}><DotLottieReact key={heroAnim.url} {...lottieOptions} /></React.Suspense>
+                    : <HeroMediaImage key={heroAnim.url} src={heroAnim.url} alt={heroAnim.name || "Hero illustration"} className={HERO_MEDIA_CLASS} />}
                 </div>
 
                 <div className={`absolute inset-0 pointer-events-none transition-all duration-700 ${

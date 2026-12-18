@@ -7,7 +7,7 @@ import { Badge } from "../components/ui/badge";
 import { DEFAULT_TECH_STACKS, fetchTechStacks, techIconSrc } from "../lib/techStack";
 import { fetchResume } from "../lib/resume";
 import { SECTION_DEFS, DEFAULT_SITE_SETTINGS, fetchSiteSettings, saveSiteSetting } from "../lib/siteSettings";
-import { HERO_PRESETS, DEFAULT_HERO_ANIMATION, fetchHeroAnimation, saveHeroAnimation, detectHeroType, heroNameFromUrl, visibleHeroPresets } from "../lib/heroAnimation";
+import { HERO_PRESETS, DEFAULT_HERO_ANIMATION, fetchHeroAnimation, saveHeroAnimation, detectHeroType, heroNameFromUrl, visibleHeroPresets, HERO_PREVIEW_BOX_CLASS, HERO_PREVIEW_MEDIA_CLASS } from "../lib/heroAnimation";
 const DotLottieReact = React.lazy(() => import("@lottiefiles/dotlottie-react").then(m => ({ default: m.DotLottieReact })));
 
 // Education & Experience: struktur sama, label beda
@@ -2407,10 +2407,10 @@ const Admin = () => {
                         return (
                           <TableRow key={item.id} className={active ? "bg-teal-50/60" : undefined}>
                             <TableCell>
-                              <div className="h-16 w-24 rounded-lg bg-transparent flex items-center justify-center overflow-hidden">
+                              <div className={HERO_PREVIEW_BOX_CLASS}>
                                 {item.type === "lottie"
-                                  ? <React.Suspense fallback={null}><DotLottieReact src={item.url} loop autoplay style={{ width: "100%", height: "100%" }} /></React.Suspense>
-                                  : <img src={item.url} alt={item.name} loading="lazy" className="max-h-full max-w-full object-contain mix-blend-multiply" />}
+                                  ? <React.Suspense fallback={<div className="w-full h-full" aria-hidden="true" />}><DotLottieReact src={item.url} loop autoplay style={{ width: "100%", height: "100%" }} className={HERO_PREVIEW_MEDIA_CLASS} /></React.Suspense>
+                                  : <img src={item.url} alt={item.name} loading="lazy" className={`${HERO_PREVIEW_MEDIA_CLASS} mix-blend-multiply`} />}
                               </div>
                             </TableCell>
                             <TableCell>
