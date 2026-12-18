@@ -117,7 +117,6 @@ const ProjectDetails = ({ id }) => {
   // dan tidak jalan bila user memilih prefers-reduced-motion.
   useEffect(() => {
     if (galleryImages.length < 2 || galleryPaused || lightbox) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
       setGalleryActive((i) => (i + 1) % galleryImages.length);
     }, 3500);
@@ -323,10 +322,8 @@ const ProjectDetails = ({ id }) => {
                     gambar besar + counter + caption + thumbnail strip, auto slide
                     autoloop 3,5 detik, pause saat hover/touch */}
                 <div
-                  onMouseEnter={() => setGalleryPaused(true)}
-                  onMouseLeave={() => setGalleryPaused(false)}
                   onTouchStart={() => setGalleryPaused(true)}
-                  onTouchEnd={() => setGalleryPaused(false)}
+                  onTouchEnd={() => setTimeout(() => setGalleryPaused(false), 3000)}
                 >
                   <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-black/40 h-[320px] md:h-[520px] group">
                     {galleryImages.map((url, idx) => (
@@ -384,7 +381,7 @@ const ProjectDetails = ({ id }) => {
                     </div>
                   )}
                 </div>
-                <p className="text-xs text-gray-500">Gambar bergeser otomatis dan berputar terus; arahkan kursor / sentuh untuk menjeda, klik gambar untuk memperbesar.</p>
+                <p className="text-xs text-gray-500">Gambar bergeser otomatis dan berputar terus; sentuh untuk menjeda sebentar, klik gambar untuk memperbesar.</p>
               </div>
             )}
         </div>
