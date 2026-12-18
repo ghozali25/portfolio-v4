@@ -1288,88 +1288,93 @@ const Admin = () => {
     : formView === "experience" ? (editingResumeId ? "Edit Experience" : "Create Experience") : null;
 
   return (
-    <div className={isAuthed ? `admin-shell ${dark ? "admin-dark dark" : ""} ` + "h-screen overflow-hidden bg-slate-100 text-slate-800" : "min-h-screen bg-gradient-to-br from-[#1e3a8a] via-[#172554] to-[#020617] text-white px-3 sm:px-8 py-6 sm:py-10 flex items-center justify-center"}>
+    <div className={isAuthed ? `admin-shell ${dark ? "admin-dark dark" : ""} ` + "h-screen overflow-hidden bg-slate-100 text-slate-800" : `min-h-screen flex ${dark ? "bg-slate-950 text-slate-100" : "bg-slate-100 text-slate-900"}`}>
       {!isAuthed ? (
-        <div className="w-full max-w-5xl bg-white/10 backdrop-blur-2xl rounded-3xl shadow-[0_24px_80px_rgba(15,23,42,0.9)] border border-white/10 overflow-hidden flex flex-col md:flex-row">
-          {/* Left welcome panel */}
-          <div className="relative md:w-1/2 p-8 sm:p-10 flex flex-col justify-center bg-gradient-to-br from-[#2563eb] via-[#06b6d4] to-[#14b8a6]">
-            <div className="absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-white/10 blur-3xl" />
-            <div className="absolute -top-10 right-0 w-40 h-40 rounded-full bg-teal-300/20 blur-3xl" />
-            <div className="relative z-10 space-y-4">
-              <h1 className="text-3xl sm:text-4xl font-bold leading-tight">Welcome</h1>
-              <p className="text-sm sm:text-base text-white/80 max-w-md">
-                Ahmad Ghozali
+        <div className="flex w-full flex-col lg:flex-row">
+          {/* Brand panel */}
+          <aside className="relative flex flex-col justify-between overflow-hidden bg-[#0b2530] px-6 py-8 text-white sm:px-10 lg:w-[44%] lg:px-14 lg:py-12">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.13]" style={{ backgroundImage: "radial-gradient(circle, #5eead4 1px, transparent 1px)", backgroundSize: "26px 26px" }} />
+            <div className="relative flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-500 text-sm font-bold tracking-wide text-white">AG</span>
+              <span className="leading-tight">
+                <span className="block font-semibold">HiddenLab</span>
+                <span className="block text-xs text-teal-100/70">Portfolio admin</span>
+              </span>
+            </div>
+            <div className="relative mt-10 max-w-md lg:mt-0">
+              <h1 className="text-2xl font-semibold leading-snug sm:text-3xl">Manage your portfolio in one place.</h1>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                Projects, certificates, experience, and site content for Ahmad Ghozali — updated directly, no rebuild of the content needed.
               </p>
+              <ul className="mt-6 hidden space-y-2.5 text-sm text-slate-200 lg:block">
+                {["Projects with galleries", "Visitor analytics and messages", "Show or hide any section"].map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />{item}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="relative z-10 mt-8 flex flex-wrap gap-3 text-xs text-white/80">
-              <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20">Projects</span>
-              <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20">Certificates</span>
-              <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20">Content Control</span>
-            </div>
-          </div>
+            <a href="/" className="relative mt-10 hidden text-sm text-teal-200 underline-offset-4 hover:underline lg:inline-block">hiddenlab.me</a>
+          </aside>
 
-          {/* Right login form */}
-          <div className="md:w-1/2 bg-white text-slate-900 px-6 sm:px-10 py-8 flex items-center justify-center">
-            <div className="w-full max-w-sm">
-              <h2 className="text-xl sm:text-2xl font-bold leading-tight">Login</h2>
-              <p className="text-xs text-slate-500 mb-6">Sign in with your registered admin account.</p>
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">Username</label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                      <User className="w-4 h-4" />
-                    </span>
-                    <input
-                      className="w-full pl-9 pr-3 py-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-slate-50 transition focus:ring-blue-400 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
-                      placeholder="your username"
-                      value={loginForm.user}
-                      onChange={(e)=>setLoginForm({...loginForm, user:e.target.value})}
-                    />
+          {/* Sign-in form */}
+          <main className="flex flex-1 flex-col px-6 py-6 sm:px-10 lg:px-14 lg:py-10">
+            <div className="flex items-center justify-between">
+              <a href="/" className={`text-sm font-medium underline-offset-4 hover:underline ${dark ? "text-slate-300" : "text-slate-600"}`}>Back to site</a>
+              <button type="button" onClick={toggleDark} aria-label="Toggle dark mode" className={`rounded-lg border p-2 transition ${dark ? "border-slate-700 text-slate-300 hover:bg-slate-800" : "border-slate-300 text-slate-500 hover:bg-white"}`}>{dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>
+            </div>
+            <div className="flex flex-1 items-center justify-center py-10">
+              <div className="w-full max-w-sm">
+                <h2 className="text-2xl font-semibold">Sign in</h2>
+                <p className={`mt-1.5 text-sm ${dark ? "text-slate-400" : "text-slate-500"}`}>Use your admin account to continue.</p>
+                <form onSubmit={handleLogin} className="mt-8 space-y-5">
+                  <div>
+                    <label htmlFor="admin-username" className="mb-1.5 block text-sm font-medium">Username</label>
+                    <div className="relative">
+                      <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <input
+                        id="admin-username"
+                        autoComplete="username"
+                        className={`w-full rounded-lg border py-2.5 pl-9 pr-3 text-base outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/25 sm:text-sm ${dark ? "border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500" : "border-slate-300 bg-white placeholder:text-slate-400"}`}
+                        placeholder="Your username"
+                        value={loginForm.user}
+                        onChange={(e)=>setLoginForm({...loginForm, user:e.target.value})}
+                      />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">Password</label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                      <Lock className="w-4 h-4" />
-                    </span>
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      className="w-full pl-9 pr-10 py-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-slate-50 transition focus:ring-blue-400 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
-                      placeholder="••••••••"
-                      value={loginForm.pass}
-                      onChange={(e)=>setLoginForm({...loginForm, pass:e.target.value})}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600"
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
+                  <div>
+                    <label htmlFor="admin-password" className="mb-1.5 block text-sm font-medium">Password</label>
+                    <div className="relative">
+                      <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <input
+                        id="admin-password"
+                        type={showPassword ? "text" : "password"}
+                        autoComplete="current-password"
+                        className={`w-full rounded-lg border py-2.5 pl-9 pr-10 text-base outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/25 sm:text-sm ${dark ? "border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500" : "border-slate-300 bg-white placeholder:text-slate-400"}`}
+                        placeholder="Your password"
+                        value={loginForm.pass}
+                        onChange={(e)=>setLoginForm({...loginForm, pass:e.target.value})}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-slate-600"
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
                   </div>
-                </div>
-
-                <div className="flex items-center justify-between text-[11px] text-slate-500">
-                  <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" className="rounded border-slate-300 text-blue-500 focus:ring-blue-400" />
-                    <span>Remember me</span>
-                  </label>
-                  <button type="button" className="text-blue-500 hover:text-blue-600">Forgot password?</button>
-                </div>
-
-                <button
-                  type="submit"
-                  className="relative w-full mt-2 px-6 py-3 min-h-[48px] rounded-full overflow-hidden text-sm active:scale-[.98] font-semibold tracking-wide shadow-md shadow-blue-900/20 hover:shadow-lg hover:shadow-blue-800/30 transition-all group text-white"
-                >
-                  <span className="absolute inset-0 bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#14b8a6] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
-                  <span className="relative z-10">LOGIN</span>
-                </button>
-              </form>
+                  <button type="submit" className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:bg-blue-800">
+                    Sign in
+                  </button>
+                </form>
+                <p className={`mt-6 border-t pt-5 text-xs leading-relaxed ${dark ? "border-slate-800 text-slate-500" : "border-slate-200 text-slate-500"}`}>
+                  Access is restricted to the site owner. Sessions are stored on this device only.
+                </p>
+              </div>
             </div>
-          </div>
+          </main>
         </div>
       ) : (
       <div className="flex h-screen overflow-hidden">
