@@ -69,7 +69,7 @@ function Timeline({ title, icon: Icon, items }) {
                       </div>
                     )}
                     {item.description && (
-                      <p className="mt-2 text-sm sm:text-base text-gray-400 leading-relaxed whitespace-pre-line">
+                      <p className="mt-2 text-left text-sm text-gray-400 leading-relaxed whitespace-pre-line">
                         {item.description}
                       </p>
                     )}
