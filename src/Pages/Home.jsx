@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, memo } from "react"
 import { Github, Linkedin, Mail, ExternalLink, Instagram, Sparkles } from "lucide-react"
 const DotLottieReact = React.lazy(() => import('@lottiefiles/dotlottie-react').then(m => ({ default: m.DotLottieReact })))
 import AOS from 'aos'
+import { DEFAULT_HERO_ANIMATION, fetchHeroAnimation } from "../lib/heroAnimation"
 import 'aos/dist/aos.css'
 
 // Memoized Components
@@ -86,6 +87,13 @@ const Home = () => {
   const [charIndex, setCharIndex] = useState(0)
   const [isLoaded, setIsLoaded] = useState(false)
   const [isHovering, setIsHovering] = useState(false)
+  const [heroAnim, setHeroAnim] = useState(DEFAULT_HERO_ANIMATION)
+
+  useEffect(() => {
+    let alive = true;
+    fetchHeroAnimation().then((v) => { if (alive) setHeroAnim(v); });
+    return () => { alive = false; };
+  }, []);
 
   // Optimize AOS initialization
   useEffect(() => {
@@ -139,15 +147,18 @@ const Home = () => {
 
   // Lottie configuration
   
+  const isDefaultAnim = heroAnim.preset === "current";
   const lottieOptions = {
-    src: "https://lottie.host/dd30f903-ab97-477a-857c-687a0ed0bdc3/OIFSEihm4U.lottie",
+    src: heroAnim.url,
     loop: true,
     autoplay: true,
     style: { width: "100%", height: "100%" },
     className: `w-full h-full transition-all duration-500 ${
-      isHovering 
-        ? "scale-[180%] sm:scale-[160%] md:scale-[150%] lg:scale-[145%] rotate-2" 
-        : "scale-[175%] sm:scale-[155%] md:scale-[145%] lg:scale-[140%]"
+      isDefaultAnim
+        ? (isHovering
+          ? "scale-[180%] sm:scale-[160%] md:scale-[150%] lg:scale-[145%] rotate-2"
+          : "scale-[175%] sm:scale-[155%] md:scale-[145%] lg:scale-[140%]")
+        : "scale-100"
     }`
   };
 
@@ -215,7 +226,9 @@ const Home = () => {
                 <div className={`relative z-10 w-full opacity-90 transform transition-transform duration-500 ${
                   isHovering ? "scale-105" : "scale-100"
                 }`}>
-                  <React.Suspense fallback={null}><DotLottieReact {...lottieOptions} /></React.Suspense>
+                  {heroAnim.type === "lottie"
+                    ? <React.Suspense fallback={null}><DotLottieReact key={heroAnim.url} {...lottieOptions} /></React.Suspense>
+                    : <img key={heroAnim.url} src={heroAnim.url} alt={heroAnim.name || "Hero illustration"} className="w-full h-auto max-h-[560px] object-contain" loading="eager" />}
                 </div>
 
                 <div className={`absolute inset-0 pointer-events-none transition-all duration-700 ${
