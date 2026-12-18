@@ -460,7 +460,7 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="px-3 py-2 rounded-md bg-white/5 border border-white/10 text-sm text-slate-200 hover:bg-white/10 hover:border-teal-400/50 transition shrink-0"
+                  className="px-3 py-2 rounded-md bg-white border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:border-teal-500 transition shrink-0 dark:bg-white/5 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:border-teal-400/50"
                 >
                   Reset Filters
                 </button>

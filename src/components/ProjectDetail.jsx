@@ -95,6 +95,13 @@ const handleGithubClick = (githubLink) => {
   return true;
 };
 
+// Link GitHub hanya boleh punya king (ghozali25). Selain itu dikosongkan
+// supaya tombolnya tidak tampil — jangan pernah mengarah ke GitHub orang lain.
+const sanitizeGithub = (url) => {
+  const value = String(url || '').trim();
+  return /^https?:\/\/(www\.)?github\.com\/ghozali25(\/|$)/i.test(value) ? value : '';
+};
+
 const ProjectDetails = ({ id }) => {
   const [project, setProject] = useState(null);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
@@ -193,7 +200,7 @@ const ProjectDetails = ({ id }) => {
         ...selectedProject,
         Features: selectedProject.Features || [],
         TechStack: selectedProject.TechStack || [],
-        Github: selectedProject.Github || 'https://github.com/EkiZR',
+        Github: sanitizeGithub(selectedProject.Github),
       };
       setProject(enhancedProject);
     }
@@ -213,7 +220,7 @@ const ProjectDetails = ({ id }) => {
             ...data,
             Features: data.Features || [],
             TechStack: data.TechStack || [],
-            Github: data.Github || 'https://github.com/EkiZR',
+            Github: sanitizeGithub(data.Github),
           });
         } else if (!selectedProject) {
           // Invalid/unknown id: stop the spinner and show not-found instead
@@ -246,7 +253,7 @@ const ProjectDetails = ({ id }) => {
           <p className="text-6xl font-bold bg-gradient-to-r from-blue-400 to-teal-400 bg-clip-text text-transparent">404</p>
           <h2 className="text-xl md:text-3xl font-bold text-white">Project Not Found</h2>
           <p className="text-gray-400 text-sm md:text-base">This project does not exist or may have been removed.</p>
-          <a href="#Portofolio" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-teal-600 text-white text-sm font-medium hover:opacity-90 transition">
+          <a href="#Portofolio" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-teal-600 !text-white text-sm font-medium hover:opacity-90 transition">
             <ArrowLeft className="w-4 h-4" /> Back to Projects
           </a>
         </div>
@@ -337,6 +344,7 @@ const ProjectDetails = ({ id }) => {
 
               <div className="flex flex-wrap gap-3 md:gap-4">
                 {/* Action buttons */}
+                {project.Link && (
                 <a
                   href={project.Link}
                   target="_blank"
@@ -347,7 +355,9 @@ const ProjectDetails = ({ id }) => {
                   <ExternalLink className="relative w-4 h-4 md:w-5 md:h-5 group-hover:rotate-12 transition-transform" />
                   <span className="relative font-medium">Live Demo</span>
                 </a>
+                )}
 
+                {project.Github && (
                 <a
                   href={project.Github}
                   target="_blank"
@@ -359,6 +369,7 @@ const ProjectDetails = ({ id }) => {
                   <Github className="relative w-4 h-4 md:w-5 md:h-5 group-hover:rotate-12 transition-transform" />
                   <span className="relative font-medium">Github</span>
                 </a>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-2">

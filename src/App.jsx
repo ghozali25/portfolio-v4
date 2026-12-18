@@ -191,6 +191,19 @@ function App() {
     return { name: 'notfound' };
   }, [hash]);
 
+  // Deep-link seksi (#Portofolio dll): sesudah halaman home ter-render,
+  // scroll ke seksi tujuan — tanpa ini Back to Projects mendarat di Home.
+  useEffect(() => {
+    if (route.name !== 'home' || !hash || hash === '#') return;
+    const targetId = hash.slice(1);
+    const timers = [80, 400, 1000].map((delay) => setTimeout(() => {
+      const el = document.getElementById(targetId)
+        || document.querySelector(`[id="${targetId}" i]`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, delay));
+    return () => timers.forEach(clearTimeout);
+  }, [route.name, hash]);
+
   // Visitor analytics: public pages only, never the admin panel.
   useEffect(() => {
     if (route.name === 'home') trackPageView('/');
