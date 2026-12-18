@@ -225,7 +225,7 @@ const Home = () => {
                 }`}>
                 </div>
 
-                <div className={`relative z-10 w-full h-full opacity-90 transform transition-transform duration-500 ${
+                <div className={`hero-media relative z-10 w-full h-full opacity-90 transform transition-transform duration-500 ${
                   isHovering ? "scale-105" : "scale-100"
                 }`}>
                   {heroAnim.type === "lottie"

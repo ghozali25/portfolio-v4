@@ -374,3 +374,15 @@ html.light .public-site :is(button:not(:disabled):not(.MuiTab-root), a[class*="r
 html.light .public-site :is(button:not(:disabled):not(.MuiTab-root), a[class*="rounded"][class*="bg-"]):hover::after {
   background-position: -120% 0;
 }
+
+/* Hero animation light mode: panel/grafik putih Lottie menyatu dengan
+   latar terang (#eef1f7) sehingga part-nya hilang. Di light saja beri
+   penyesuaian warna/kontras + drop-shadow mengikuti bentuk (alpha)
+   animasi, jadi panel putih punya tepi/bayangan dan tetap terlihat.
+   Dark mode tidak diubah sama sekali. */
+.public-site .hero-media { transition: filter .5s ease, transform .5s ease; }
+html.light .public-site .hero-media {
+  filter: brightness(.97) contrast(1.07) saturate(1.18)
+    drop-shadow(0 0 1px rgba(15,23,42,.35))
+    drop-shadow(0 14px 28px rgba(37,99,235,.20));
+}
