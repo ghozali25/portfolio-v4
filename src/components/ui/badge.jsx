@@ -3,7 +3,7 @@ import { cn } from "../../lib/utils";
 
 // shadcn/ui Badge, adapted to this project's palette.
 const variants = {
-  default: "border-transparent bg-indigo-600 text-white hover:bg-indigo-600/90",
+  default: "border-transparent bg-blue-600 text-white hover:bg-blue-600/90",
   secondary: "border-transparent bg-slate-100 text-slate-700 hover:bg-slate-100/80",
   outline: "border-slate-200 text-slate-700",
   success: "border-emerald-200 bg-emerald-50 text-emerald-600",

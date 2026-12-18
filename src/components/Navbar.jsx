@@ -69,9 +69,9 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
         <nav
         className={`fixed w-full top-0 z-50 transition-all duration-500 ${
             isOpen
-                ? "bg-[#030014] opacity-100"
+                ? "bg-[#020617] opacity-100"
                 : scrolled
-                ? "bg-[#030014]/70 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] border-b border-white/5"
+                ? "bg-[#020617]/70 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.35)] border-b border-white/5"
                 : "bg-transparent"
         }`}
     >
@@ -82,7 +82,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
                     <a
                         href="#Home"
                         onClick={(e) => scrollToSection(e, "#Home")}
-                        className="text-xl font-bold bg-gradient-to-r from-[#a855f7] to-[#6366f1] bg-clip-text text-transparent"
+                        className="text-xl font-bold bg-gradient-to-r from-[#14b8a6] to-[#2563eb] bg-clip-text text-transparent"
                     >
                         Ali
                     </a>
@@ -101,14 +101,14 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
                                 <span
                                     className={`relative z-10 transition-colors duration-300 ${
                                         activeSection === item.href.substring(1)
-                                            ? "bg-gradient-to-r from-[#6366f1] to-[#a855f7] bg-clip-text text-transparent font-semibold"
-                                            : "text-[#e2d3fd] group-hover:text-white"
+                                            ? "bg-gradient-to-r from-[#2563eb] to-[#14b8a6] bg-clip-text text-transparent font-semibold"
+                                            : "text-[#ccfbf1] group-hover:text-white"
                                     }`}
                                 >
                                     {item.label}
                                 </span>
                                 <span
-                                    className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[#6366f1] to-[#a855f7] transform origin-left transition-transform duration-300 ${
+                                    className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[#2563eb] to-[#14b8a6] transform origin-left transition-transform duration-300 ${
                                         activeSection === item.href.substring(1)
                                             ? "scale-x-100"
                                             : "scale-x-0 group-hover:scale-x-100"
@@ -119,7 +119,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
                     </div>
                 </div>
     
-                <button type="button" onClick={onToggleTheme} aria-label="Toggle light/night mode" className="ml-2 p-2.5 rounded-full border border-white/10 text-[#e2d3fd] hover:text-white transition active:scale-90">
+                <button type="button" onClick={onToggleTheme} aria-label="Toggle light/night mode" className="ml-2 p-2.5 rounded-full border border-white/10 text-[#ccfbf1] hover:text-white transition active:scale-90">
                     {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                 </button>
 
@@ -127,7 +127,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
                 <div className="md:hidden">
                     <button
                         onClick={() => setIsOpen(!isOpen)}
-                        className={`relative p-2 active:scale-90 text-[#e2d3fd] hover:text-white transition-transform duration-300 ease-in-out transform ${
+                        className={`relative p-2 active:scale-90 text-[#ccfbf1] hover:text-white transition-transform duration-300 ease-in-out transform ${
                             isOpen ? "rotate-90 scale-125" : "rotate-0 scale-100"
                         }`}
                     >
@@ -143,7 +143,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
     
         {/* Mobile Menu Overlay */}
         <div
-            className={`md:hidden fixed inset-0 bg-[#030014] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`md:hidden fixed inset-0 bg-[#020617] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isOpen
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-[-100%] pointer-events-none"
@@ -160,8 +160,8 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
                             onClick={(e) => scrollToSection(e, item.href)}
                             className={`block px-4 py-3 text-lg font-medium transition-all duration-300 ease ${
                                 activeSection === item.href.substring(1)
-                                    ? "bg-gradient-to-r from-[#6366f1] to-[#a855f7] bg-clip-text text-transparent font-semibold"
-                                    : "text-[#e2d3fd] hover:text-white"
+                                    ? "bg-gradient-to-r from-[#2563eb] to-[#14b8a6] bg-clip-text text-transparent font-semibold"
+                                    : "text-[#ccfbf1] hover:text-white"
                             }`}
                             style={{
                                 transitionDelay: `${index * 100}ms`,

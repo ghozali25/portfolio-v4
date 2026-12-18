@@ -29,7 +29,7 @@ function PageNumbers({ page, total, onPage }) {
           aria-current={n === page ? "page" : undefined}
           className={
             n === page
-              ? "min-w-[40px] min-h-[40px] px-2 rounded-lg bg-indigo-600 text-white font-semibold transition"
+              ? "min-w-[40px] min-h-[40px] px-2 rounded-lg bg-blue-600 text-white font-semibold transition"
               : "min-w-[40px] min-h-[40px] px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition"
           }
         >
@@ -61,7 +61,7 @@ function SearchInput({ value, onChange, placeholder }) {
     <div className="relative w-full sm:w-72">
       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className="w-full pl-9 pr-3 min-h-[44px] rounded-lg bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300 transition" />
+        className="w-full pl-9 pr-3 min-h-[44px] rounded-lg bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300 transition" />
     </div>
   );
 }
@@ -119,7 +119,7 @@ function BarChart({ data }) {
         const y = H - padB - h;
         return (
           <g key={d.key}>
-            <rect x={x} y={y} width={bw * 0.64} height={h} rx="3" className="fill-indigo-500">
+            <rect x={x} y={y} width={bw * 0.64} height={h} rx="3" className="fill-blue-500">
               <title>{`${d.label}: ${d.count} kunjungan`}</title>
             </rect>
             {d.count > 0 && <text x={x + bw * 0.32} y={y - 4} textAnchor="middle" fontSize="10" className="fill-slate-500">{d.count}</text>}
@@ -136,7 +136,7 @@ function BarChart({ data }) {
 function RankList({ title, icon: Icon, items, total }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-4"><Icon className="w-4 h-4 text-indigo-600" /> {title}</h3>
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-4"><Icon className="w-4 h-4 text-blue-600" /> {title}</h3>
       {items.length === 0 ? <p className="text-sm text-slate-500">Belum ada data.</p> : (
         <ul className="space-y-3">
           {items.map((it) => (
@@ -146,7 +146,7 @@ function RankList({ title, icon: Icon, items, total }) {
                 <span className="shrink-0 font-semibold text-slate-800">{it.count}</span>
               </div>
               <div className="mt-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                <div className="h-full rounded-full bg-indigo-500" style={{ width: `${total ? Math.max(3, (it.count / total) * 100) : 0}%` }} />
+                <div className="h-full rounded-full bg-blue-500" style={{ width: `${total ? Math.max(3, (it.count / total) * 100) : 0}%` }} />
               </div>
             </li>
           ))}
@@ -157,7 +157,7 @@ function RankList({ title, icon: Icon, items, total }) {
 }
 
 
-const DONUT_COLORS = ["#6366f1","#06b6d4","#f59e0b","#10b981","#ec4899","#8b5cf6","#f97316","#64748b"];
+const DONUT_COLORS = ["#2563eb","#06b6d4","#f59e0b","#10b981","#0d9488","#0284c7","#f97316","#64748b"];
 function DonutChart({ title, items, total }) {
   const data = items.slice(0, 6);
   const sum = data.reduce((a,i)=>a+i.count,0) || total || 1;
@@ -230,14 +230,14 @@ function SkillBars({ title, icon: Icon, items, total, suffix = "proyek" }) {
   const max = Math.max(1, ...items.map((i) => i.count));
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-4"><Icon className="w-4 h-4 text-indigo-600" /> {title}</h3>
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-4"><Icon className="w-4 h-4 text-blue-600" /> {title}</h3>
       {items.length === 0 ? <p className="text-sm text-slate-500">Belum ada data.</p> : (
         <ul className="space-y-3">
           {items.map((it) => (
             <li key={it.name} className="grid grid-cols-[minmax(90px,140px)_1fr_64px] items-center gap-3 text-sm">
               <span className="truncate text-slate-700" title={it.name}>{it.name}</span>
               <span className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                <span className="block h-full rounded-full bg-indigo-500" style={{ width: `${Math.max(4, (it.count / max) * 100)}%` }} />
+                <span className="block h-full rounded-full bg-blue-500" style={{ width: `${Math.max(4, (it.count / max) * 100)}%` }} />
               </span>
               <span className="text-right font-semibold text-slate-800">{it.count} <span className="font-normal text-slate-400">{suffix}</span></span>
             </li>
@@ -1164,13 +1164,13 @@ const Admin = () => {
     : formView === "techstack" ? (editingTechId ? "Edit Tech Stack" : "Create Tech Stack") : null;
 
   return (
-    <div className={isAuthed ? `admin-shell ${dark ? "admin-dark dark" : ""} ` + "h-screen overflow-hidden bg-slate-100 text-slate-800" : "min-h-screen bg-gradient-to-br from-[#4c1d95] via-[#312e81] to-[#1e1b4b] text-white px-3 sm:px-8 py-6 sm:py-10 flex items-center justify-center"}>
+    <div className={isAuthed ? `admin-shell ${dark ? "admin-dark dark" : ""} ` + "h-screen overflow-hidden bg-slate-100 text-slate-800" : "min-h-screen bg-gradient-to-br from-[#1e3a8a] via-[#172554] to-[#020617] text-white px-3 sm:px-8 py-6 sm:py-10 flex items-center justify-center"}>
       {!isAuthed ? (
         <div className="w-full max-w-5xl bg-white/10 backdrop-blur-2xl rounded-3xl shadow-[0_24px_80px_rgba(15,23,42,0.9)] border border-white/10 overflow-hidden flex flex-col md:flex-row">
           {/* Left welcome panel */}
-          <div className="relative md:w-1/2 p-8 sm:p-10 flex flex-col justify-center bg-gradient-to-br from-[#6366f1] via-[#a855f7] to-[#ec4899]">
+          <div className="relative md:w-1/2 p-8 sm:p-10 flex flex-col justify-center bg-gradient-to-br from-[#2563eb] via-[#06b6d4] to-[#14b8a6]">
             <div className="absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-white/10 blur-3xl" />
-            <div className="absolute -top-10 right-0 w-40 h-40 rounded-full bg-purple-300/20 blur-3xl" />
+            <div className="absolute -top-10 right-0 w-40 h-40 rounded-full bg-teal-300/20 blur-3xl" />
             <div className="relative z-10 space-y-4">
               <h1 className="text-3xl sm:text-4xl font-bold leading-tight">Welcome</h1>
               <p className="text-sm sm:text-base text-white/80 max-w-md">
@@ -1197,7 +1197,7 @@ const Admin = () => {
                       <User className="w-4 h-4" />
                     </span>
                     <input
-                      className="w-full pl-9 pr-3 py-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-slate-50 transition focus:ring-indigo-400 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
+                      className="w-full pl-9 pr-3 py-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-slate-50 transition focus:ring-blue-400 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                       placeholder="your username"
                       value={loginForm.user}
                       onChange={(e)=>setLoginForm({...loginForm, user:e.target.value})}
@@ -1212,7 +1212,7 @@ const Admin = () => {
                     </span>
                     <input
                       type={showPassword ? "text" : "password"}
-                      className="w-full pl-9 pr-10 py-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-slate-50 transition focus:ring-indigo-400 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
+                      className="w-full pl-9 pr-10 py-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-slate-50 transition focus:ring-blue-400 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                       placeholder="••••••••"
                       value={loginForm.pass}
                       onChange={(e)=>setLoginForm({...loginForm, pass:e.target.value})}
@@ -1230,17 +1230,17 @@ const Admin = () => {
 
                 <div className="flex items-center justify-between text-[11px] text-slate-500">
                   <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" className="rounded border-slate-300 text-indigo-500 focus:ring-indigo-400" />
+                    <input type="checkbox" className="rounded border-slate-300 text-blue-500 focus:ring-blue-400" />
                     <span>Remember me</span>
                   </label>
-                  <button type="button" className="text-indigo-500 hover:text-indigo-600">Forgot password?</button>
+                  <button type="button" className="text-blue-500 hover:text-blue-600">Forgot password?</button>
                 </div>
 
                 <button
                   type="submit"
-                  className="relative w-full mt-2 px-6 py-3 min-h-[48px] rounded-full overflow-hidden text-sm active:scale-[.98] font-semibold tracking-wide shadow-md shadow-indigo-900/20 hover:shadow-lg hover:shadow-indigo-800/30 transition-all group text-white"
+                  className="relative w-full mt-2 px-6 py-3 min-h-[48px] rounded-full overflow-hidden text-sm active:scale-[.98] font-semibold tracking-wide shadow-md shadow-blue-900/20 hover:shadow-lg hover:shadow-blue-800/30 transition-all group text-white"
                 >
-                  <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
+                  <span className="absolute inset-0 bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#14b8a6] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
                   <span className="relative z-10">LOGIN</span>
                 </button>
               </form>
@@ -1267,10 +1267,10 @@ const Admin = () => {
               { id: "techstack", label: "Tech Stack", icon: Boxes, badge: techStacks.length },
             ].map((item) => (
               <button key={item.id} type="button" onClick={() => goSection(item.id)} title={sidebarMini ? item.label : undefined}
-                className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${sidebarMini ? "lg:justify-center lg:px-0" : ""} ${activeSection === item.id ? "bg-indigo-50 text-indigo-600" : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"}`}>
+                className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${sidebarMini ? "lg:justify-center lg:px-0" : ""} ${activeSection === item.id ? "bg-blue-50 text-blue-600" : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"}`}>
                 <item.icon className="w-5 h-5 shrink-0" />
                 <span className={`flex-1 text-left ${sidebarMini ? "lg:hidden" : ""}`}>{item.label}</span>
-                {item.badge > 0 && <span className={`min-w-[22px] px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-600 text-[11px] font-semibold text-center ${sidebarMini ? "lg:absolute lg:top-1 lg:right-1 lg:min-w-[18px] lg:h-[18px] lg:px-1 lg:flex lg:items-center lg:justify-center lg:text-[10px]" : ""}`}>{item.badge}</span>}
+                {item.badge > 0 && <span className={`min-w-[22px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-600 text-[11px] font-semibold text-center ${sidebarMini ? "lg:absolute lg:top-1 lg:right-1 lg:min-w-[18px] lg:h-[18px] lg:px-1 lg:flex lg:items-center lg:justify-center lg:text-[10px]" : ""}`}>{item.badge}</span>}
               </button>
             ))}
           </nav>
@@ -1287,9 +1287,9 @@ const Admin = () => {
             <button type="button" onClick={() => setSidebarModeSaved(sidebarMini ? "full" : "mini")} className="hidden lg:inline-flex p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 transition" aria-label={sidebarMini ? "Expand sidebar" : "Collapse sidebar"} title={sidebarMini ? "Expand sidebar" : "Collapse sidebar"}>{sidebarMini ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}</button>
             <button type="button" onClick={() => setSidebarModeSaved(sidebarHidden ? "full" : "hidden")} className="hidden lg:inline-flex p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 transition" aria-label={sidebarHidden ? "Show sidebar" : "Hide sidebar"} title={sidebarHidden ? "Show sidebar" : "Hide sidebar"}><PanelLeft className={`w-5 h-5 ${sidebarHidden ? "opacity-40" : ""}`} /></button>
             <nav aria-label="Breadcrumb" className="flex-1 min-w-0 flex items-center gap-1.5 text-sm truncate">
-              <button type="button" onClick={() => goSection("dashboard")} className="text-slate-500 hover:text-indigo-600 transition shrink-0">Admin</button>
+              <button type="button" onClick={() => goSection("dashboard")} className="text-slate-500 hover:text-blue-600 transition shrink-0">Admin</button>
               <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
-              <button type="button" onClick={() => goSection(activeSection)} className={`${formLabel ? "text-slate-500 hover:text-indigo-600" : "font-semibold text-slate-800"} transition truncate`}>{sectionLabel}</button>
+              <button type="button" onClick={() => goSection(activeSection)} className={`${formLabel ? "text-slate-500 hover:text-blue-600" : "font-semibold text-slate-800"} transition truncate`}>{sectionLabel}</button>
               {formLabel && (<><ChevronRight className="w-4 h-4 text-slate-300 shrink-0" /><span className="font-semibold text-slate-800 truncate">{formLabel}</span></>)}
             </nav>
             <button type="button" onClick={toggleDark} aria-label="Toggle dark mode" className="p-2.5 rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50 transition">{dark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}</button>
@@ -1297,7 +1297,7 @@ const Admin = () => {
               <Bell className="w-5 h-5" />
               {unreadContactsCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-[10px] font-semibold flex items-center justify-center text-white">{unreadContactsCount}</span>}
             </div>
-            <button onClick={handleLogout} className="hidden sm:inline-flex items-center gap-2 px-4 min-h-[40px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"><LogOut className="w-4 h-4" /> Logout</button>
+            <button onClick={handleLogout} className="hidden sm:inline-flex items-center gap-2 px-4 min-h-[40px] rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"><LogOut className="w-4 h-4" /> Logout</button>
           </header>
 
           <main ref={contentRef} className="flex-1 overflow-y-auto w-full"><div className="w-full max-w-[1400px] mx-auto p-4 sm:p-6 space-y-6">
@@ -1344,10 +1344,10 @@ const Admin = () => {
               ) : (<>
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                  <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800"><BarChart3 className="w-4 h-4 text-indigo-600" /> Kunjungan per Hari</h3>
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800"><BarChart3 className="w-4 h-4 text-blue-600" /> Kunjungan per Hari</h3>
                   <div className="flex items-center gap-1">
                     {[7,14,30].map((n)=>(
-                      <button key={n} type="button" onClick={()=>setChartDays(n)} className={chartDays===n ? "px-3 min-h-[36px] rounded-lg bg-indigo-600 text-white text-sm font-medium transition" : "px-3 min-h-[36px] rounded-lg border border-slate-200 bg-white text-sm hover:bg-slate-50 transition"}>{n} hari</button>
+                      <button key={n} type="button" onClick={()=>setChartDays(n)} className={chartDays===n ? "px-3 min-h-[36px] rounded-lg bg-blue-600 text-white text-sm font-medium transition" : "px-3 min-h-[36px] rounded-lg border border-slate-200 bg-white text-sm hover:bg-slate-50 transition"}>{n} hari</button>
                     ))}
                   </div>
                 </div>
@@ -1441,7 +1441,7 @@ const Admin = () => {
                     <TableHead className="w-10">
                       <input
                         type="checkbox"
-                        className="accent-[#6366f1] w-5 h-5 cursor-pointer"
+                        className="accent-[#2563eb] w-5 h-5 cursor-pointer"
                         onChange={toggleSelectAllCurrentContacts}
                         checked={
                           currentContacts.length > 0 &&
@@ -1463,7 +1463,7 @@ const Admin = () => {
                       <TableCell className="align-top">
                         <input
                           type="checkbox"
-                          className="accent-[#6366f1] w-5 h-5 cursor-pointer"
+                          className="accent-[#2563eb] w-5 h-5 cursor-pointer"
                           checked={selectedContactIds.includes(c.id)}
                           onChange={() => toggleSelectContact(c.id)}
                         />
@@ -1472,7 +1472,7 @@ const Admin = () => {
                         {c.created_at ? new Date(c.created_at).toLocaleString() : '-'}
                       </TableCell>
                       <TableCell className="font-medium text-slate-800 align-top">{c.name}</TableCell>
-                      <TableCell className="text-indigo-600 break-all align-top">
+                      <TableCell className="text-blue-600 break-all align-top">
                         <a href={`mailto:${c.email}`} className="hover:underline">{c.email}</a>
                       </TableCell>
                       <TableCell className="align-top">
@@ -1489,7 +1489,7 @@ const Admin = () => {
                             const { error } = await supabase.from('contacts').update({ is_read: !c.is_read }).eq('id', c.id);
                             if (error) { Swal.fire('Error', error.message || 'Failed to update message', 'error'); return; }
                             await loadContacts();
-                          }} className="px-3 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium whitespace-nowrap">{c.is_read ? 'Mark unread' : 'Mark read'}</button>
+                          }} className="px-3 min-h-[40px] rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition text-sm font-medium whitespace-nowrap">{c.is_read ? 'Mark unread' : 'Mark read'}</button>
                           <button type="button" onClick={async () => {
                             const res = await Swal.fire({ title: 'Delete message?', text: c.name || c.email, icon: 'warning', showCancelButton: true });
                             if (!res.isConfirmed) return;
@@ -1521,27 +1521,27 @@ const Admin = () => {
         <form onSubmit={editingProjectId ? saveEditProject : onCreateProject} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="col-span-1">
             <label className="block text-sm text-slate-600 mb-1">Title</label>
-            <input name="Title" value={projectForm.Title} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" required />
+            <input name="Title" value={projectForm.Title} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition" required />
           </div>
           <div className="col-span-1">
             <label className="block text-sm text-slate-600 mb-1">Link</label>
-            <input name="Link" value={projectForm.Link} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" />
+            <input name="Link" value={projectForm.Link} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition" />
           </div>
           <div className="col-span-1">
             <label className="block text-sm text-slate-600 mb-1">Github</label>
-            <input name="Github" value={projectForm.Github} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" />
+            <input name="Github" value={projectForm.Github} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition" />
           </div>
           <div className="col-span-1 md:col-span-2">
             <label className="block text-sm text-slate-600 mb-1">Description</label>
-            <textarea name="Description" value={projectForm.Description} onChange={handleProjectChange} className="w-full p-3 min-h-[160px] resize-y leading-relaxed text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" rows={6} required />
+            <textarea name="Description" value={projectForm.Description} onChange={handleProjectChange} className="w-full p-3 min-h-[160px] resize-y leading-relaxed text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition" rows={6} required />
           </div>
           <div className="col-span-1">
             <label className="block text-sm text-slate-600 mb-1">Tech Stack</label>
-            <input name="TechStack" value={projectForm.TechStack} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" placeholder="React,Tailwind,Firebase" />
+            <input name="TechStack" value={projectForm.TechStack} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition" placeholder="React,Tailwind,Firebase" />
           </div>
           <div className="col-span-1">
             <label className="block text-sm text-slate-600 mb-1">Features</label>
-            <input name="Features" value={projectForm.Features} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" placeholder="Auth,Dashboard,etc" />
+            <input name="Features" value={projectForm.Features} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition" placeholder="Auth,Dashboard,etc" />
           </div>
           <div className="col-span-1 md:col-span-2">
             <label className="block text-sm font-semibold text-slate-700 mb-1">Banner</label>
@@ -1565,7 +1565,7 @@ const Admin = () => {
                 ))}
                 {galleryNew.map((g, idx) => (
                   <div key={g.preview} className="relative">
-                    <img src={g.preview} alt="gallery baru" className="w-32 h-24 object-cover rounded-lg border border-indigo-400/50" />
+                    <img src={g.preview} alt="gallery baru" className="w-32 h-24 object-cover rounded-lg border border-blue-400/50" />
                     <button type="button" onClick={() => removeGalleryNew(idx)} title="Batalkan gambar ini" className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 text-white text-sm leading-none hover:bg-red-500">×</button>
                   </div>
                 ))}
@@ -1578,7 +1578,7 @@ const Admin = () => {
               disabled={isSavingProject}
               className="relative flex-1 sm:flex-none px-6 py-3 min-h-[48px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition"
             >
-              <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
+              <span className="absolute inset-0 bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#14b8a6] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
               <span className="relative z-10">
                 {isSavingProject ? (editingProjectId ? "Updating..." : "Saving...") : (editingProjectId ? "Update Project" : "Save Project")}
               </span>
@@ -1595,7 +1595,7 @@ const Admin = () => {
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-5">
           <h2 className="text-lg font-semibold text-slate-800">Projects</h2>
-          <button type="button" onClick={() => { resetProjectForm(); setFormView("project"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"><Plus className="w-4 h-4" /> Add Project</button>
+          <button type="button" onClick={() => { resetProjectForm(); setFormView("project"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"><Plus className="w-4 h-4" /> Add Project</button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <SearchInput value={search.projects} onChange={setSearchFor("projects")} placeholder="Search projects..." />
@@ -1627,7 +1627,7 @@ const Admin = () => {
                   <TableCell><Badge variant="secondary">{Array.isArray(p.Gallery) ? p.Gallery.length : 0}</Badge></TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
-                      <button onClick={() => { startEditProject(p); setFormView("project"); scrollContentTop(); }} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                      <button onClick={() => { startEditProject(p); setFormView("project"); scrollContentTop(); }} className="px-4 min-h-[40px] rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition text-sm font-medium">Edit</button>
                       <button onClick={() => deleteProject(p)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
                     </div>
                   </TableCell>
@@ -1679,7 +1679,7 @@ const Admin = () => {
               }} className="px-5 min-h-[44px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition" disabled={aboutUploading}>
                 Pilih File
               </button>
-              <button onClick={() => uploadAboutPhoto(aboutSelectedFile)} className="px-5 min-h-[44px] rounded-xl bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white disabled:opacity-60 active:scale-[.98] transition" disabled={aboutUploading || !aboutSelectedFile}>
+              <button onClick={() => uploadAboutPhoto(aboutSelectedFile)} className="px-5 min-h-[44px] rounded-xl bg-gradient-to-r from-[#2563eb] to-[#14b8a6] text-white disabled:opacity-60 active:scale-[.98] transition" disabled={aboutUploading || !aboutSelectedFile}>
                 {aboutUploading ? 'Uploading...' : 'Upload / Replace'}
               </button>
               {aboutPhotoUrl && (
@@ -1695,7 +1695,7 @@ const Admin = () => {
         <h2 className="text-lg font-semibold text-slate-800 mb-5">About Summary</h2>
         <textarea
           rows={8}
-          className="w-full p-3 min-h-[220px] resize-y leading-relaxed text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition"
+          className="w-full p-3 min-h-[220px] resize-y leading-relaxed text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition"
           placeholder="Tulis ringkasan About..."
           value={aboutSummary}
           onChange={(e)=>setAboutSummary(e.target.value)}
@@ -1706,7 +1706,7 @@ const Admin = () => {
             disabled={aboutSummarySaving}
             className="relative px-5 min-h-[44px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition"
           >
-            <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
+            <span className="absolute inset-0 bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#14b8a6] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
             <span className="relative z-10">{aboutSummarySaving ? 'Saving...' : 'Save'}</span>
           </button>
           {aboutSummary && (
@@ -1721,7 +1721,7 @@ const Admin = () => {
         <input
           type="url"
           placeholder="https://..."
-          className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition"
+          className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition"
           value={cvLink}
           onChange={(e)=>setCvLink(e.target.value)}
           onPaste={(e)=>{
@@ -1742,7 +1742,7 @@ const Admin = () => {
             disabled={cvSaving}
             className="relative px-5 min-h-[44px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition"
           >
-            <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
+            <span className="absolute inset-0 bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#14b8a6] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
             <span className="relative z-10">{cvSaving ? 'Saving...' : 'Save'}</span>
           </button>
           {cvLink && (
@@ -1784,7 +1784,7 @@ const Admin = () => {
               type="text"
               value={clientName}
               onChange={(e)=>setClientName(e.target.value)}
-              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition"
+              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition"
               placeholder="Company Name"
             />
           </div>
@@ -1794,7 +1794,7 @@ const Admin = () => {
               disabled={isSavingClient}
               className="relative flex-1 sm:flex-none px-6 py-3 min-h-[48px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition"
             >
-              <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
+              <span className="absolute inset-0 bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#14b8a6] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
               <span className="relative z-10">{isSavingClient ? 'Saving...' : (editingClientId ? 'Update Client' : 'Save Client')}</span>
             </button>
             <button type="button" onClick={() => { resetClientForm(); setFormView(null); }} className="ml-3 px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition">Cancel</button>
@@ -1807,7 +1807,7 @@ const Admin = () => {
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-5">
           <h2 className="text-lg font-semibold text-slate-800">Clients</h2>
-          <button type="button" onClick={() => { resetClientForm(); setFormView("client"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"><Plus className="w-4 h-4" /> Add Client</button>
+          <button type="button" onClick={() => { resetClientForm(); setFormView("client"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"><Plus className="w-4 h-4" /> Add Client</button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <SearchInput value={search.clients} onChange={setSearchFor("clients")} placeholder="Search clients..." />
@@ -1831,7 +1831,7 @@ const Admin = () => {
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => { startEditClient(c); setFormView("client"); scrollContentTop(); }} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                    <button onClick={() => { startEditClient(c); setFormView("client"); scrollContentTop(); }} className="px-4 min-h-[40px] rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition text-sm font-medium">Edit</button>
                     <button onClick={() => deleteClient(c)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
                   </div>
                 </TableCell>
@@ -1880,7 +1880,7 @@ const Admin = () => {
             <input
               type="url"
               placeholder="https://..."
-              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition"
+              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition"
               value={certificateLink}
               onChange={(e)=>setCertificateLink(e.target.value)}
             />
@@ -1892,7 +1892,7 @@ const Admin = () => {
                 disabled={isSavingCertificate}
                 className="relative flex-1 sm:flex-none px-6 py-3 min-h-[48px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition"
               >
-                <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
+                <span className="absolute inset-0 bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#14b8a6] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
                 <span className="relative z-10">
                   {isSavingCertificate ? (editingCertificateId ? 'Saving...' : 'Saving...') : (editingCertificateId ? 'Update Certificate' : 'Save Certificate')}
                 </span>
@@ -1908,7 +1908,7 @@ const Admin = () => {
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-5">
           <h2 className="text-lg font-semibold text-slate-800">Certificates</h2>
-          <button type="button" onClick={() => { setEditingCertificateId(null); setCertificateImg(null); setCertificateLink(""); setCertificatePreview(""); setFormView("certificate"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"><Plus className="w-4 h-4" /> Add Certificate</button>
+          <button type="button" onClick={() => { setEditingCertificateId(null); setCertificateImg(null); setCertificateLink(""); setCertificatePreview(""); setFormView("certificate"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"><Plus className="w-4 h-4" /> Add Certificate</button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <SearchInput value={search.certificates} onChange={setSearchFor("certificates")} placeholder="Search certificates..." />
@@ -1930,14 +1930,14 @@ const Admin = () => {
                 </TableCell>
                 <TableCell className="text-slate-500">
                   {c.Link ? (
-                    <a href={c.Link} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline break-all line-clamp-2 max-w-md">{c.Link}</a>
+                    <a href={c.Link} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline break-all line-clamp-2 max-w-md">{c.Link}</a>
                   ) : (
                     <Badge variant="outline">No credential link</Badge>
                   )}
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => { startEditCertificate(c); setFormView("certificate"); scrollContentTop(); }} className="px-4 min-h-[40px] inline-flex items-center rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                    <button onClick={() => { startEditCertificate(c); setFormView("certificate"); scrollContentTop(); }} className="px-4 min-h-[40px] inline-flex items-center rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition text-sm font-medium">Edit</button>
                     {c.Link && (
                       <a href={c.Link} target="_blank" rel="noopener noreferrer" className="px-4 min-h-[40px] inline-flex items-center rounded-lg bg-white hover:bg-slate-100 text-sm border border-slate-200 active:scale-[.97] transition">Open</a>
                     )}
@@ -1965,12 +1965,12 @@ const Admin = () => {
           <div>
             <label className="block text-sm text-slate-600 mb-1">Name</label>
             <input type="text" value={techName} onChange={(e)=>setTechName(e.target.value)} required
-              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 transition" placeholder="Odoo" />
+              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 transition" placeholder="Odoo" />
           </div>
           <div>
             <label className="block text-sm text-slate-600 mb-1">Sort Order</label>
             <input type="number" value={techSort} onChange={(e)=>setTechSort(e.target.value)}
-              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 transition" placeholder="1" />
+              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 transition" placeholder="1" />
           </div>
           <div className="md:col-span-2">
             <label className="block text-sm text-slate-600 mb-1">Icon</label>
@@ -1981,7 +1981,7 @@ const Admin = () => {
           </div>
           <div className="md:col-span-2">
             <button type="submit" disabled={isSavingTech} className="relative px-6 py-3 min-h-[48px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition">
-              <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899]" />
+              <span className="absolute inset-0 bg-gradient-to-r from-[#2563eb] via-[#06b6d4] to-[#14b8a6]" />
               <span className="relative z-10">{isSavingTech ? 'Saving...' : (editingTechId ? 'Update Tech Stack' : 'Save Tech Stack')}</span>
             </button>
             <button type="button" onClick={() => { resetTechForm(); setFormView(null); }} className="ml-3 px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 transition">Cancel</button>
@@ -1992,7 +1992,7 @@ const Admin = () => {
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-5">
           <h2 className="text-lg font-semibold text-slate-800">Tech Stack</h2>
-          <button type="button" onClick={() => { resetTechForm(); setFormView("techstack"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"><Plus className="w-4 h-4" /> Add Tech Stack</button>
+          <button type="button" onClick={() => { resetTechForm(); setFormView("techstack"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"><Plus className="w-4 h-4" /> Add Tech Stack</button>
         </div>
         {techStackMissing && (
           <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-slate-600">
@@ -2025,7 +2025,7 @@ const Admin = () => {
                 <TableCell className="text-slate-500">{t.sort_order ?? "—"}</TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => { startEditTech(t); setFormView("techstack"); scrollContentTop(); }} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                    <button onClick={() => { startEditTech(t); setFormView("techstack"); scrollContentTop(); }} className="px-4 min-h-[40px] rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition text-sm font-medium">Edit</button>
                     <button onClick={() => deleteTech(t)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
                   </div>
                 </TableCell>

@@ -2,7 +2,7 @@ import React from "react";
 import { cn } from "../../lib/utils";
 
 // shadcn/ui Table (https://ui.shadcn.com/docs/components/table), adapted to
-// this project's slate/indigo palette. No extra dependency.
+// this project's slate/blue palette. No extra dependency.
 const Table = React.forwardRef(({ className, containerClassName, ...props }, ref) => (
   <div
     className={cn(
@@ -38,7 +38,7 @@ const TableRow = React.forwardRef(({ className, ...props }, ref) => (
   <tr
     ref={ref}
     className={cn(
-      "border-b border-slate-100 transition-colors hover:bg-slate-50 data-[state=selected]:bg-indigo-50/60",
+      "border-b border-slate-100 transition-colors hover:bg-slate-50 data-[state=selected]:bg-blue-50/60",
       className
     )}
     {...props}

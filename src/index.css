@@ -9,13 +9,13 @@
 	font-family: "Poppins", serif;
 	scroll-behavior: smooth;
 	scrollbar-width: thin;
-	scrollbar-color: rgba(99, 102, 241, 0.3) rgba(12, 5, 53, 0.356);
+	scrollbar-color: rgba(37, 99, 235, 0.3) rgba(12, 5, 53, 0.356);
 }
 
 html,
 body {
 	overflow-x: hidden;
-	background: #030014;
+	background: #020617;
 	scroll-behavior: smooth !important;
 }
 
@@ -52,36 +52,36 @@ body {
 	background: rgba(3, 0, 20, 0.4);
 	backdrop-filter: blur(8px);
 	-webkit-backdrop-filter: blur(8px);
-	border: 1px solid rgba(99, 102, 241, 0.1);
+	border: 1px solid rgba(37, 99, 235, 0.1);
   }
   
   ::-webkit-scrollbar-thumb {
-	background: rgba(99, 102, 241, 0.3);
+	background: rgba(37, 99, 235, 0.3);
 	backdrop-filter: blur(4px);
 	-webkit-backdrop-filter: blur(4px);
 	border-radius: 20px;
 	border: 1px solid rgba(255, 255, 255, 0.1);
 	box-shadow: 
-	  inset 0 0 20px rgba(168, 85, 247, 0.2),
-	  0 0 10px rgba(99, 102, 241, 0.2);
+	  inset 0 0 20px rgba(20, 184, 166, 0.2),
+	  0 0 10px rgba(37, 99, 235, 0.2);
 	transition: all 0.3s ease;
   }
   
   ::-webkit-scrollbar-thumb:hover {
-	background: rgba(99, 102, 241, 0.5);
-	border: 1px solid rgba(168, 85, 247, 0.3);
+	background: rgba(37, 99, 235, 0.5);
+	border: 1px solid rgba(20, 184, 166, 0.3);
 	box-shadow: 
-	  inset 0 0 30px rgba(168, 85, 247, 0.3),
-	  0 0 15px rgba(99, 102, 241, 0.3);
+	  inset 0 0 30px rgba(20, 184, 166, 0.3),
+	  0 0 15px rgba(37, 99, 235, 0.3);
   }
   
   /* When scrollbar is in active/clicked state */
   ::-webkit-scrollbar-thumb:active {
-	background: rgba(99, 102, 241, 0.6);
-	border: 1px solid rgba(168, 85, 247, 0.4);
+	background: rgba(37, 99, 235, 0.6);
+	border: 1px solid rgba(20, 184, 166, 0.4);
 	box-shadow: 
-	  inset 0 0 40px rgba(168, 85, 247, 0.4),
-	  0 0 20px rgba(99, 102, 241, 0.4);
+	  inset 0 0 40px rgba(20, 184, 166, 0.4),
+	  0 0 20px rgba(37, 99, 235, 0.4);
   }
   
   ::-webkit-scrollbar-corner {
@@ -217,15 +217,15 @@ button { transition: transform .15s ease; }
   [data-aos] { opacity: 1 !important; transform: none !important; }
 }
 
-body { background-color: #030014; }
+body { background-color: #020617; }
 
 /* Admin dark mode (shadcn-style, scoped to admin shell only) */
-.admin-shell { --primary: #4f46e5; }
+.admin-shell { --primary: #2563eb; }
 .admin-dark { background-color: #020617 !important; color: #e2e8f0 !important; }
 .admin-dark .bg-white, .admin-dark .bg-white\/90 { background-color: #0f172a !important; }
 .admin-dark .bg-slate-100 { background-color: #020617 !important; }
 .admin-dark .bg-slate-50, .admin-dark .hover\:bg-slate-50:hover, .admin-dark .hover\:bg-slate-100:hover { background-color: #1e293b !important; }
-.admin-dark .bg-indigo-50, .admin-dark .bg-indigo-100 { background-color: rgba(79,70,229,.18) !important; }
+.admin-dark .bg-blue-50, .admin-dark .bg-blue-100 { background-color: rgba(37,99,235,.18) !important; }
 .admin-dark .text-slate-800, .admin-dark .text-slate-700 { color: #f1f5f9 !important; }
 .admin-dark .text-slate-600, .admin-dark .text-slate-500 { color: #94a3b8 !important; }
 .admin-dark .text-slate-400 { color: #64748b !important; }
@@ -238,7 +238,7 @@ body { background-color: #030014; }
 
 /* ===== Public light mode (2026-12-18) ===== */
 /* Kontras dipertegas (2026-12-18): heading slate-900, body slate-700,
-   sekunder slate-600 minimum, aksen indigo-600. Tidak ada abu pucat
+   sekunder slate-600 minimum, aksen blue-600. Tidak ada abu pucat
    di atas latar terang. */
 html.light, html.light body { background: #eef1f7; }
 html.light .public-site { background: #eef1f7; color: #334155; }
@@ -247,45 +247,45 @@ html.light .public-site { background: #eef1f7; color: #334155; }
 html.light .public-site h1, html.light .public-site h2, html.light .public-site h3,
 html.light .public-site h4, html.light .public-site h5, html.light .public-site h6 { color: #0f172a; }
 html.light .public-site p, html.light .public-site li { color: #334155; }
-html.light .public-site .text-white:not([class*="bg-gradient"]):not([class*="bg-indigo"]):not([class*="bg-purple"]):not([class*="bg-blue"]):not([class*="bg-red"]):not([class*="bg-black"]) { color: #0f172a !important; }
+html.light .public-site .text-white:not([class*="bg-gradient"]):not([class*="bg-blue"]):not([class*="bg-teal"]):not([class*="bg-blue"]):not([class*="bg-red"]):not([class*="bg-black"]) { color: #0f172a !important; }
 html.light .public-site .text-white\/90:not([class*="bg-black"]), html.light .public-site .text-white\/80,
 html.light .public-site .text-white\/70:not([class*="bg-black"]), html.light .public-site .text-white\/50 { color: #334155 !important; }
 html.light .public-site .text-gray-200, html.light .public-site .text-gray-300, html.light .public-site .text-slate-300,
 html.light .public-site .text-gray-300\/90, html.light .public-site .text-gray-300\/80 { color: #334155 !important; }
 html.light .public-site .text-gray-400, html.light .public-site .text-slate-400, html.light .public-site .text-gray-500 { color: #475569 !important; }
-html.light .public-site .text-\[\#e2d3fd\] { color: #334155 !important; }
-html.light .public-site .text-indigo-400, html.light .public-site .text-\[\#6366f1\] { color: #4f46e5 !important; }
-html.light .public-site .text-purple-400, html.light .public-site .text-purple-300, html.light .public-site .text-purple-200,
-html.light .public-site .text-\[\#a855f7\] { color: #9333ea !important; }
+html.light .public-site .text-\[\#ccfbf1\] { color: #334155 !important; }
+html.light .public-site .text-blue-400, html.light .public-site .text-\[\#2563eb\] { color: #2563eb !important; }
+html.light .public-site .text-teal-400, html.light .public-site .text-teal-300, html.light .public-site .text-teal-200,
+html.light .public-site .text-\[\#14b8a6\] { color: #0f766e !important; }
 html.light .public-site .text-blue-400, html.light .public-site .text-blue-300, html.light .public-site .text-blue-200,
 html.light .public-site .text-blue-300\/90 { color: #2563eb !important; }
-html.light .public-site a { color: #4f46e5; }
+html.light .public-site a { color: #2563eb; }
 html.light .public-site .hover\:text-white:hover, html.light .public-site .group:hover .group-hover\:text-white { color: #0f172a !important; }
 html.light .public-site .hover\:text-blue-300:hover, html.light .public-site .group:hover .group-hover\:text-blue-300,
 html.light .public-site .group:hover .group-hover\:text-blue-200 { color: #1d4ed8 !important; }
-/* Gradien teks pucat (from-white/blue-200/pink-200) -> indigo-ungu tegas */
-html.light .public-site .bg-clip-text { background-image: linear-gradient(45deg, #4f46e5 10%, #9333ea 93%) !important; }
+/* Gradien teks pucat (from-white/blue-200/teal-200) -> blue-ungu tegas */
+html.light .public-site .bg-clip-text { background-image: linear-gradient(45deg, #2563eb 10%, #0f766e 93%) !important; }
 
 /* --- Latar & kartu --- */
-html.light .public-site .bg-\[\#030014\] { background-color: #eef1f7 !important; }
-html.light .public-site .bg-\[\#030014\]\/70 { background-color: rgba(255,255,255,.94) !important; }
-html.light .public-site .bg-\[\#0a0a1a\], html.light .public-site .bg-\[\#1a1d23\], html.light .public-site .bg-\[\#2f3138\],
+html.light .public-site .bg-\[\#020617\] { background-color: #eef1f7 !important; }
+html.light .public-site .bg-\[\#020617\]\/70 { background-color: rgba(255,255,255,.94) !important; }
+html.light .public-site .bg-\[\#0f172a\], html.light .public-site .bg-\[\#1a1d23\], html.light .public-site .bg-\[\#2f3138\],
 html.light .public-site .bg-gray-800, html.light .public-site .bg-gray-900\/50,
 html.light .public-site .bg-slate-800\/50 { background-color: #ffffff !important; }
-html.light .public-site .hover\:bg-slate-700\/50:hover { background-color: #eef2ff !important; }
+html.light .public-site .hover\:bg-slate-700\/50:hover { background-color: #eff6ff !important; }
 /* Kartu proyek: gradien navy -> putih tegas */
 html.light .public-site .from-slate-900\/90 { --tw-gradient-from: #ffffff var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(255 255 255 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
-html.light .public-site .to-slate-800\/90 { --tw-gradient-to: #eef2ff var(--tw-gradient-to-position) !important; }
+html.light .public-site .to-slate-800\/90 { --tw-gradient-to: #eff6ff var(--tw-gradient-to-position) !important; }
 html.light .public-site .bg-white\/5, html.light .public-site .bg-white\/10, html.light .public-site .bg-white\/15 { background-color: #ffffff !important; }
-html.light .public-site .bg-white\/20 { background-color: #e0e7ff !important; }
-html.light .public-site .hover\:bg-white\/5:hover, html.light .public-site .hover\:bg-white\/10:hover { background-color: #eef2ff !important; }
-html.light .public-site .hover\:bg-white\/20:hover { background-color: #e0e7ff !important; }
-html.light .public-site .bg-black\/50 { background-color: #e0e7ff !important; }
+html.light .public-site .bg-white\/20 { background-color: #dbeafe !important; }
+html.light .public-site .hover\:bg-white\/5:hover, html.light .public-site .hover\:bg-white\/10:hover { background-color: #eff6ff !important; }
+html.light .public-site .hover\:bg-white\/20:hover { background-color: #dbeafe !important; }
+html.light .public-site .bg-black\/50 { background-color: #dbeafe !important; }
 html.light .public-site .bg-black\/50 .text-white, html.light .public-site .text-white\/70.bg-black\/50 { color: #334155 !important; }
 html.light .public-site .border-white\/5, html.light .public-site .border-white\/10, html.light .public-site .border-white\/20,
 html.light .public-site .border-white\/40, html.light .public-site .border-gray-200 { border-color: #cbd5e1 !important; }
 html.light .public-site .hover\:border-white\/10:hover, html.light .public-site .hover\:border-white\/20:hover,
-html.light .public-site .group:hover .group-hover\:border-white\/20 { border-color: #a5b4fc !important; }
+html.light .public-site .group:hover .group-hover\:border-white\/20 { border-color: #93c5fd !important; }
 html.light .public-site .border-gray-400 { border-color: #94a3b8 !important; }
 html.light .public-site hr { border-color: #cbd5e1 !important; opacity: 1 !important; }
 /* Grid latar lebih terlihat, blob warna diredam */
@@ -294,10 +294,10 @@ html.light .public-site .mix-blend-multiply { opacity: .14 !important; }
 
 /* --- Tab Portfolio (MUI) --- */
 html.light .public-site .MuiAppBar-root { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: 0 10px 30px rgba(15,23,42,.10) !important; }
-html.light .public-site .MuiAppBar-root::before { background: linear-gradient(180deg, rgba(79,70,229,.05) 0%, rgba(147,51,234,.05) 100%) !important; }
+html.light .public-site .MuiAppBar-root::before { background: linear-gradient(180deg, rgba(37,99,235,.05) 0%, rgba(13,148,136,.05) 100%) !important; }
 html.light .public-site .MuiTab-root { color: #334155 !important; }
-html.light .public-site .MuiTab-root:hover { color: #4338ca !important; background-color: #eef2ff !important; }
-html.light .public-site .MuiTab-root.Mui-selected { color: #ffffff !important; background: linear-gradient(135deg, #4f46e5, #9333ea) !important; box-shadow: 0 8px 20px -6px rgba(79,70,229,.55) !important; }
+html.light .public-site .MuiTab-root:hover { color: #1d4ed8 !important; background-color: #eff6ff !important; }
+html.light .public-site .MuiTab-root.Mui-selected { color: #ffffff !important; background: linear-gradient(135deg, #2563eb, #0f766e) !important; box-shadow: 0 8px 20px -6px rgba(37,99,235,.55) !important; }
 html.light .public-site .MuiTab-root.Mui-selected .lucide { color: #ffffff !important; }
 
 /* --- Form & bayangan --- */
