@@ -108,7 +108,7 @@ const Dock = ({ settings = {} }) => {
             {i === items.length - 1 && items.length > 1 && <span className="dock-divider" aria-hidden="true" />}
             <button
               type="button" onClick={item.onClick}
-              aria-label={item.label} title={item.label} className={cls}
+              aria-label={item.label} className={cls}
             >
               {inner}
             </button>
