@@ -218,3 +218,20 @@ button { transition: transform .15s ease; }
 }
 
 body { background-color: #030014; }
+
+/* Admin dark mode (shadcn-style, scoped to admin shell only) */
+.admin-shell { --primary: #4f46e5; }
+.admin-dark { background-color: #020617 !important; color: #e2e8f0 !important; }
+.admin-dark .bg-white, .admin-dark .bg-white\/90 { background-color: #0f172a !important; }
+.admin-dark .bg-slate-100 { background-color: #020617 !important; }
+.admin-dark .bg-slate-50, .admin-dark .hover\:bg-slate-50:hover, .admin-dark .hover\:bg-slate-100:hover { background-color: #1e293b !important; }
+.admin-dark .bg-indigo-50, .admin-dark .bg-indigo-100 { background-color: rgba(79,70,229,.18) !important; }
+.admin-dark .text-slate-800, .admin-dark .text-slate-700 { color: #f1f5f9 !important; }
+.admin-dark .text-slate-600, .admin-dark .text-slate-500 { color: #94a3b8 !important; }
+.admin-dark .text-slate-400 { color: #64748b !important; }
+.admin-dark .border-slate-200, .admin-dark .border-slate-100 { border-color: #1e293b !important; }
+.admin-dark input, .admin-dark textarea, .admin-dark select { background-color: #0f172a !important; color: #e2e8f0 !important; border-color: #334155 !important; }
+.admin-dark table th { color: #94a3b8 !important; }
+.admin-dark table td { color: #cbd5e1 !important; }
+.admin-dark table tr { border-color: #1e293b !important; }
+.admin-dark table tbody tr:hover { background-color: #1e293b !important; }

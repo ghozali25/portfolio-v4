@@ -1,9 +1,40 @@
 import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
-import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut } from "lucide-react";
+import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../components/ui/table";
 import { Badge } from "../components/ui/badge";
+
+const PAGE_SIZE = 10;
+const paginate = (items, page) => items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+const pageCount = (items) => Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+const matches = (q, ...fields) => !q || fields.some((f) => String(f || "").toLowerCase().includes(q.toLowerCase()));
+
+function Pagination({ page, total, count, onPage }) {
+  if (count === 0) return null;
+  const from = (page - 1) * PAGE_SIZE + 1;
+  const to = Math.min(count, page * PAGE_SIZE);
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 pt-4 text-sm text-slate-500">
+      <span>Showing {from}–{to} of {count}</span>
+      <div className="flex items-center gap-2">
+        <button type="button" disabled={page === 1} onClick={() => onPage(page - 1)} className="inline-flex items-center gap-1 px-3 min-h-[40px] rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 transition"><ChevronLeft className="w-4 h-4" /> Prev</button>
+        <span className="px-2 font-medium text-slate-700">{page} / {total}</span>
+        <button type="button" disabled={page === total} onClick={() => onPage(page + 1)} className="inline-flex items-center gap-1 px-3 min-h-[40px] rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 transition">Next <ChevronRight className="w-4 h-4" /></button>
+      </div>
+    </div>
+  );
+}
+
+function SearchInput({ value, onChange, placeholder }) {
+  return (
+    <div className="relative w-full sm:w-72">
+      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
+        className="w-full pl-9 pr-3 min-h-[44px] rounded-lg bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300 transition" />
+    </div>
+  );
+}
 
 const Admin = () => {
   // Auth
@@ -14,6 +45,12 @@ const Admin = () => {
   const [activeSection, setActiveSection] = useState("dashboard");
   // null = list view; "project" | "client" | "certificate" = form view
   const [formView, setFormView] = useState(null);
+  const [dark, setDark] = useState(() => localStorage.getItem("admin_theme") === "dark");
+  const toggleDark = () => setDark((d) => { localStorage.setItem("admin_theme", d ? "light" : "dark"); return !d; });
+  const [search, setSearch] = useState({ projects: "", clients: "", certificates: "", contacts: "" });
+  const [listPage, setListPage] = useState({ projects: 1, clients: 1, certificates: 1 });
+  const setSearchFor = (key) => (v) => { setSearch((prev) => ({ ...prev, [key]: v })); setListPage((prev) => ({ ...prev, [key]: 1 })); if (key === "contacts") setContactsPage(1); };
+  const setPageFor = (key) => (pg) => setListPage((prev) => ({ ...prev, [key]: pg }));
   const contentRef = useRef(null);
   const scrollContentTop = () => contentRef.current?.scrollTo({ top: 0 });
   const goSection = (id) => {
@@ -705,9 +742,10 @@ const Admin = () => {
   };
 
   // Contacts helpers
-  const pageSizeContacts = 10;
-  const totalContactsPages = Math.max(1, Math.ceil((contacts?.length || 0) / pageSizeContacts));
-  const currentContacts = contacts.slice((contactsPage - 1) * pageSizeContacts, contactsPage * pageSizeContacts);
+  const filteredContacts = contacts.filter((c) => matches(search.contacts, c.name, c.email, c.message));
+  const totalContactsPages = pageCount(filteredContacts);
+  const safeContactsPage = Math.min(contactsPage, totalContactsPages);
+  const currentContacts = paginate(filteredContacts, safeContactsPage);
   const unreadContactsCount = contacts.filter((c) => !c.is_read).length;
 
   const toggleSelectContact = (id) => {
@@ -750,8 +788,16 @@ const Admin = () => {
     }
   };
 
+  const filteredProjects = projects.filter((p) => matches(search.projects, p.Title, p.Description, (p.TechStack || []).join(" ")));
+  const filteredClients = clients.filter((c) => matches(search.clients, c.Name));
+  const filteredCertificates = certificates.filter((c) => matches(search.certificates, c.Link));
+  const sectionLabel = { dashboard: "Dashboard", contacts: "Contact Messages", projects: "Projects", about: "About", clients: "Clients", certificates: "Certificates" }[activeSection];
+  const formLabel = formView === "project" ? (editingProjectId ? "Edit Project" : "Create Project")
+    : formView === "client" ? (editingClientId ? "Edit Client" : "Create Client")
+    : formView === "certificate" ? (editingCertificateId ? "Edit Certificate" : "Create Certificate") : null;
+
   return (
-    <div className={isAuthed ? "h-screen overflow-hidden bg-slate-100 text-slate-800" : "min-h-screen bg-gradient-to-br from-[#4c1d95] via-[#312e81] to-[#1e1b4b] text-white px-3 sm:px-8 py-6 sm:py-10 flex items-center justify-center"}>
+    <div className={isAuthed ? `admin-shell ${dark ? "admin-dark dark" : ""} ` + "h-screen overflow-hidden bg-slate-100 text-slate-800" : "min-h-screen bg-gradient-to-br from-[#4c1d95] via-[#312e81] to-[#1e1b4b] text-white px-3 sm:px-8 py-6 sm:py-10 flex items-center justify-center"}>
       {!isAuthed ? (
         <div className="w-full max-w-5xl bg-white/10 backdrop-blur-2xl rounded-3xl shadow-[0_24px_80px_rgba(15,23,42,0.9)] border border-white/10 overflow-hidden flex flex-col md:flex-row">
           {/* Left welcome panel */}
@@ -870,7 +916,13 @@ const Admin = () => {
         <div className="flex-1 min-w-0 h-screen overflow-hidden flex flex-col lg:ml-64">
           <header className="shrink-0 z-20 h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center gap-3">
             <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg border border-slate-200 hover:bg-slate-50" aria-label="Open menu"><Menu className="w-5 h-5" /></button>
-            <h1 className="text-lg sm:text-xl font-semibold text-slate-800 flex-1 truncate">Admin Panel</h1>
+            <nav aria-label="Breadcrumb" className="flex-1 min-w-0 flex items-center gap-1.5 text-sm truncate">
+              <button type="button" onClick={() => goSection("dashboard")} className="text-slate-500 hover:text-indigo-600 transition shrink-0">Admin</button>
+              <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+              <button type="button" onClick={() => goSection(activeSection)} className={`${formLabel ? "text-slate-500 hover:text-indigo-600" : "font-semibold text-slate-800"} transition truncate`}>{sectionLabel}</button>
+              {formLabel && (<><ChevronRight className="w-4 h-4 text-slate-300 shrink-0" /><span className="font-semibold text-slate-800 truncate">{formLabel}</span></>)}
+            </nav>
+            <button type="button" onClick={toggleDark} aria-label="Toggle dark mode" className="p-2.5 rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50 transition">{dark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}</button>
             <div className="relative p-2 rounded-full border border-slate-200 text-slate-500">
               <Bell className="w-5 h-5" />
               {unreadContactsCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-[10px] font-semibold flex items-center justify-center text-white">{unreadContactsCount}</span>}
@@ -906,6 +958,7 @@ const Admin = () => {
           <p className="text-slate-500">Belum ada pesan.</p>
         ) : (
           <>
+            <div className="mb-4"><SearchInput value={search.contacts} onChange={setSearchFor("contacts")} placeholder="Search messages..." /></div>
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3 text-sm">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <button
@@ -940,14 +993,14 @@ const Admin = () => {
                   Mark as read
                 </button>
                 <span className="text-slate-500 text-xs">
-                  Page {contactsPage} of {totalContactsPages} (total {contacts.length})
+                  Page {safeContactsPage} of {totalContactsPages} (total {filteredContacts.length})
                 </span>
               </div>
               <div className="flex gap-2 text-xs">
                 <button
                   type="button"
                   onClick={() => setContactsPage((p) => Math.max(1, p - 1))}
-                  disabled={contactsPage === 1}
+                  disabled={safeContactsPage === 1}
                   className="px-4 min-h-[44px] rounded-lg bg-white border border-slate-200 disabled:opacity-40 active:scale-[.97] transition"
                 >
                   Prev
@@ -955,7 +1008,7 @@ const Admin = () => {
                 <button
                   type="button"
                   onClick={() => setContactsPage((p) => Math.min(totalContactsPages, p + 1))}
-                  disabled={contactsPage === totalContactsPages}
+                  disabled={safeContactsPage === totalContactsPages}
                   className="px-4 min-h-[44px] rounded-lg bg-white border border-slate-200 disabled:opacity-40 active:scale-[.97] transition"
                 >
                   Next
@@ -1123,9 +1176,12 @@ const Admin = () => {
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-5">
           <h2 className="text-lg font-semibold text-slate-800">Projects</h2>
-          <button type="button" onClick={() => { resetProjectForm(); setFormView("project"); scrollContentTop(); }} className="px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition">+ Add Project</button>
+          <button type="button" onClick={() => { resetProjectForm(); setFormView("project"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"><Plus className="w-4 h-4" /> Add Project</button>
         </div>
-        <p className="text-xs text-slate-500 mb-4">{projects.length} project</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <SearchInput value={search.projects} onChange={setSearchFor("projects")} placeholder="Search projects..." />
+          <p className="text-xs text-slate-500">{filteredProjects.length} of {projects.length} project</p>
+        </div>
         <Table className="min-w-[720px]" containerClassName="-mx-5 sm:-mx-6 px-5 sm:px-6 w-auto">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
@@ -1136,7 +1192,7 @@ const Admin = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {projects.map((p) => (
+              {paginate(filteredProjects, Math.min(listPage.projects, pageCount(filteredProjects))).map((p) => (
                 <TableRow key={p.id}>
                   <TableCell>
                     <div className="flex items-center gap-3 min-w-0">
@@ -1160,7 +1216,8 @@ const Admin = () => {
               ))}
             </TableBody>
           </Table>
-          {projects.length === 0 && <p className="text-slate-500 py-4">Belum ada project.</p>}
+          {filteredProjects.length === 0 && <p className="text-slate-500 py-4">{projects.length === 0 ? "Belum ada project." : "Tidak ada project yang cocok."}</p>}
+        <Pagination page={Math.min(listPage.projects, pageCount(filteredProjects))} total={pageCount(filteredProjects)} count={filteredProjects.length} onPage={setPageFor("projects")} />
       </div>
       </>)}
       </>)}
@@ -1330,9 +1387,12 @@ const Admin = () => {
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-5">
           <h2 className="text-lg font-semibold text-slate-800">Clients</h2>
-          <button type="button" onClick={() => { resetClientForm(); setFormView("client"); scrollContentTop(); }} className="px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition">+ Add Client</button>
+          <button type="button" onClick={() => { resetClientForm(); setFormView("client"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"><Plus className="w-4 h-4" /> Add Client</button>
         </div>
-        <p className="text-xs text-slate-500 mb-4">{clients.length} client</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <SearchInput value={search.clients} onChange={setSearchFor("clients")} placeholder="Search clients..." />
+          <p className="text-xs text-slate-500">{filteredClients.length} of {clients.length} client</p>
+        </div>
         <Table className="min-w-[560px]" containerClassName="-mx-5 sm:-mx-6 px-5 sm:px-6 w-auto">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -1341,7 +1401,7 @@ const Admin = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {clients.map((c) => (
+            {paginate(filteredClients, Math.min(listPage.clients, pageCount(filteredClients))).map((c) => (
               <TableRow key={c.id}>
                 <TableCell>
                   <div className="flex items-center gap-3 min-w-0">
@@ -1359,7 +1419,8 @@ const Admin = () => {
             ))}
           </TableBody>
         </Table>
-        {clients.length === 0 && <p className="text-slate-500 py-4">Belum ada client.</p>}
+        {filteredClients.length === 0 && <p className="text-slate-500 py-4">{clients.length === 0 ? "Belum ada client." : "Tidak ada client yang cocok."}</p>}
+        <Pagination page={Math.min(listPage.clients, pageCount(filteredClients))} total={pageCount(filteredClients)} count={filteredClients.length} onPage={setPageFor("clients")} />
       </div>
       </>)}
       </>)}
@@ -1427,9 +1488,12 @@ const Admin = () => {
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-5">
           <h2 className="text-lg font-semibold text-slate-800">Certificates</h2>
-          <button type="button" onClick={() => { setEditingCertificateId(null); setCertificateImg(null); setCertificateLink(""); setCertificatePreview(""); setFormView("certificate"); scrollContentTop(); }} className="px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition">+ Add Certificate</button>
+          <button type="button" onClick={() => { setEditingCertificateId(null); setCertificateImg(null); setCertificateLink(""); setCertificatePreview(""); setFormView("certificate"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"><Plus className="w-4 h-4" /> Add Certificate</button>
         </div>
-        <p className="text-xs text-slate-500 mb-4">{certificates.length} certificate</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <SearchInput value={search.certificates} onChange={setSearchFor("certificates")} placeholder="Search certificates..." />
+          <p className="text-xs text-slate-500">{filteredCertificates.length} of {certificates.length} certificate</p>
+        </div>
         <Table className="min-w-[640px]" containerClassName="-mx-5 sm:-mx-6 px-5 sm:px-6 w-auto">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -1439,7 +1503,7 @@ const Admin = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {certificates.map((c) => (
+            {paginate(filteredCertificates, Math.min(listPage.certificates, pageCount(filteredCertificates))).map((c) => (
               <TableRow key={c.id}>
                 <TableCell>
                   <img src={c.Img} alt="cert" loading="lazy" className="w-28 h-[72px] object-cover rounded-lg border border-slate-200" />
@@ -1464,7 +1528,8 @@ const Admin = () => {
             ))}
           </TableBody>
         </Table>
-        {certificates.length === 0 && <p className="text-slate-500 py-4">Belum ada certificate.</p>}
+        {filteredCertificates.length === 0 && <p className="text-slate-500 py-4">{certificates.length === 0 ? "Belum ada certificate." : "Tidak ada certificate yang cocok."}</p>}
+        <Pagination page={Math.min(listPage.certificates, pageCount(filteredCertificates))} total={pageCount(filteredCertificates)} count={filteredCertificates.length} onPage={setPageFor("certificates")} />
       </div>
       </>)}
       </>)}
