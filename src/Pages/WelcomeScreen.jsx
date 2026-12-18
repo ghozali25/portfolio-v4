@@ -24,7 +24,6 @@ const TypewriterEffect = ({ text }) => {
   return (
     <span className="inline-block">
       {displayText}
-      <span className="animate-pulse">|</span>
     </span>
   );
 };
