@@ -263,6 +263,7 @@ The main site is served from his own server (vps1, `/var/www/hiddenlab`, nginx b
 - **Project detail** — banner is clickable into a full-screen lightbox (close via outside click / X / Escape, prev-next + keyboard arrows); **Accordion Gallery** full width at the very bottom: a row of image panels, hover/click expands a panel, clicking the active panel opens the lightbox. Banner and gallery are separate: the banner never changes when the gallery is clicked, and the banner is not part of the gallery.
 - **Admin** (`/#admin`) — manage Projects, Certificates, Clients, Contacts, About photo, summary, and CV. The project form separates **Banner** (single main image) and **Gallery** (multi-upload extra images, per-image preview, remove individually before save). Responsive form for phones.
 - **Certificates & Clients** — certificate gallery and client logos from Supabase.
+- **Update 2026-12-18** — galleries filled with real screenshots only (module descriptions / the projects themselves, never banners or mockups): 32 of 49 projects, 173 images. The remaining 17 are older non-Odoo projects with only a main image. Project 46 was corrected from the mistaken name "QRIS Payment Static" to its real listing, "QRIS / VA Payment Gateway (Midtrans) for Odoo 14" (`gateway_qris_va`), with 5 real screenshots.
 
 ## Tech Stack
 
@@ -580,6 +581,7 @@ Situs utama dilayani dari server sendiri (vps1, folder `/var/www/hiddenlab`, ngi
 - **Detail proyek** — banner bisa diklik jadi lightbox full-screen (tutup via klik luar / X / Escape, prev-next + panah keyboard); **Accordion Gallery** full width di paling bawah halaman: panel gambar berderet, hover/klik panel melebar, klik panel aktif membuka lightbox.
 - **Admin** (`/#admin`) — kelola Projects, Certificates, Clients, Contacts, foto About, ringkasan, dan CV. Form proyek memisahkan **Banner** (gambar utama tunggal) dan **Gallery** (multi-upload gambar tambahan, preview per gambar, bisa hapus satu-satu sebelum save). Form responsif untuk HP.
 - **Certificates & Clients** — galeri sertifikat dan logo klien dari Supabase.
+- **Update 18 Des 2026** — gallery terisi screenshot asli saja (description modul / project-nya sendiri, bukan banner atau mockup): 32 dari 49 proyek, 173 gambar. Sisa 17 proyek lama non-Odoo hanya punya gambar utama. Proyek 46 diperbaiki dari nama keliru "QRIS Payment Static" menjadi listing aslinya, "QRIS / VA Payment Gateway (Midtrans) for Odoo 14" (`gateway_qris_va`), dengan 5 screenshot asli.
 
 ## Tech Stack
 
