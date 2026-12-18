@@ -24,12 +24,15 @@ const Dock = ({ settings = {} }) => {
     }
   };
 
+  // Tint khas tiap app seperti apple-dock-06: tiap ikon punya warna
+  // gradiennya sendiri (bukan satu keluarga warna), glyph Lucide
+  // putih di atas tile squircle glossy.
   const sections = [
-    { id: "Home", label: "Home", icon: Home, visible: show("hero"), tint: "linear-gradient(145deg,#38bdf8,#2563eb)" },
-    { id: "About", label: "About", icon: User, visible: show("about"), tint: "linear-gradient(145deg,#2dd4bf,#0f766e)" },
-    { id: "Portofolio", label: "Portfolio", icon: FolderGit2, visible: show("portfolio"), tint: "linear-gradient(145deg,#60a5fa,#1d4ed8)" },
-    { id: "Resume", label: "Resume", icon: FileText, visible: show("experience") || show("education"), tint: "linear-gradient(145deg,#5eead4,#0d9488)" },
-    { id: "Contact", label: "Contact", icon: Mail, visible: show("contact") || show("clients"), tint: "linear-gradient(145deg,#22d3ee,#0369a1)" },
+    { id: "Home", label: "Home", icon: Home, visible: show("hero"), tint: "linear-gradient(160deg,#4cc3ff,#0a6cff)" },
+    { id: "About", label: "About", icon: User, visible: show("about"), tint: "linear-gradient(160deg,#5ee06e,#12b76a)" },
+    { id: "Portofolio", label: "Portfolio", icon: FolderGit2, visible: show("portfolio"), tint: "linear-gradient(160deg,#5b8cff,#2f4bff)" },
+    { id: "Resume", label: "Resume", icon: FileText, visible: show("experience") || show("education"), tint: "linear-gradient(160deg,#ffb340,#ff7a1a)" },
+    { id: "Contact", label: "Contact", icon: Mail, visible: show("contact") || show("clients"), tint: "linear-gradient(160deg,#ff7a8a,#f43f5e)" },
   ].filter((s) => s.visible);
 
   useEffect(() => {
@@ -59,7 +62,8 @@ const Dock = ({ settings = {} }) => {
   const baseSize = () =>
     typeof window !== "undefined" && window.innerWidth < 640 ? 40 : 44;
   const iconSizeFor = (i) => {
-    const baseIcon = 20;
+    // Glyph ~50% tile seperti apple-dock-06 (44px -> ikon 22px).
+    const baseIcon = 22;
     // Mobile/touch: semua ikon sama besar seperti Mac saat diam.
     // Magnification hanya untuk kursor hover desktop.
     if (typeof window === "undefined" || window.innerWidth < 640) return baseIcon;
@@ -90,12 +94,13 @@ const Dock = ({ settings = {} }) => {
             <>
               <span className="dock-tooltip" role="tooltip">{item.label}</span>
               <span
-                className={`dock-item flex items-center justify-center rounded-[12px] ${bouncing === item.key ? "dock-bounce" : ""}`}
+                className={`dock-item flex items-center justify-center rounded-[13px] ${bouncing === item.key ? "dock-bounce" : ""}`}
                 ref={(el) => { itemRefs.current[i] = el; }}
                 style={{ width: baseSize(), height: baseSize(), background: item.tint }}
               >
                 <Icon
-                  className="transition-all duration-200"
+                  className="dock-glyph transition-all duration-200"
+                  strokeWidth={2.2}
                   style={{ width: iconSizeFor(i), height: iconSizeFor(i) }}
                 />
               </span>
