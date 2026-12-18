@@ -1154,7 +1154,7 @@ const Admin = () => {
           </div>
           <div className="col-span-1 md:col-span-2">
             <label className="block text-sm text-slate-600 mb-1">Description</label>
-            <textarea name="Description" value={projectForm.Description} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" rows={3} required />
+            <textarea name="Description" value={projectForm.Description} onChange={handleProjectChange} className="w-full p-3 min-h-[160px] resize-y leading-relaxed text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" rows={6} required />
           </div>
           <div className="col-span-1">
             <label className="block text-sm text-slate-600 mb-1">Tech Stack</label>
@@ -1315,7 +1315,8 @@ const Admin = () => {
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-5">About Summary</h2>
         <textarea
-          className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition min-h-[140px]"
+          rows={8}
+          className="w-full p-3 min-h-[220px] resize-y leading-relaxed text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition"
           placeholder="Tulis ringkasan About..."
           value={aboutSummary}
           onChange={(e)=>setAboutSummary(e.target.value)}
