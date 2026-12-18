@@ -126,7 +126,7 @@ const ProjectQuickView = ({ project, onClose }) => {
             {project.id && (
               <a
                 href={`#project/${project.id}`} onClick={onClose}
-                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#2563eb] to-[#0d9488] px-4 py-2.5 text-sm font-medium text-white transition hover:gap-3 active:scale-95"
+                className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#2563eb] to-[#0d9488] px-4 py-2.5 text-sm font-medium !text-white transition hover:gap-3 active:scale-95"
               >
                 Full Details <ArrowRight className="h-4 w-4" />
               </a>

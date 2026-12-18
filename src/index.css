@@ -260,6 +260,9 @@ html.light .public-site .text-\[\#14b8a6\] { color: #0f766e !important; }
 html.light .public-site .text-blue-400, html.light .public-site .text-blue-300, html.light .public-site .text-blue-200,
 html.light .public-site .text-blue-300\/90 { color: #2563eb !important; }
 html.light .public-site a { color: #2563eb; }
+/* Tombol anchor bergradien (mis. Full Details) teksnya wajib putih —
+   aturan link biru di atas tidak boleh menimpanya (biru di atas biru). */
+html.light .public-site a[class*="bg-gradient"] { color: #ffffff !important; }
 html.light .public-site .hover\:text-white:hover, html.light .public-site .group:hover .group-hover\:text-white { color: #0f172a !important; }
 html.light .public-site .hover\:text-blue-300:hover, html.light .public-site .group:hover .group-hover\:text-blue-300,
 html.light .public-site .group:hover .group-hover\:text-blue-200 { color: #1d4ed8 !important; }
