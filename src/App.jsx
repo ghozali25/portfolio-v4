@@ -163,6 +163,21 @@ function App() {
     root.classList.toggle('light', theme === 'light');
   }, [theme]);
 
+  // Refresh/load awal selalu mulai dari Home paling atas.
+  // Hash seksi (#Portofolio dll) dari klik sebelumnya tidak boleh
+  // membuat halaman refresh mendarat di seksi itu; deep-link detail
+  // proyek (#project/id) dan admin tetap dihormati.
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    const h = window.location.hash || '';
+    if (h && !h.startsWith('#project/') && h !== '#admin') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      setHash('');
+    }
+    if (!h.startsWith('#project/')) window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     // Compatibility: rewrite path routes to hash routes
     if (typeof window !== 'undefined') {
