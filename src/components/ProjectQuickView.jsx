@@ -22,7 +22,7 @@ const ProjectQuickView = ({ project, onClose }) => {
 
   if (!project) return null;
 
-  const github = /^https?:\/\/github\.com\/ghozali25(\/|$)/i.test(project.Github || "")
+  const github = (project.Category === "GitHub" || /^https?:\/\/github\.com\/ghozali25(\/|$)/i.test(project.Github || ""))
     ? project.Github : "";
   const caseBlocks = [
     ["The Problem", project.Problem, Target],

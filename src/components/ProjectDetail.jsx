@@ -98,8 +98,9 @@ const handleGithubClick = (githubLink) => {
 
 // Link GitHub hanya boleh punya king (ghozali25). Selain itu dikosongkan
 // supaya tombolnya tidak tampil — jangan pernah mengarah ke GitHub orang lain.
-const sanitizeGithub = (url) => {
+const sanitizeGithub = (url, category) => {
   const value = String(url || '').trim();
+  if (category === 'GitHub') return /^https?:\/\/(www\.)?github\.com\//i.test(value) ? value : '';
   return /^https?:\/\/(www\.)?github\.com\/ghozali25(\/|$)/i.test(value) ? value : '';
 };
 
@@ -201,7 +202,7 @@ const ProjectDetails = ({ id }) => {
         ...selectedProject,
         Features: selectedProject.Features || [],
         TechStack: selectedProject.TechStack || [],
-        Github: sanitizeGithub(selectedProject.Github),
+        Github: sanitizeGithub(selectedProject.Github, selectedProject.Category),
       };
       setProject(enhancedProject);
     }
@@ -221,7 +222,7 @@ const ProjectDetails = ({ id }) => {
             ...data,
             Features: data.Features || [],
             TechStack: data.TechStack || [],
-            Github: sanitizeGithub(data.Github),
+            Github: sanitizeGithub(data.Github, data.Category),
           });
         } else if (!selectedProject) {
           // Invalid/unknown id: stop the spinner and show not-found instead

@@ -13,7 +13,7 @@ import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
 import SectionHeading from "../components/SectionHeading";
-import { Code, Award, Star } from "lucide-react";
+import { Code, Award, Star, Github } from "lucide-react";
 
 // Separate ShowMore/ShowLess button component
 const ToggleButton = ({ onClick, isShowingMore }) => (
@@ -105,6 +105,7 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
   const [projects, setProjects] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [showAllProjects, setShowAllProjects] = useState(false);
+  const [showAllGithub, setShowAllGithub] = useState(false);
   const [showAllCertificates, setShowAllCertificates] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const initialItems = isMobile ? 4 : 6;
@@ -239,6 +240,8 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
   const toggleShowMore = useCallback((type) => {
     if (type === 'projects') {
       setShowAllProjects(prev => !prev);
+    } else if (type === 'github') {
+      setShowAllGithub(prev => !prev);
     } else {
       setShowAllCertificates(prev => !prev);
     }
@@ -246,17 +249,20 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
 
   // Tab Certificates bisa di-hide dari menu Settings admin. Tech Stack
   // sekarang tampil sebagai marquee di bawah hero, bukan tab lagi.
+  const githubProjects = projects.filter((p) => p.Category === "GitHub");
   const tabDefs = [
-    { id: "projects", icon: Code, label: `Projects (${projects.length})`, visible: true },
+    { id: "projects", icon: Code, label: `Projects (${projects.length - githubProjects.length})`, visible: true },
+    { id: "github", icon: Github, label: `GitHub Project (${githubProjects.length})`, visible: githubProjects.length > 0 },
     { id: "certificates", icon: Award, label: `Certificates (${certificates.length})`, visible: showCertificatesTab },
   ].filter((t) => t.visible);
   const activeTab = Math.min(value, tabDefs.length - 1);
   const tabIndex = (id) => tabDefs.findIndex((t) => t.id === id);
 
-  const filteredProjects = projects;
+  const filteredProjects = projects.filter((p) => p.Category !== "GitHub");
   const displayedProjects = showAllProjects ? filteredProjects : filteredProjects.slice(0, initialItems);
   const featuredProjects = projects.filter((p) => p.Featured).slice(0, 6);
   const displayedCertificates = showAllCertificates ? certificates : certificates.slice(0, initialItems);
+  const displayedGithub = showAllGithub ? githubProjects : githubProjects.slice(0, initialItems);
 
   return (
     <div className="md:px-[6%] xl:px-[10%] px-[5%] w-full sm:mt-0 mt-[3rem] overflow-hidden" id="Portofolio">
@@ -430,6 +436,27 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
             )}
           </TabPanel>
 
+
+          {githubProjects.length > 0 && (
+          <TabPanel value={activeTab} index={tabIndex("github")} dir={theme.direction}>
+            <div className="container mx-auto flex justify-center items-center overflow-hidden">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 w-full">
+                {displayedGithub.map((project, index) => (
+                  <div key={project.id || index} className="h-full">
+                    <CardProject Img={project.Img} Title={project.Title} Description={project.Description}
+                      Link={project.Link} id={project.id} Category={project.Category} Metrics={project.Metrics}
+                      Featured={project.Featured} project={project} onQuickView={setQuickView} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            {githubProjects.length > initialItems && (
+              <div className="mt-6 w-full flex justify-start">
+                <ToggleButton onClick={() => toggleShowMore('github')} isShowingMore={showAllGithub} />
+              </div>
+            )}
+          </TabPanel>
+          )}
           {showCertificatesTab && (
           <TabPanel value={activeTab} index={tabIndex("certificates")} dir={theme.direction}>
             {loading && certificates.length === 0 ? (
