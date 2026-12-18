@@ -141,11 +141,19 @@ const ProjectDetails = ({ id }) => {
     return () => clearInterval(timer);
   }, [galleryImages.length, galleryPaused, lightbox, galleryActive]);
 
-  // Thumbnail aktif selalu terlihat di strip.
+  // Thumbnail aktif selalu terlihat di strip. Scroll HORIZONTAL strip-nya
+  // saja — scrollIntoView ikut menggeser window ke gallery tiap autoplay
+  // ganti slide, jadi halaman balik terus ke gallery saat user scroll ke atas.
   useEffect(() => {
-    thumbStripRef.current
-      ?.querySelector(`[data-thumb="${galleryActive}"]`)
-      ?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    const strip = thumbStripRef.current;
+    const thumb = strip?.querySelector(`[data-thumb="${galleryActive}"]`);
+    if (!strip || !thumb) return;
+    const stripRect = strip.getBoundingClientRect();
+    const thumbRect = thumb.getBoundingClientRect();
+    strip.scrollTo({
+      left: strip.scrollLeft + (thumbRect.left - stripRect.left) - (strip.clientWidth - thumbRect.width) / 2,
+      behavior: "smooth",
+    });
   }, [galleryActive]);
 
   useEffect(() => {
