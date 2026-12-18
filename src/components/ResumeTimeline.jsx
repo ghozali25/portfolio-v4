@@ -22,16 +22,25 @@ function Timeline({ title, subtitle, items }) {
               <div
                 key={item.id || i}
                 className="relative md:grid md:grid-cols-2 md:gap-12 lg:gap-14 md:mb-10 last:md:mb-0"
-                data-aos={left ? "fade-right" : "fade-left"}
-                data-aos-duration="800"
               >
-                {/* Titik di garis */}
-                <span className="absolute top-6 left-5 md:left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-[#14b8a6] border-[3px] border-[#2563eb] z-10 shadow-[0_0_0_4px_rgba(20,184,166,0.25)]" />
+                {/* Titik di garis: fade-in dari bawah ke atas saja,
+                    sejajar garis — tidak mengikuti animasi border kartu.
+                    Wrapper luar yang memposisikan (-translate-x-1/2),
+                    span dalam yang dianimasikan AOS fade-up. */}
+                <span className="absolute top-6 left-5 md:left-1/2 -translate-x-1/2 z-10">
+                  <span
+                    className="block w-4 h-4 rounded-full bg-[#14b8a6] border-[3px] border-[#2563eb] shadow-[0_0_0_4px_rgba(20,184,166,0.25)]"
+                    data-aos="fade-up"
+                    data-aos-duration="800"
+                  />
+                </span>
 
                 <div
                   className={`ml-14 md:ml-0 w-full ${
                     left ? "md:col-start-1 md:text-right" : "md:col-start-2 md:text-left"
                   }`}
+                  data-aos={left ? "fade-right" : "fade-left"}
+                  data-aos-duration="800"
                 >
                   <div className={`w-full h-full bg-gray-900/50 backdrop-blur-lg rounded-2xl p-5 sm:p-6 border border-white/10 transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl text-left ${left ? "md:text-right" : ""}`}>
                     {(item.period || item.gpa) && (
