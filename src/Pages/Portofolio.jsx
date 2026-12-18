@@ -13,8 +13,7 @@ import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
 import SectionHeading from "../components/SectionHeading";
-import { Code, Award, Boxes, Search, Star } from "lucide-react";
-import { PROJECT_CATEGORIES } from "../lib/siteContent";
+import { Code, Award, Boxes, Star } from "lucide-react";
 import { DEFAULT_TECH_STACKS, fetchTechStacks } from "../lib/techStack";
 
 // Separate ShowMore/ShowLess button component
@@ -117,9 +116,6 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
   const [sortAscending, setSortAscending] = useState(false); // true: oldest->newest, false: newest->oldest
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [search, setSearch] = useState("");
-  const [techFilter, setTechFilter] = useState("All");
-  const [categoryFilter, setCategoryFilter] = useState("All");
 
   useEffect(() => {
     // Initialize AOS once
@@ -231,12 +227,6 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
     AOS.refreshHard();
   }, [projects.length, certificates.length, value, showAllProjects]);
 
-  // Filtering swaps the card set: without a refresh, AOS keeps new cards at
-  // opacity 0 and the filter looks broken. Refresh after the DOM updates.
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => AOS.refreshHard());
-    return () => cancelAnimationFrame(raf);
-  }, [search, techFilter, categoryFilter]);
 
   const toggleSort = () => {
     setSortAscending((prev) => !prev);
@@ -266,49 +256,9 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
   const activeTab = Math.min(value, tabDefs.length - 1);
   const tabIndex = (id) => tabDefs.findIndex((t) => t.id === id);
 
-  // Category saved in admin wins; until king fills it, derive a sensible
-  // category from title/tech so the category filter works on existing data
-  // instead of showing only "All Categories".
-  const effectiveCategory = (p) => {
-    const saved = (p.Category || "").trim();
-    if (saved) return saved;
-    const hay = `${p.Title || ""} ${(p.TechStack || []).join(" ")}`.toLowerCase();
-    if (/migrat|upgrade|openupgrade/.test(hay)) return "Migration";
-    if (/dashboard/.test(hay)) return "Dashboards";
-    if (/odoo/.test(hay)) return "Odoo Modules";
-    if (/analy|power ?bi|tableau|looker|excel|sql|data/.test(hay)) return "Data Analytics";
-    return "Other";
-  };
-  const normTech = (t) => String(t || "").trim().toLowerCase();
-  const techOptions = ["All", ...Array.from(
-    new Map(projects.flatMap((p) => p.TechStack || [])
-      .map((t) => String(t || "").trim()).filter(Boolean)
-      .map((t) => [normTech(t), t])).values()
-  ).sort((a, b) => a.localeCompare(b))];
-  const filteredProjects = projects.filter((p) => {
-    const q = search.trim().toLowerCase();
-    const matchesSearch = !q || [p.Title, p.Description, effectiveCategory(p), ...(p.TechStack || [])]
-      .filter(Boolean).join(" ").toLowerCase().includes(q);
-    const matchesTech = techFilter === "All" || (p.TechStack || []).some((t) => normTech(t) === normTech(techFilter));
-    const matchesCategory = categoryFilter === "All" || effectiveCategory(p) === categoryFilter;
-    return matchesSearch && matchesTech && matchesCategory;
-  });
+  const filteredProjects = projects;
   const displayedProjects = showAllProjects ? filteredProjects : filteredProjects.slice(0, initialItems);
   const featuredProjects = projects.filter((p) => p.Featured).slice(0, 6);
-  // Category filter options come from the actual data (any value saved in
-  // admin shows up), predefined categories first, the rest alphabetical.
-  const dataCategories = Array.from(new Set(projects.map(effectiveCategory)));
-  const categoryOptions = ["All",
-    ...PROJECT_CATEGORIES.filter((c) => dataCategories.includes(c)),
-    ...dataCategories.filter((c) => !PROJECT_CATEGORIES.includes(c)).sort(),
-  ];
-  const filtersActive = search.trim() !== "" || techFilter !== "All" || categoryFilter !== "All";
-  const clearFilters = () => {
-    setSearch("");
-    setTechFilter("All");
-    setCategoryFilter("All");
-    setShowAllProjects(false);
-  };
   const displayedCertificates = showAllCertificates ? certificates : certificates.slice(0, initialItems);
 
   return (
@@ -331,7 +281,7 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
         </div>
       </div>
 
-      {featuredProjects.length > 0 && !filtersActive && (
+      {featuredProjects.length > 0 && (
         <div className="mb-10">
           <h3 className="flex items-center gap-2 text-xl font-semibold text-white mb-5">
             <Star className="w-5 h-5 text-amber-400 fill-amber-400" /> Selected Work
@@ -428,50 +378,6 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
         </AppBar>
 
           <TabPanel value={activeTab} index={tabIndex("projects")} dir={theme.direction}>
-            <div className="flex flex-col sm:flex-row gap-3 mb-6">
-              <label className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true" />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => { setSearch(e.target.value); setShowAllProjects(false); }}
-                  placeholder="Search projects..."
-                  aria-label="Search projects"
-                  className="w-full pl-9 pr-3 py-2 rounded-md bg-white/5 border border-white/10 text-sm text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-teal-400/60"
-                />
-              </label>
-              <select
-                value={techFilter}
-                onChange={(e) => { setTechFilter(e.target.value); setShowAllProjects(false); }}
-                aria-label="Filter by technology"
-                className="px-3 py-2 rounded-md bg-white/5 border border-white/10 text-sm text-slate-200 focus:outline-none focus:border-teal-400/60 [&>option]:text-slate-900"
-              >
-                {techOptions.map((t) => <option key={t} value={t}>{t === "All" ? "All Technologies" : t}</option>)}
-              </select>
-              <select
-                value={categoryFilter}
-                onChange={(e) => { setCategoryFilter(e.target.value); setShowAllProjects(false); }}
-                aria-label="Filter by category"
-                className="px-3 py-2 rounded-md bg-white/5 border border-white/10 text-sm text-slate-200 focus:outline-none focus:border-teal-400/60 [&>option]:text-slate-900"
-              >
-                {categoryOptions.map((c) => <option key={c} value={c}>{c === "All" ? "All Categories" : c}</option>)}
-              </select>
-              {filtersActive && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="px-3 py-2 rounded-md bg-white border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:border-teal-500 transition shrink-0 dark:bg-white/5 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:border-teal-400/50"
-                >
-                  Reset Filters
-                </button>
-              )}
-            </div>
-            {!loading && projects.length > 0 && (
-              <p className="mb-4 text-sm text-slate-400" role="status">
-                Showing {displayedProjects.length} of {filteredProjects.length} projects
-                {filtersActive ? ` (filtered from ${projects.length})` : ""}
-              </p>
-            )}
             {loading && projects.length === 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8" role="status" aria-label="Loading projects">
                 {[0,1,2,3,4,5].map((i) => (
@@ -487,10 +393,7 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
               </div>
             ) : filteredProjects.length === 0 ? (
               <div className="text-center py-12">
-                <p className="text-slate-400 text-sm">No projects match your search.</p>
-                <button onClick={clearFilters} className="mt-4 px-4 py-2 rounded-md bg-gradient-to-r from-[#2563eb] to-[#0d9488] text-white text-sm font-medium">
-                  Reset Filters
-                </button>
+                <p className="text-slate-400 text-sm">No projects yet.</p>
               </div>
             ) : (
             <div className="container mx-auto flex justify-center items-center overflow-hidden">
