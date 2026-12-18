@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Menu, X, Sun, Moon } from "lucide-react";
+import { Menu, X, Sun, Moon, Search } from "lucide-react";
 
 const Navbar = ({ theme = 'dark', onToggleTheme, settings = {} }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -125,6 +125,17 @@ const Navbar = ({ theme = 'dark', onToggleTheme, settings = {} }) => {
                     </div>
                 </div>
     
+                <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
+                    aria-label="Open command palette (Ctrl+K)"
+                    title="Search (Ctrl+K)"
+                    className="ml-2 flex items-center gap-2 p-2.5 sm:px-3 rounded-full border border-white/10 text-[#ccfbf1] hover:text-white transition active:scale-90"
+                >
+                    <Search className="w-5 h-5" />
+                    <kbd className="hidden lg:block text-[11px] font-medium opacity-70">Ctrl K</kbd>
+                </button>
+
                 <button type="button" onClick={onToggleTheme} aria-label="Toggle light/night mode" className="ml-2 p-2.5 rounded-full border border-white/10 text-[#ccfbf1] hover:text-white transition active:scale-90">
                     {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                 </button>

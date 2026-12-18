@@ -3,6 +3,12 @@ import { ExternalLink, ArrowRight, Star } from 'lucide-react';
 
 const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Category, Metrics = [], Featured }) => {
   const [imgLoaded, setImgLoaded] = useState(false);
+  // Spotlight: soft blue-teal light follows the cursor inside the card.
+  const handleSpotlight = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
+  };
   // Handle kasus ketika ProjectLink kosong
   const handleLiveDemo = (e) => {
     if (!ProjectLink) {
@@ -24,8 +30,12 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Category,
   return (
     <div className="group relative w-full h-full">
             
-      <div className="card-lift relative h-full overflow-hidden rounded-xl bg-gradient-to-br from-slate-900/90 to-slate-800/90 backdrop-blur-lg border border-white/10 shadow-2xl hover:shadow-[0_24px_50px_-12px_rgba(20,184,166,0.45)] hover:border-teal-400/40">
+      <div
+        onMouseMove={handleSpotlight}
+        className="spotlight-card card-lift relative h-full overflow-hidden rounded-xl bg-gradient-to-br from-slate-900/90 to-slate-800/90 backdrop-blur-lg border border-white/10 shadow-2xl hover:shadow-[0_24px_50px_-12px_rgba(20,184,166,0.45)] hover:border-teal-400/40"
+      >
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-teal-500/10 to-cyan-500/10 opacity-50 group-hover:opacity-70 transition-opacity duration-300"></div>
+        <div className="spotlight-glow" aria-hidden="true"></div>
     
         <div className="relative p-5 z-10 flex h-full flex-col">
           <div className={`relative overflow-hidden rounded-lg aspect-video w-full shrink-0 bg-slate-700/40 ${imgLoaded ? "" : "animate-pulse"}`}>

@@ -5,6 +5,7 @@ import { trackPageView } from "./lib/analytics";
 import { DEFAULT_SITE_SETTINGS, fetchSiteSettings } from "./lib/siteSettings";
 import { fetchSiteContent } from "./lib/siteContent";
 import { ArrowUp } from "lucide-react";
+import CommandPalette from "./components/CommandPalette";
 
 const Footer = () => (
   <footer>
@@ -220,6 +221,7 @@ function App() {
       )}
       {route.name === 'notfound' && <NotFound />}
       {route.name !== 'admin' && <BackToTop />}
+      {route.name !== 'admin' && <CommandPalette theme={theme} onToggleTheme={toggleTheme} />}
       {route.name === 'admin' && (
         <Suspense
           fallback={<Skeleton label="Loading admin panel..." />}

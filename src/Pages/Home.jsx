@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, memo } from "react"
-import { Github, Linkedin, Mail, ExternalLink, FileText, Briefcase } from "lucide-react"
+import { Github, Linkedin, ExternalLink } from "lucide-react"
 import { supabase } from "../lib/supabaseClient"
 const DotLottieReact = React.lazy(() => import('@lottiefiles/dotlottie-react').then(m => ({ default: m.DotLottieReact })))
 import AOS from 'aos'
@@ -11,7 +11,7 @@ import 'aos/dist/aos.css'
 
 const MainTitle = memo(() => (
   <div className="space-y-2" data-aos="fade-up" data-aos-delay="600">
-    <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-6xl xl:text-7xl font-bold tracking-tight">
+    <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl font-bold tracking-tight">
       <span className="relative inline-block">
         <span className="absolute -inset-2 bg-gradient-to-r from-[#2563eb] to-[#14b8a6] blur-2xl opacity-20"></span>
         <span className="relative bg-gradient-to-r from-white via-blue-100 to-teal-200 bg-clip-text text-transparent">
@@ -91,19 +91,6 @@ const Home = () => {
   const [isLoaded, setIsLoaded] = useState(false)
   const [isHovering, setIsHovering] = useState(false)
   const [heroAnim, setHeroAnim] = useState(DEFAULT_HERO_ANIMATION)
-  const [cvLink, setCvLink] = useState("");
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const { data } = supabase.storage.from('profile-images').getPublicUrl('about/cv_link.txt');
-        if (!data?.publicUrl) return;
-        const res = await fetch(`${data.publicUrl}?v=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok && alive) setCvLink((await res.text())?.trim() || "");
-      } catch (_) { /* fallback link below */ }
-    })();
-    return () => { alive = false; };
-  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -182,7 +169,7 @@ const Home = () => {
     <div className="relative min-h-screen overflow-hidden" id="Home">
       <div className={`relative z-10 transition-all duration-1000 ${isLoaded ? "opacity-100" : "opacity-0"}`}>
         <div className="container mx-auto px-[5%] sm:px-6 lg:px-[10%] min-h-screen">
-          <div className="flex flex-col lg:flex-row items-center justify-center h-screen md:justify-between gap-0 sm:gap-12 lg:gap-20">
+          <div className="flex flex-col lg:flex-row items-center justify-center min-h-screen pt-24 pb-16 lg:pt-16 lg:pb-0 md:justify-between gap-8 sm:gap-12 lg:gap-20">
             {/* Left Column */}
             <div className="w-full lg:w-1/2 space-y-6 sm:space-y-8 text-left lg:text-left order-1 lg:order-1 lg:mt-0"
               data-aos="fade-right"
@@ -214,8 +201,6 @@ const Home = () => {
 
                 {/* CTA Buttons */}
                 <div className="flex flex-row flex-wrap gap-3 w-full justify-start" data-aos="fade-up" data-aos-delay="1400">
-                  <CTAButton href="#Contact" text="Hire Me" icon={Briefcase} />
-                  <CTAButton href={cvLink || "https://drive.google.com/drive/folders/1BOm51Grsabb3zj6Xk27K-iRwI1zITcpo"} text="Download CV" icon={FileText} external />
                   <CTAButton href="#Portofolio" text="Projects" icon={ExternalLink} />
                 </div>
 
