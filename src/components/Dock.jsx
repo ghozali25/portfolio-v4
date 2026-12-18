@@ -52,18 +52,21 @@ const Dock = ({ settings = {} }) => {
     onClick: () => goSection(s.id),
   }));
 
-  // Magnification ala macOS: ukuran ikon membesar mulus mengikuti
-  // jarak kursor ke tengah ikon (bukan lompat per item).
-  const sizeFor = (i) => {
-    const base = typeof window !== "undefined" && window.innerWidth < 640 ? 40 : 44;
-    if (mouseX === null || !itemRefs.current[i]) return base;
+  // Magnification ala macOS: HANYA ikon yang membesar mulus mengikuti
+  // jarak kursor ke tengah ikon (bukan lompat per item). Tile/border
+  // dock tetap ukuran dasarnya, tidak ikut membesar — seperti di Mac.
+  const baseSize = () =>
+    typeof window !== "undefined" && window.innerWidth < 640 ? 40 : 44;
+  const iconSizeFor = (i) => {
+    const baseIcon = 20;
+    if (mouseX === null || !itemRefs.current[i]) return baseIcon;
     const rect = itemRefs.current[i].getBoundingClientRect();
     const center = rect.left + rect.width / 2;
     const dist = Math.abs(mouseX - center);
     const range = 90;
-    if (dist > range) return base;
+    if (dist > range) return baseIcon;
     const t = 1 - dist / range;
-    return base + 26 * t * t;
+    return baseIcon + 14 * t * t;
   };
 
   return (
@@ -87,9 +90,12 @@ const Dock = ({ settings = {} }) => {
                   item.active ? "dock-item-active" : ""
                 }`}
                 ref={(el) => { itemRefs.current[i] = el; }}
-                style={{ width: sizeFor(i), height: sizeFor(i) }}
+                style={{ width: baseSize(), height: baseSize() }}
               >
-                <Icon className="h-5 w-5" />
+                <Icon
+                  className="transition-all duration-200"
+                  style={{ width: iconSizeFor(i), height: iconSizeFor(i) }}
+                />
               </span>
               <span className={`dock-dot mt-0.5 h-1 w-1 rounded-full ${item.active ? "dock-dot-active" : ""}`} aria-hidden="true" />
             </>
