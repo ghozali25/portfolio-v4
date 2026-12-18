@@ -1,0 +1,61 @@
+import React, { useEffect, useState } from "react";
+import { ExternalLink } from "lucide-react";
+
+// Live Preview embed (iframe) dipakai Quick View + detail project.
+// Di mobile iframe dibuat tinggi (68dvh) supaya demo Odoo benar-benar
+// terlihat dan bisa dioperasikan, bukan kotak kecil di bawah lipatan.
+const LivePreview = ({ embed, title, dark = false }) => {
+  const [loaded, setLoaded] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const embedUrl = /^https:\/\//i.test(embed || "") ? embed.trim() : "";
+
+  useEffect(() => {
+    setLoaded(false);
+    setSlow(false);
+    if (!embedUrl) return undefined;
+    const t = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(t);
+  }, [embedUrl]);
+
+  if (!embedUrl) return null;
+
+  return (
+    <div className="mt-6">
+      <h4 className={`text-sm font-semibold ${dark ? "text-teal-300" : "text-teal-700 dark:text-teal-300"}`}>
+        Live Preview
+      </h4>
+      <div className={`relative mt-2 overflow-hidden rounded-xl border ${dark ? "border-white/10 bg-slate-800" : "border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-800"}`}>
+        {!loaded && (
+          <div className="absolute inset-0 flex items-center justify-center" role="status" aria-label="Loading live preview">
+            <span className="h-8 w-8 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
+          </div>
+        )}
+        <iframe
+          src={embedUrl}
+          title={`Live preview: ${title || "project"}`}
+          loading="lazy"
+          allowFullScreen
+          referrerPolicy="no-referrer-when-downgrade"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
+          onLoad={() => setLoaded(true)}
+          className="relative block h-[68dvh] max-h-[640px] min-h-[420px] w-full bg-white sm:h-[480px]"
+        />
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <a
+          href={embedUrl} target="_blank" rel="noopener noreferrer"
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition hover:border-teal-400/50 active:scale-95 ${dark ? "border-white/15 text-slate-100" : "border-slate-300 dark:border-white/15 text-slate-700 dark:text-slate-100"}`}
+        >
+          Open live preview <ExternalLink className="h-4 w-4" />
+        </a>
+        {slow && !loaded && (
+          <p className={`text-xs ${dark ? "text-slate-400" : "text-slate-500 dark:text-slate-400"}`}>
+            Preview is taking long — the site may block embedding. Use "Open live preview" instead.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default LivePreview;

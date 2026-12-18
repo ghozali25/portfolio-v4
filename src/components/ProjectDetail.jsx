@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import Swal from 'sweetalert2';
 import { supabase } from "../lib/supabaseClient";
+import LivePreview from "./LivePreview";
 
 const TECH_ICONS = {
   React: Globe,
@@ -341,6 +342,8 @@ const ProjectDetails = ({ id }) => {
               )}
 
               <ProjectStats project={project} />
+
+              <LivePreview embed={project.Embed} title={project.Title} dark />
 
               <div className="flex flex-wrap gap-3 md:gap-4">
                 {/* Action buttons */}
