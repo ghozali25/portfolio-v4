@@ -77,7 +77,6 @@ const TechMarquee = React.lazy(() => import("./components/Sections").then(m => (
 const Testimonials = React.lazy(() => import("./components/Sections").then(m => ({ default: m.Testimonials })));
 const Faq = React.lazy(() => import("./components/Sections").then(m => ({ default: m.Faq })));
 const WhatsAppButton = React.lazy(() => import("./components/Sections").then(m => ({ default: m.WhatsAppButton })));
-const MiniDashboard = React.lazy(() => import("./components/MiniDashboard"));
 
 const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settings, content }) => {
   return (
@@ -102,9 +101,6 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settin
               <Suspense fallback={null}><TechMarquee /></Suspense>
             )}
             {settings.about && <About />}
-            {settings.mini_dashboard && (
-              <Suspense fallback={null}><MiniDashboard /></Suspense>
-            )}
             {settings.portfolio && (
               <Portofolio showCertificatesTab={settings.certificates_tab} />
             )}

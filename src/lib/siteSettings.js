@@ -8,7 +8,6 @@ export const SECTION_DEFS = [
   { key: "hero", label: "Hero (Home)", desc: "Opening section at the top", group: "Page Sections" },
   { key: "tech_marquee", label: "Tech Stack Marquee", desc: "Scrolling tech stack below the hero", group: "Page Sections" },
   { key: "about", label: "About", desc: "About me and statistics", group: "Page Sections" },
-  { key: "mini_dashboard", label: "Interactive Dashboard", desc: "Live sample dashboard visitors can try", group: "Page Sections" },
   { key: "portfolio", label: "Portfolio", desc: "Portfolio Showcase (all tabs)", group: "Page Sections" },
   { key: "experience", label: "Experience", desc: "Work experience timeline", group: "Page Sections" },
   { key: "education", label: "Education", desc: "Education timeline", group: "Page Sections" },
