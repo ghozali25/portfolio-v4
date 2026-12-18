@@ -144,7 +144,7 @@ const Home = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#030014] overflow-hidden" id="Home">
+    <div className="relative min-h-screen overflow-hidden" id="Home">
       <div aria-hidden="true" className="animate-gradient-pan pointer-events-none absolute -top-32 -left-32 h-[480px] w-[480px] rounded-full bg-gradient-to-br from-indigo-600/25 to-purple-600/10 blur-3xl" />
       <div aria-hidden="true" className="animate-gradient-pan pointer-events-none absolute -bottom-40 -right-24 h-[520px] w-[520px] rounded-full bg-gradient-to-tr from-purple-600/20 to-blue-600/10 blur-3xl" style={{ animationDelay: "-7s" }} />
       <div className={`relative z-10 transition-all duration-1000 ${isLoaded ? "opacity-100" : "opacity-0"}`}>

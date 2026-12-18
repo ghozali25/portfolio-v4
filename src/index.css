@@ -216,3 +216,5 @@ button { transition: transform .15s ease; }
   }
   [data-aos] { opacity: 1 !important; transform: none !important; }
 }
+
+body { background-color: #030014; }
