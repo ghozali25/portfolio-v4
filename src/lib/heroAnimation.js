@@ -50,13 +50,6 @@ export const HERO_PRESETS = [
   // LottieFiles free analytics animations with people (transparent
   // background, direct .lottie files from assets-v2.lottiefiles.com).
   {
-    id: "lottie-analytics-character",
-    name: "Analytics Character (Lottie)",
-    desc: "Two analysts with dashboard charts, LottieFiles free",
-    type: "lottie",
-    url: "https://assets-v2.lottiefiles.com/a/570fdd06-8658-11ee-bac7-37c8dfd00399/9ExY5Dotkw.lottie",
-  },
-  {
     id: "lottie-sales-presentation",
     name: "Sales Presentation Analytics (Lottie)",
     desc: "Presenter and analyst with analytics board, LottieFiles free",
@@ -69,13 +62,6 @@ export const HERO_PRESETS = [
     desc: "Team around a big analytics dashboard, LottieFiles free",
     type: "lottie",
     url: "https://assets-v2.lottiefiles.com/a/a7952efe-1153-11ee-8450-07d5688708a7/epP9HTDjPo.lottie",
-  },
-  {
-    id: "lottie-woman-statistics",
-    name: "Woman Business Statistics (Lottie)",
-    desc: "Analyst discovering business statistics, LottieFiles free",
-    type: "lottie",
-    url: "https://assets-v2.lottiefiles.com/a/62c9d8c4-1180-11ee-8c03-4375fe273ca8/8FqVFAr06i.lottie",
   },
   {
     id: "lottie-data-research",
@@ -146,27 +132,6 @@ export const HERO_PRESETS = [
     type: "lottie",
     url: "https://assets-v2.lottiefiles.com/a/93da1cde-118b-11ee-918f-37694729fb16/jTcxlMQ8iF.lottie",
   },
-  {
-    id: "lottie-man-dashboard-board",
-    name: "Man Dashboard Board (Lottie)",
-    desc: "Man presenting analytics dashboard board, LottieFiles free",
-    type: "lottie",
-    url: "https://assets-v2.lottiefiles.com/a/5bd895d8-1175-11ee-a2e8-733e00dffa07/qv1SUvqPDd.lottie",
-  },
-  {
-    id: "lottie-team-presentation-board",
-    name: "Team Presentation Board (Lottie)",
-    desc: "Two people presenting on analytics board, LottieFiles free",
-    type: "lottie",
-    url: "https://assets-v2.lottiefiles.com/a/ebc34b96-1177-11ee-84ff-67ca4dbbbbc1/OawB0OQZwb.lottie",
-  },
-  {
-    id: "lottie-woman-bar-chart",
-    name: "Woman Bar Chart Report (Lottie)",
-    desc: "Woman with laptop beside bar chart report, LottieFiles free",
-    type: "lottie",
-    url: "https://assets-v2.lottiefiles.com/a/6a7cc23c-1178-11ee-a84c-0bb8a951fa27/ko0a2vrb8v.lottie",
-  },
 ];
 
 export const DEFAULT_HERO_ANIMATION = {
@@ -181,11 +146,26 @@ export const DEFAULT_HERO_ANIMATION = {
 // Preset statis unDraw sudah dihapus permanen: item lama yang masih
 // tersimpan di data (id/nama/url unDraw atau berlabel Static) dibuang
 // saat normalize, jadi tidak muncul lagi di admin maupun publik.
+// Preset berlatar/papan putih dominan hasil audit 18 Des 2026
+// (render latar magenta, 3 titik frame): Man Dashboard Board
+// latar putih penuh 72%, Woman Bar Chart Report 25%, Woman
+// Business Statistics 17%, Team Presentation Board 15%,
+// Analytics Character 14% piksel putih. Dihapus dari preset;
+// sisa preset transparan bersih (putih <=10%, papan kecil).
+export const REMOVED_WHITE_BG_PRESETS = [
+  "lottie-man-dashboard-board",
+  "lottie-woman-bar-chart",
+  "lottie-woman-statistics",
+  "lottie-team-presentation-board",
+  "lottie-analytics-character",
+];
+
 export function isStaticHeroItem(item) {
   const id = String(item?.id || "").toLowerCase();
   const name = String(item?.name || "").toLowerCase();
   const url = String(item?.url || "").toLowerCase();
-  return id.startsWith("undraw-") || name.includes("undraw") || name.includes("(static)") || url.includes("undraw");
+  const removedFiles = ["qv1SUvqPDd", "ko0a2vrb8v", "8FqVFAr06i", "xzyc1xEWDj", "9ExY5Dotkw"];
+  return REMOVED_WHITE_BG_PRESETS.includes(id) || removedFiles.some((f) => url.includes(f.toLowerCase())) || id.startsWith("undraw-") || name.includes("undraw") || name.includes("(static)") || url.includes("undraw");
 }
 
 // Preset yang belum dihapus king dari admin (hapus preset =
