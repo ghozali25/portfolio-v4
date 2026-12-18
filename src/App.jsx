@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Navbar from "./components/Navbar";
 import { AnimatePresence } from 'framer-motion';
+import { trackPageView } from "./lib/analytics";
 
 const Home = React.lazy(() => import("./Pages/Home"));
 const About = React.lazy(() => import("./Pages/About"));
@@ -118,6 +119,12 @@ function App() {
     if (hash === '#admin') return { name: 'admin' };
     return { name: 'home' };
   }, [hash]);
+
+  // Visitor analytics: public pages only, never the admin panel.
+  useEffect(() => {
+    if (route.name === 'home') trackPageView('/');
+    else if (route.name === 'project') trackPageView(`/project/${route.id}`);
+  }, [route]);
 
   return (
     <>

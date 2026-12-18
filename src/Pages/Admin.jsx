@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
-import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft } from "lucide-react";
+import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../components/ui/table";
 import { Badge } from "../components/ui/badge";
 
@@ -65,6 +65,77 @@ function SearchInput({ value, onChange, placeholder }) {
   );
 }
 
+// ---- Visitor analytics helpers (plain SVG, no chart library) ----
+const dayKey = (d) => {
+  const x = new Date(d);
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+};
+
+function lastNDays(n) {
+  const days = [];
+  const now = new Date();
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    days.push({ key: dayKey(d), label: d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }), count: 0 });
+  }
+  return days;
+}
+
+function topCounts(rows, field, limit = 5) {
+  const map = new Map();
+  rows.forEach((r) => map.set(r[field] || "-", (map.get(r[field] || "-") || 0) + 1));
+  return [...map.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count).slice(0, limit);
+}
+
+function BarChart({ data }) {
+  const max = Math.max(1, ...data.map((d) => d.count));
+  const W = 720, H = 200, padB = 22, padT = 14;
+  const bw = W / data.length;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Kunjungan per hari">
+      {data.map((d, i) => {
+        const h = Math.max(d.count ? 4 : 1, ((H - padB - padT) * d.count) / max);
+        const x = i * bw + bw * 0.18;
+        const y = H - padB - h;
+        return (
+          <g key={d.key}>
+            <rect x={x} y={y} width={bw * 0.64} height={h} rx="3" className="fill-indigo-500">
+              <title>{`${d.label}: ${d.count} kunjungan`}</title>
+            </rect>
+            {d.count > 0 && <text x={x + bw * 0.32} y={y - 4} textAnchor="middle" fontSize="10" className="fill-slate-500">{d.count}</text>}
+            {(data.length <= 14 || i % 5 === 0 || i === data.length - 1) && (
+              <text x={x + bw * 0.32} y={H - 6} textAnchor="middle" fontSize="9" className="fill-slate-400">{d.label}</text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function RankList({ title, icon: Icon, items, total }) {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-4"><Icon className="w-4 h-4 text-indigo-600" /> {title}</h3>
+      {items.length === 0 ? <p className="text-sm text-slate-500">Belum ada data.</p> : (
+        <ul className="space-y-3">
+          {items.map((it) => (
+            <li key={it.name}>
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span className="truncate text-slate-700">{it.name}</span>
+                <span className="shrink-0 font-semibold text-slate-800">{it.count}</span>
+              </div>
+              <div className="mt-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div className="h-full rounded-full bg-indigo-500" style={{ width: `${total ? Math.max(3, (it.count / total) * 100) : 0}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 const Admin = () => {
   // Auth
   const [isAuthed, setIsAuthed] = useState(() => localStorage.getItem("admin_auth") === "1");
@@ -80,6 +151,9 @@ const Admin = () => {
   const sidebarMini = sidebarMode === "mini";
   const sidebarHidden = sidebarMode === "hidden";
   const [activeSection, setActiveSection] = useState("dashboard");
+  // Visitor analytics: null = loading, "missing" = table not created yet
+  const [pageViews, setPageViews] = useState(null);
+  const [chartDays, setChartDays] = useState(14);
   // null = list view; "project" | "client" | "certificate" = form view
   const [formView, setFormView] = useState(null);
   const [dark, setDark] = useState(() => localStorage.getItem("admin_theme") === "dark");
@@ -598,8 +672,26 @@ const Admin = () => {
     }
   };
 
+  const loadPageViews = async () => {
+    try {
+      const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const { data, error } = await supabase
+        .from('page_views')
+        .select('path, referrer, device, created_at')
+        .gte('created_at', since)
+        .order('created_at', { ascending: true })
+        .limit(10000);
+      if (error) { setPageViews("missing"); return; }
+      // Total all-time count (head request, no rows transferred)
+      const { count } = await supabase.from('page_views').select('id', { count: 'exact', head: true });
+      setPageViews({ rows: data || [], total: count ?? (data || []).length });
+    } catch (_) {
+      setPageViews("missing");
+    }
+  };
+
   const loadData = async () => {
-    await Promise.all([loadProjects(), loadCertificates(), loadClients(), loadContacts(), loadAboutPhoto(), loadAboutSummary(), loadCvLink()]);
+    await Promise.all([loadProjects(), loadCertificates(), loadClients(), loadContacts(), loadAboutPhoto(), loadAboutSummary(), loadCvLink(), loadPageViews()]);
   };
 
   // Helpers
@@ -970,24 +1062,69 @@ const Admin = () => {
           </header>
 
           <main ref={contentRef} className="flex-1 overflow-y-auto w-full"><div className="w-full max-w-[1400px] mx-auto p-4 sm:p-6 space-y-6">
-            {activeSection === "dashboard" && (<>
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-              {[
-                { label: "Projects", value: projects.length, icon: Briefcase },
-                { label: "Certificates", value: certificates.length, icon: Award },
-                { label: "Clients", value: clients.length, icon: Users },
-                { label: "Unread Messages", value: unreadContactsCount, icon: Mail },
-              ].map((stat) => (
-                <div key={stat.label} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center gap-4">
-                  <span className="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><stat.icon className="w-5 h-5" /></span>
+            {activeSection === "dashboard" && (() => {
+              const rows = pageViews && pageViews !== "missing" ? pageViews.rows : [];
+              const todayKey = dayKey(new Date());
+              const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+              const viewsToday = rows.filter((r) => dayKey(r.created_at) === todayKey).length;
+              const views7 = rows.filter((r) => new Date(r.created_at).getTime() >= weekAgo).length;
+              const chart = lastNDays(chartDays);
+              const byDay = new Map(chart.map((d) => [d.key, d]));
+              rows.forEach((r) => { const d = byDay.get(dayKey(r.created_at)); if (d) d.count += 1; });
+              const statCard = (label, value, Icon) => (
+                <div key={label} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center gap-4">
+                  <span className="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><Icon className="w-5 h-5" /></span>
                   <span className="min-w-0">
-                    <span className="block text-2xl font-bold text-slate-800 leading-none">{stat.value}</span>
-                    <span className="block mt-1 text-xs text-slate-500 truncate">{stat.label}</span>
+                    <span className="block text-2xl font-bold text-slate-800 leading-none">{value}</span>
+                    <span className="block mt-1 text-xs text-slate-500 truncate">{label}</span>
                   </span>
                 </div>
-              ))}
-            </div>
-            </>)}
+              );
+              return (<>
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+                {statCard("Total Kunjungan", pageViews === "missing" ? "–" : (pageViews?.total ?? "…"), Eye)}
+                {statCard("Kunjungan Hari Ini", pageViews === "missing" ? "–" : viewsToday, CalendarDays)}
+                {statCard("7 Hari Terakhir", pageViews === "missing" ? "–" : views7, BarChart3)}
+                {statCard("30 Hari Terakhir", pageViews === "missing" ? "–" : rows.length, Globe)}
+              </div>
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+                {statCard("Projects", projects.length, Briefcase)}
+                {statCard("Certificates", certificates.length, Award)}
+                {statCard("Clients", clients.length, Users)}
+                {statCard("Unread Messages", unreadContactsCount, Mail)}
+              </div>
+              {pageViews === "missing" ? (
+                <div className="bg-white rounded-2xl border border-amber-200 shadow-sm p-5 text-sm text-slate-600">
+                  <p className="font-semibold text-slate-800 mb-1">Analytics pengunjung belum aktif</p>
+                  <p>Jalankan SQL di <code className="px-1 rounded bg-slate-100">docs/page-views.sql</code> sekali di Supabase SQL Editor untuk membuat tabel <code className="px-1 rounded bg-slate-100">page_views</code>. Sesudah itu kunjungan halaman publik tercatat otomatis dan grafiknya tampil di sini.</p>
+                </div>
+              ) : (
+                <>
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800"><BarChart3 className="w-4 h-4 text-indigo-600" /> Kunjungan per Hari</h3>
+                    <div className="flex items-center gap-1">
+                      {[7, 14, 30].map((n) => (
+                        <button key={n} type="button" onClick={() => setChartDays(n)}
+                          className={chartDays === n ? "px-3 min-h-[36px] rounded-lg bg-indigo-600 text-white text-sm font-medium transition" : "px-3 min-h-[36px] rounded-lg border border-slate-200 bg-white text-sm hover:bg-slate-50 transition"}>
+                          {n} hari
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {rows.length === 0
+                    ? <p className="text-sm text-slate-500">Belum ada kunjungan tercatat. Data mulai masuk sesudah ada pengunjung membuka halaman publik.</p>
+                    : <BarChart data={chart} />}
+                </div>
+                <div className="grid md:grid-cols-3 gap-4">
+                  <RankList title="Halaman Terpopuler" icon={Globe} items={topCounts(rows, "path")} total={rows.length} />
+                  <RankList title="Referrer" icon={ChevronRight} items={topCounts(rows, "referrer")} total={rows.length} />
+                  <RankList title="Device" icon={MonitorSmartphone} items={topCounts(rows, "device")} total={rows.length} />
+                </div>
+                </>
+              )}
+              </>);
+            })()}
 
       {activeSection === "contacts" && (<>
       {/* Contacts / Messages */}
