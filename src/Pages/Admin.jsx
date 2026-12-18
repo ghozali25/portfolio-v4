@@ -157,6 +157,54 @@ function RankList({ title, icon: Icon, items, total }) {
 }
 
 
+const DONUT_COLORS = ["#6366f1","#06b6d4","#f59e0b","#10b981","#ec4899","#8b5cf6","#f97316","#64748b"];
+function DonutChart({ title, items, total }) {
+  const data = items.slice(0, 6);
+  const sum = data.reduce((a,i)=>a+i.count,0) || total || 1;
+  let acc = 0;
+  const R = 52, C = 2*Math.PI*R;
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <h3 className="text-sm font-semibold text-slate-800 mb-4">{title}</h3>
+      {data.length===0 ? <p className="text-sm text-slate-500">Belum ada data.</p> : (
+      <div className="flex items-center gap-5">
+        <svg viewBox="0 0 140 140" className="w-[120px] h-[120px] shrink-0 -rotate-90" role="img" aria-label={title}>
+          <circle cx="70" cy="70" r={R} fill="none" strokeWidth="18" className="stroke-slate-100" />
+          {data.map((it,i)=>{
+            const frac = it.count/sum; const dash = frac*C; const off = -acc*C; acc += frac;
+            return <circle key={it.name} cx="70" cy="70" r={R} fill="none" stroke={DONUT_COLORS[i%DONUT_COLORS.length]} strokeWidth="18" strokeDasharray={`${Math.max(dash-2,0)} ${C-dash+2}`} strokeDashoffset={off}><title>{`${it.name}: ${it.count}`}</title></circle>;
+          })}
+        </svg>
+        <ul className="flex-1 min-w-0 space-y-2 text-sm">
+          {data.map((it,i)=>(
+            <li key={it.name} className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{background:DONUT_COLORS[i%DONUT_COLORS.length]}} />
+              <span className="flex-1 truncate text-slate-700">{it.name}</span>
+              <span className="font-semibold text-slate-800">{it.count}</span>
+              <span className="text-slate-400 text-xs w-10 text-right">{Math.round(it.count/sum*100)}%</span>
+            </li>))}
+        </ul>
+      </div>)}
+    </div>
+  );
+}
+function SimpleTable({ title, head, rows }) {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <h3 className="text-sm font-semibold text-slate-800 mb-3">{title}</h3>
+      {rows.length===0 ? <p className="text-sm text-slate-500">Belum ada data.</p> : (
+      <div className="overflow-x-auto"><table className="w-full text-sm">
+        <thead><tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-400">{head.map((h,i)=><th key={h} className={`py-2 pr-3 font-medium ${i===head.length-1?"text-right":""}`}>{h}</th>)}</tr></thead>
+        <tbody>{rows.map((r,i)=>(
+          <tr key={i} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+            {r.map((c,j)=><td key={j} className={`py-2 pr-3 ${j===r.length-1?"text-right font-semibold text-slate-800":"text-slate-700"}`}>{c}</td>)}
+          </tr>))}
+        </tbody>
+      </table></div>)}
+    </div>
+  );
+}
+
 // ---- Skills helpers: frequency from projects' TechStack / Features ----
 function skillCounts(projects, field, limit = 10) {
   const map = new Map();
@@ -199,6 +247,47 @@ function SkillBars({ title, icon: Icon, items, total, suffix = "proyek" }) {
       {total > 0 && <p className="mt-4 text-xs text-slate-400">Dari {total} proyek</p>}
     </div>
   );
+}
+
+
+// Auto background remove (client-side): flood-fill from image edges over
+// near-uniform light background, make it transparent, return PNG File.
+// SVG/GIF and failures fall back to the original file.
+async function removeImageBackground(file) {
+  try {
+    if (!file || /svg|gif/i.test(file.type)) return file;
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+    const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(bmp, 0, 0, w, h);
+    const img = ctx.getImageData(0, 0, w, h), d = img.data;
+    // background reference = average of 4 corners
+    const corners = [0, (w-1)*4, (h-1)*w*4, ((h-1)*w + w-1)*4];
+    const bg = [0,1,2].map(c => corners.reduce((a,i)=>a+d[i+c],0)/4);
+    const bgAlpha = corners.reduce((a,i)=>a+d[i+3],0)/4;
+    if (bgAlpha < 200) return file; // already transparent
+    const dist = (i) => Math.hypot(d[i]-bg[0], d[i+1]-bg[1], d[i+2]-bg[2]);
+    const HARD = 42, SOFT = 90;
+    const seen = new Uint8Array(w*h), stack = [];
+    const push = (x,y) => { const k=y*w+x; if (x<0||y<0||x>=w||y>=h||seen[k]) return; seen[k]=1; if (dist(k*4) < SOFT) stack.push(k); };
+    for (let x=0;x<w;x++){ push(x,0); push(x,h-1); }
+    for (let y=0;y<h;y++){ push(0,y); push(w-1,y); }
+    let removed = 0;
+    while (stack.length) {
+      const k = stack.pop(), i = k*4, dd = dist(i);
+      if (dd <= HARD) { d[i+3] = 0; removed++; }
+      else { d[i+3] = Math.round(d[i+3] * (dd-HARD)/(SOFT-HARD)); removed++; }
+      const x = k % w, y = (k/w)|0;
+      push(x+1,y); push(x-1,y); push(x,y+1); push(x,y-1);
+    }
+    if (!removed) return file;
+    ctx.putImageData(img, 0, 0);
+    const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".png", { type: "image/png" });
+  } catch { return file; }
 }
 
 const Admin = () => {
@@ -916,8 +1005,9 @@ const Admin = () => {
     try {
       let ImgUrl;
       if (clientImg) {
-        const filePath = `clients/${Date.now()}_${clientImg.name}`;
-        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, clientImg, { upsert: true });
+        const cleanClient = await removeImageBackground(clientImg);
+        const filePath = `clients/${Date.now()}_${cleanClient.name}`;
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, cleanClient, { upsert: true });
         if (upErr) throw upErr;
         const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
         ImgUrl = pub?.publicUrl;
@@ -981,8 +1071,9 @@ const Admin = () => {
     try {
       let iconUrl;
       if (techIcon) {
-        const filePath = `tech-stack/${Date.now()}_${techIcon.name}`;
-        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, techIcon, { upsert: true });
+        const cleanIcon = await removeImageBackground(techIcon);
+        const filePath = `tech-stack/${Date.now()}_${cleanIcon.name}`;
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, cleanIcon, { upsert: true });
         if (upErr) throw upErr;
         const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
         iconUrl = pub?.publicUrl;
@@ -1213,110 +1304,67 @@ const Admin = () => {
             {activeSection === "dashboard" && (() => {
               const rows = pageViews && pageViews !== "missing" ? pageViews.rows : [];
               const todayKey = dayKey(new Date());
-              const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
               const viewsToday = rows.filter((r) => dayKey(r.created_at) === todayKey).length;
-              const views7 = rows.filter((r) => new Date(r.created_at).getTime() >= weekAgo).length;
               const stats = sessionStats(rows);
               const rtRows = rows.filter((r) => Date.now() - new Date(r.created_at).getTime() <= 30 * 60 * 1000);
               const rtStats = sessionStats(rtRows);
               const chart = lastNDays(chartDays);
               const byDay = new Map(chart.map((d) => [d.key, d]));
               rows.forEach((r) => { const d = byDay.get(dayKey(r.created_at)); if (d) d.count += 1; });
-              const statCard = (label, value, Icon) => (
-                <div key={label} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center gap-4">
-                  <span className="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><Icon className="w-5 h-5" /></span>
-                  <span className="min-w-0">
-                    <span className="block text-2xl font-bold text-slate-800 leading-none">{value}</span>
-                    <span className="block mt-1 text-xs text-slate-500 truncate">{label}</span>
-                  </span>
-                </div>
-              );
+              const missing = pageViews === "missing";
+              const summary = [
+                ["Users", missing ? "–" : stats.users],
+                ["Sessions", missing ? "–" : stats.sessions],
+                ["Pageviews", missing ? "–" : rows.length],
+                ["Hari Ini", missing ? "–" : viewsToday],
+                ["Projects", projects.length],
+                ["Certificates", certificates.length],
+                ["Clients", clients.length],
+                ["Unread", unreadContactsCount],
+              ];
+              const techRows = [...techStacks].map((t) => ({ name: t.name, icon: t.icon, count: projectCountForTech(projects, t.name) })).sort((a,b)=>b.count-a.count);
               return (<>
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-800"><Activity className="w-4 h-4 text-indigo-600" /> Overview (30 hari)</div>
-              <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-                {statCard("Users (approx)", pageViews === "missing" ? "–" : stats.users, Users)}
-                {statCard("Sessions", pageViews === "missing" ? "–" : stats.sessions, Activity)}
-                {statCard("Pageviews", pageViews === "missing" ? "–" : rows.length, Eye)}
-                {statCard("Pageviews / Session", pageViews === "missing" ? "–" : stats.viewsPerSession.toFixed(2), MousePointerClick)}
-                {statCard("Bounce Rate (approx)", pageViews === "missing" ? "–" : `${Math.round(stats.bounce * 100)}%`, ChevronRight)}
-                {statCard("Avg. Session Duration", pageViews === "missing" ? "–" : fmtDur(stats.avgDur), Timer)}
-                {statCard("Kunjungan Hari Ini", pageViews === "missing" ? "–" : viewsToday, CalendarDays)}
-                {statCard("7 Hari Terakhir", pageViews === "missing" ? "–" : views7, BarChart3)}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 flex flex-wrap items-center gap-x-8 gap-y-3">
+                {summary.map(([label,value])=>(
+                  <span key={label} className="flex items-baseline gap-2">
+                    <b className="text-xl text-slate-800">{value}</b>
+                    <span className="text-xs text-slate-500">{label}</span>
+                  </span>
+                ))}
+                <span className="ml-auto flex items-center gap-2 text-xs text-slate-500">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  Realtime: <b className="text-slate-800">{missing ? "–" : rtStats.users}</b> users · <b className="text-slate-800">{missing ? "–" : rtRows.length}</b> pageviews / 30 mnt
+                </span>
               </div>
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-3"><Radio className="w-4 h-4 text-emerald-500" /> Realtime — 30 menit terakhir</h3>
-                <div className="flex flex-wrap gap-6 text-sm text-slate-600">
-                  <span><b className="text-2xl text-slate-800">{pageViews === "missing" ? "–" : rtStats.users}</b> users aktif</span>
-                  <span><b className="text-2xl text-slate-800">{pageViews === "missing" ? "–" : rtRows.length}</b> pageviews</span>
-                  <span className="truncate">Halaman teratas: <b className="text-slate-800">{topCounts(rtRows, "path", 1)[0]?.name || "-"}</b></span>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-                {statCard("Projects", projects.length, Briefcase)}
-                {statCard("Certificates", certificates.length, Award)}
-                {statCard("Clients", clients.length, Users)}
-                {statCard("Unread Messages", unreadContactsCount, Mail)}
-              </div>
-
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-800"><Wrench className="w-4 h-4 text-indigo-600" /> Keahlian / Tech Stack</div>
-              <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-                {statCard("Total Tech Stack", techStacks.length, Wrench)}
-                {statCard("Tech Stack Teratas", [...techStacks].map((t) => ({ name: t.name, count: projectCountForTech(projects, t.name) })).sort((a, b) => b.count - a.count)[0]?.name || "-", Sparkles)}
-                {statCard("Proyek per Tech Teratas", Math.max(0, ...techStacks.map((t) => projectCountForTech(projects, t.name))), Layers)}
-                {statCard("Certificates", certificates.length, Award)}
-              </div>
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-4"><Boxes className="w-4 h-4 text-indigo-600" /> Tech Stack</h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                  {techStacks.map((t) => (
-                    <div key={t.id || t.name} className="rounded-2xl bg-slate-50 border border-slate-100 p-4 flex flex-col items-center justify-center gap-2 text-center">
-                      <img src={techIconSrc(t.icon)} alt={`${t.name} icon`} loading="lazy" className="h-12 w-12 object-contain" />
-                      <span className="text-sm font-semibold text-slate-700">{t.name}</span>
-                      <Badge variant="outline">{projectCountForTech(projects, t.name)} proyek</Badge>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="grid md:grid-cols-1 gap-4">
-                <SkillBars title="Fitur / Keahlian Lain" icon={Sparkles} items={skillCounts(projects, "Features", 10)} total={projects.length} />
-              </div>
-              {pageViews === "missing" ? (
+              {missing ? (
                 <div className="bg-white rounded-2xl border border-amber-200 shadow-sm p-5 text-sm text-slate-600">
                   <p className="font-semibold text-slate-800 mb-1">Analytics pengunjung belum aktif</p>
-                  <p>Jalankan SQL di <code className="px-1 rounded bg-slate-100">docs/page-views.sql</code> sekali di Supabase SQL Editor untuk membuat tabel <code className="px-1 rounded bg-slate-100">page_views</code>. Sesudah itu kunjungan halaman publik tercatat otomatis dan grafiknya tampil di sini.</p>
+                  <p>Jalankan SQL di <code className="px-1 rounded bg-slate-100">docs/page-views.sql</code> sekali di Supabase SQL Editor untuk membuat tabel <code className="px-1 rounded bg-slate-100">page_views</code>.</p>
                 </div>
-              ) : (
-                <>
-                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800"><BarChart3 className="w-4 h-4 text-indigo-600" /> Kunjungan per Hari</h3>
-                    <div className="flex items-center gap-1">
-                      {[7, 14, 30].map((n) => (
-                        <button key={n} type="button" onClick={() => setChartDays(n)}
-                          className={chartDays === n ? "px-3 min-h-[36px] rounded-lg bg-indigo-600 text-white text-sm font-medium transition" : "px-3 min-h-[36px] rounded-lg border border-slate-200 bg-white text-sm hover:bg-slate-50 transition"}>
-                          {n} hari
-                        </button>
-                      ))}
-                    </div>
+              ) : (<>
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800"><BarChart3 className="w-4 h-4 text-indigo-600" /> Kunjungan per Hari</h3>
+                  <div className="flex items-center gap-1">
+                    {[7,14,30].map((n)=>(
+                      <button key={n} type="button" onClick={()=>setChartDays(n)} className={chartDays===n ? "px-3 min-h-[36px] rounded-lg bg-indigo-600 text-white text-sm font-medium transition" : "px-3 min-h-[36px] rounded-lg border border-slate-200 bg-white text-sm hover:bg-slate-50 transition"}>{n} hari</button>
+                    ))}
                   </div>
-                  {rows.length === 0
-                    ? <p className="text-sm text-slate-500">Belum ada kunjungan tercatat. Data mulai masuk sesudah ada pengunjung membuka halaman publik.</p>
-                    : <BarChart data={chart} />}
                 </div>
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-800"><MousePointerClick className="w-4 h-4 text-indigo-600" /> Acquisition &amp; Engagement</div>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <RankList title="Acquisition — Referrer / Source" icon={ChevronRight} items={topCounts(rows, "referrer")} total={rows.length} />
-                  <RankList title="Engagement — Halaman Terpopuler" icon={Globe} items={topCounts(rows, "path")} total={rows.length} />
-                </div>
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-800"><Users className="w-4 h-4 text-indigo-600" /> Demographics &amp; Tech</div>
-                <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
-                  <RankList title="Country" icon={Globe} items={topCounts(rows, "country")} total={rows.length} />
-                  <RankList title="Browser" icon={Globe} items={topCounts(rows, "browser")} total={rows.length} />
-                  <RankList title="OS" icon={MonitorSmartphone} items={topCounts(rows, "os")} total={rows.length} />
-                  <RankList title="Device" icon={MonitorSmartphone} items={topCounts(rows, "device")} total={rows.length} />
-                </div>
-                </>
-              )}
+                {rows.length===0 ? <p className="text-sm text-slate-500">Belum ada kunjungan tercatat.</p> : <BarChart data={chart} />}
+              </div>
+              <div className="grid md:grid-cols-3 gap-4">
+                <DonutChart title="Device" items={topCounts(rows,"device",6)} total={rows.length} />
+                <DonutChart title="Browser" items={topCounts(rows,"browser",6)} total={rows.length} />
+                <DonutChart title="Country" items={topCounts(rows,"country",6)} total={rows.length} />
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <SimpleTable title="Halaman Terpopuler" head={["Halaman","Views"]} rows={topCounts(rows,"path",8).map(i=>[<span className="truncate block max-w-[320px]" title={i.name}>{i.name}</span>, i.count])} />
+                <SimpleTable title="Referrer / Source" head={["Source","Views"]} rows={topCounts(rows,"referrer",8).map(i=>[i.name, i.count])} />
+                <SimpleTable title="OS" head={["OS","Views"]} rows={topCounts(rows,"os",8).map(i=>[i.name, i.count])} />
+                <SimpleTable title="Tech Stack" head={["Tech","Proyek"]} rows={techRows.slice(0,10).map(t=>[<span className="flex items-center gap-2"><img src={techIconSrc(t.icon)} alt="" loading="lazy" className="h-5 w-5 object-contain" />{t.name}</span>, t.count])} />
+              </div>
+              </>)}
               </>);
             })()}
 
