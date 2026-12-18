@@ -459,7 +459,10 @@ html.light .tech-marquee-track > span > span { color: #1e293b; }
 
 /* Dock navigation tooltip (macOS style) */
 /* Tooltip ala apple-dock-06 / macOS: pill glass di atas ikon,
-   panah kecil ke bawah, muncul scale-in saat hover/focus. */
+   panah kecil ke bawah, muncul scale-in. Ditampilkan state React
+   (.dock-tooltip-visible) dari hover/focus desktop DAN tap mobile —
+   jangan dimatikan di (hover: none), itu yang membuat tooltip
+   tidak pernah tampil di HP. */
 .dock-tooltip {
   position: absolute; bottom: calc(100% + 14px); left: 50%;
   transform: translateX(-50%) translateY(6px) scale(.92);
@@ -486,10 +489,10 @@ html:not(.light) .dock-tooltip {
   box-shadow: 0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
 }
 html:not(.light) .dock-tooltip::after { border-top-color: rgba(30,41,59,.78); }
-.group:hover .dock-tooltip, .group:focus-visible .dock-tooltip {
+.group:hover .dock-tooltip, .group:focus-visible .dock-tooltip,
+.dock-tooltip.dock-tooltip-visible {
   opacity: 1; transform: translateX(-50%) translateY(0) scale(1);
 }
-@media (hover: none) { .dock-tooltip { display: none; } }
 
 /* Case-study quick view entrance */
 .quick-view { animation: quick-view-in .22s cubic-bezier(.22,1,.36,1); }

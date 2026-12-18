@@ -11,6 +11,25 @@ const Dock = ({ settings = {} }) => {
   const itemRefs = useRef([]);
   const [active, setActive] = useState("Home");
   const [bouncing, setBouncing] = useState(null);
+  // Tooltip state-driven (bukan CSS hover saja): desktop muncul saat
+  // hover/focus, mobile muncul saat tap dan bertahan sesaat sesudahnya
+  // — touch tidak punya hover, jadi CSS :hover saja tidak pernah tampil.
+  const [tip, setTip] = useState(null);
+  const tipTimer = useRef(null);
+  const showTip = (key, holdMs = 0) => {
+    if (tipTimer.current) clearTimeout(tipTimer.current);
+    setTip(key);
+    if (holdMs > 0) {
+      tipTimer.current = setTimeout(() => setTip(null), holdMs);
+    }
+  };
+  const hideTip = () => {
+    if (tipTimer.current) clearTimeout(tipTimer.current);
+    setTip(null);
+  };
+  useEffect(() => () => {
+    if (tipTimer.current) clearTimeout(tipTimer.current);
+  }, []);
   const show = (key) => settings[key] !== false;
 
   const goSection = (id) => {
@@ -53,7 +72,7 @@ const Dock = ({ settings = {} }) => {
 
   const items = sections.map((s) => ({
     key: s.id, label: s.label, icon: s.icon, tint: s.tint, active: active === s.id,
-    onClick: () => { setBouncing(s.id); setTimeout(() => setBouncing(null), 650); goSection(s.id); },
+    onClick: () => { showTip(s.id, 1400); setBouncing(s.id); setTimeout(() => setBouncing(null), 650); goSection(s.id); },
   }));
 
   // Magnification ala macOS: HANYA ikon yang membesar mulus mengikuti
@@ -86,13 +105,13 @@ const Dock = ({ settings = {} }) => {
       <div
         className="dock-glass flex items-end gap-1.5 sm:gap-2 rounded-[22px] px-2.5 py-2"
         onMouseMove={(e) => setMouseX(e.clientX)}
-        onMouseLeave={() => setMouseX(null)}
+        onMouseLeave={() => { setMouseX(null); hideTip(); }}
       >
         {items.map((item, i) => {
           const Icon = item.icon;
           const inner = (
             <>
-              <span className="dock-tooltip" role="tooltip">{item.label}</span>
+              <span className={`dock-tooltip ${tip === item.key ? "dock-tooltip-visible" : ""}`} role="tooltip">{item.label}</span>
               <span
                 className={`dock-item flex items-center justify-center rounded-[13px] ${bouncing === item.key ? "dock-bounce" : ""}`}
                 ref={(el) => { itemRefs.current[i] = el; }}
@@ -113,6 +132,11 @@ const Dock = ({ settings = {} }) => {
             {i === items.length - 1 && items.length > 1 && <span className="dock-divider" aria-hidden="true" />}
             <button
               type="button" onClick={item.onClick}
+              onMouseEnter={() => showTip(item.key)}
+              onMouseLeave={hideTip}
+              onFocus={() => showTip(item.key)}
+              onBlur={hideTip}
+              onPointerDown={() => showTip(item.key, 1400)}
               aria-label={item.label} className={cls}
             >
               {inner}
