@@ -7,7 +7,7 @@ import { Badge } from "../components/ui/badge";
 import { DEFAULT_TECH_STACKS, fetchTechStacks, techIconSrc } from "../lib/techStack";
 import { fetchResume } from "../lib/resume";
 import { SECTION_DEFS, DEFAULT_SITE_SETTINGS, fetchSiteSettings, saveSiteSetting } from "../lib/siteSettings";
-import { HERO_PRESETS, DEFAULT_HERO_ANIMATION, fetchHeroAnimation, saveHeroAnimation, detectHeroType, heroNameFromUrl } from "../lib/heroAnimation";
+import { HERO_PRESETS, DEFAULT_HERO_ANIMATION, fetchHeroAnimation, saveHeroAnimation, detectHeroType, heroNameFromUrl, visibleHeroPresets } from "../lib/heroAnimation";
 const DotLottieReact = React.lazy(() => import("@lottiefiles/dotlottie-react").then(m => ({ default: m.DotLottieReact })));
 
 // Education & Experience: struktur sama, label beda
@@ -949,14 +949,23 @@ const Admin = () => {
   const deleteHeroItem = async (item) => {
     const res = await Swal.fire({ title: "Delete from list?", text: item.name, icon: "warning", showCancelButton: true, confirmButtonText: "Delete", confirmButtonColor: "#dc2626" });
     if (!res.isConfirmed) return;
-    const items = (heroAnim.items || []).filter((i) => i.id !== item.id);
+    const isPreset = HERO_PRESETS.some((preset) => preset.id === item.id);
+    // Preset bawaan dihapus = disembunyikan persisten (hiddenPresets),
+    // item buatan king dihapus dari daftar + file Storage-nya.
+    const hiddenPresets = isPreset
+      ? [...new Set([...(heroAnim.hiddenPresets || []), item.id])]
+      : (heroAnim.hiddenPresets || []);
+    const items = isPreset ? (heroAnim.items || []) : (heroAnim.items || []).filter((i) => i.id !== item.id);
     const wasActive = heroAnim.preset === item.id;
+    const fallback = visibleHeroPresets({ hiddenPresets })[0] || items[0] || HERO_PRESETS[0];
     const value = wasActive
-      ? { ...heroAnim, items, preset: HERO_PRESETS[0].id, type: HERO_PRESETS[0].type, url: HERO_PRESETS[0].url, name: HERO_PRESETS[0].name }
-      : { ...heroAnim, items };
+      ? { ...heroAnim, items, hiddenPresets, preset: fallback.id, type: fallback.type, url: fallback.url, name: fallback.name }
+      : { ...heroAnim, items, hiddenPresets };
     if (await persistHero(value, "Removed from hero list")) {
-      const path = getStoragePathFromUrl(item.url);
-      if (path) supabase.storage.from("profile-images").remove([path]);
+      if (!isPreset) {
+        const path = getStoragePathFromUrl(item.url);
+        if (path) supabase.storage.from("profile-images").remove([path]);
+      }
     }
   };
 
@@ -2379,32 +2388,55 @@ const Admin = () => {
                     <span className="text-xs text-slate-500">SVG, GIF, PNG, JPG, WebP or Lottie (.lottie / .json). Added items stay in the list until you delete them.</span>
                   </div>
                 </div>
-                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                  {[...HERO_PRESETS, ...(heroAnim.items || [])].map((item) => {
-                    const active = heroAnim.preset === item.id;
-                    const custom = !(HERO_PRESETS.some((preset) => preset.id === item.id));
-                    return (
-                      <div key={item.id} className={`rounded-xl border p-3 flex flex-col ${active ? "border-teal-500 ring-2 ring-teal-100" : "border-slate-200"}`}>
-                        <div className="h-36 rounded-lg bg-transparent flex items-center justify-center overflow-hidden">
-                          {item.type === "lottie"
-                            ? <React.Suspense fallback={null}><DotLottieReact src={item.url} loop autoplay style={{ width: "100%", height: "100%" }} /></React.Suspense>
-                            : <img src={item.url} alt={item.name} loading="lazy" className="max-h-full max-w-full object-contain mix-blend-multiply" />}
-                        </div>
-                        <p className="mt-3 text-sm font-medium text-slate-800 break-words">{item.name}</p>
-                        <p className="text-xs text-slate-500 flex-1 break-all">{item.desc || item.url}</p>
-                        <div className="mt-3 flex gap-2">
-                          <button type="button" disabled={savingHero || active} onClick={() => chooseHeroItem(item)}
-                            className={`flex-1 min-h-[40px] rounded-lg text-sm font-medium transition disabled:opacity-60 ${active ? "bg-teal-50 text-teal-700" : "bg-blue-600 text-white hover:bg-blue-700"}`}>
-                            {active ? "Active" : "Use This"}
-                          </button>
-                          {custom && (
-                            <button type="button" disabled={savingHero} onClick={() => deleteHeroItem(item)}
-                              className="min-h-[40px] px-3 rounded-lg bg-red-50 text-red-600 text-sm font-medium hover:bg-red-100 transition disabled:opacity-60">Delete</button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Preview</TableHead>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {[...visibleHeroPresets(heroAnim), ...(heroAnim.items || [])].map((item) => {
+                        const active = heroAnim.preset === item.id;
+                        const isPreset = HERO_PRESETS.some((preset) => preset.id === item.id);
+                        const typeLabel = item.type === "lottie" ? "Lottie" : (/\.gif($|[?#])/i.test(item.url) ? "GIF" : /\.svg($|[?#])/i.test(item.url) ? "SVG" : "Image");
+                        return (
+                          <TableRow key={item.id} className={active ? "bg-teal-50/60" : undefined}>
+                            <TableCell>
+                              <div className="h-16 w-24 rounded-lg bg-transparent flex items-center justify-center overflow-hidden">
+                                {item.type === "lottie"
+                                  ? <React.Suspense fallback={null}><DotLottieReact src={item.url} loop autoplay style={{ width: "100%", height: "100%" }} /></React.Suspense>
+                                  : <img src={item.url} alt={item.name} loading="lazy" className="max-h-full max-w-full object-contain mix-blend-multiply" />}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <p className="text-sm font-medium text-slate-800 break-words">{item.name}</p>
+                              <p className="text-xs text-slate-500 break-all">{item.desc || item.url}</p>
+                            </TableCell>
+                            <TableCell><Badge variant="secondary">{typeLabel}{isPreset ? " · Preset" : ""}</Badge></TableCell>
+                            <TableCell>{active ? <Badge>Active</Badge> : <span className="text-xs text-slate-400">—</span>}</TableCell>
+                            <TableCell>
+                              <div className="flex justify-end gap-2">
+                                <button type="button" disabled={savingHero || active} onClick={() => chooseHeroItem(item)}
+                                  className={`min-h-[40px] px-3 rounded-lg text-sm font-medium transition disabled:opacity-60 ${active ? "bg-teal-50 text-teal-700" : "bg-blue-600 text-white hover:bg-blue-700"}`}>
+                                  {active ? "Active" : "Use This"}
+                                </button>
+                                <button type="button" disabled={savingHero} onClick={() => deleteHeroItem(item)}
+                                  className="min-h-[40px] px-3 rounded-lg bg-red-50 text-red-600 text-sm font-medium hover:bg-red-100 transition disabled:opacity-60">Delete</button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                      {visibleHeroPresets(heroAnim).length + (heroAnim.items || []).length === 0 && (
+                        <TableRow><TableCell colSpan={5} className="text-center text-sm text-slate-500 py-6">No hero animations in the list. Add one by link or upload above.</TableCell></TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
                 </div>
               </div>
             )}

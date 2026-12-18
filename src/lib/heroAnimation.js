@@ -101,7 +101,25 @@ export const DEFAULT_HERO_ANIMATION = {
   url: HERO_PRESETS[0].url,
   name: HERO_PRESETS[0].name,
   items: [],
+  hiddenPresets: [],
 };
+
+// Preset statis unDraw sudah dihapus permanen: item lama yang masih
+// tersimpan di data (id/nama/url unDraw atau berlabel Static) dibuang
+// saat normalize, jadi tidak muncul lagi di admin maupun publik.
+export function isStaticHeroItem(item) {
+  const id = String(item?.id || "").toLowerCase();
+  const name = String(item?.name || "").toLowerCase();
+  const url = String(item?.url || "").toLowerCase();
+  return id.startsWith("undraw-") || name.includes("undraw") || name.includes("(static)") || url.includes("undraw");
+}
+
+// Preset yang belum dihapus king dari admin (hapus preset =
+// disembunyikan persisten lewat hiddenPresets di data tersimpan).
+export function visibleHeroPresets(value) {
+  const hidden = new Set(Array.isArray(value?.hiddenPresets) ? value.hiddenPresets : []);
+  return HERO_PRESETS.filter((preset) => !hidden.has(preset.id));
+}
 
 // Daftar hero buatan king (link/upload) disimpan persisten di
 // value.items pada key yang sama; preset bawaan tetap di kode.
@@ -118,19 +136,27 @@ export function heroNameFromUrl(url) {
 }
 
 export function normalizeHeroAnimation(value) {
+  const hiddenPresets = Array.isArray(value?.hiddenPresets)
+    ? value.hiddenPresets.filter((id) => HERO_PRESETS.some((preset) => preset.id === id))
+    : [];
   const items = Array.isArray(value?.items)
-    ? value.items.filter((i) => i && i.id && i.url).map((i) => ({ id: String(i.id), name: i.name || heroNameFromUrl(i.url), type: i.type || detectHeroType(i.url), url: i.url }))
+    ? value.items.filter((i) => i && i.id && i.url && !isStaticHeroItem(i)).map((i) => ({ id: String(i.id), name: i.name || heroNameFromUrl(i.url), type: i.type || detectHeroType(i.url), url: i.url }))
     : [];
   // Kompatibel data lama: custom aktif tunggal masuk daftar.
-  if (value?.preset === "custom" && value.url && !items.some((i) => i.url === value.url)) {
+  if (value?.preset === "custom" && value.url && !isStaticHeroItem(value) && !items.some((i) => i.url === value.url)) {
     items.push({ id: "custom-legacy", name: value.name || heroNameFromUrl(value.url), type: value.type || detectHeroType(value.url), url: value.url });
   }
-  // Preset statis unDraw sudah dihapus: bila masih aktif di data
-  // tersimpan, balik ke animasi default agar tidak tampil lagi.
-  if (String(value?.preset || "").startsWith("undraw-")) {
-    return { ...DEFAULT_HERO_ANIMATION, items };
+  const normalized = { ...DEFAULT_HERO_ANIMATION, ...(value || {}), items, hiddenPresets };
+  // Yang aktif sudah dihapus (preset disembunyikan / statis unDraw /
+  // item tidak ada lagi): pindah ke preset terlihat pertama, lalu
+  // item pertama, agar hero publik tidak menampilkan yang terhapus.
+  const activeKnown = visibleHeroPresets(normalized).some((preset) => preset.id === normalized.preset)
+    || items.some((i) => i.id === normalized.preset);
+  if (!activeKnown || isStaticHeroItem(normalized)) {
+    const fallback = visibleHeroPresets(normalized)[0] || items[0] || HERO_PRESETS[0];
+    return { ...normalized, preset: fallback.id, type: fallback.type, url: fallback.url, name: fallback.name };
   }
-  return { ...DEFAULT_HERO_ANIMATION, ...(value || {}), items };
+  return normalized;
 }
 
 export async function fetchHeroAnimation() {
