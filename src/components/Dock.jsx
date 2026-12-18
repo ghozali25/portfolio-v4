@@ -4,16 +4,18 @@ import {
 } from "lucide-react";
 
 // Dock navigation bawah ala macOS: menu saja, ikon membesar
-// mengikuti kursor, tooltip di atas ikon. Di mobile dock ada di
+// mengikuti kursor, label teks polos di BAWAH dock (seperti
+// "Opened Editor" di apple-dock-06). Di mobile dock ada di
 // jangkauan jempol, jadi navigasi satu tangan tanpa hamburger.
 const Dock = ({ settings = {} }) => {
   const [mouseX, setMouseX] = useState(null);
   const itemRefs = useRef([]);
   const [active, setActive] = useState("Home");
   const [bouncing, setBouncing] = useState(null);
-  // Tooltip state-driven (bukan CSS hover saja): desktop muncul saat
-  // hover/focus, mobile muncul saat tap dan bertahan sesaat sesudahnya
-  // — touch tidak punya hover, jadi CSS :hover saja tidak pernah tampil.
+  // Label bawah dock state-driven (bukan CSS hover saja): desktop
+  // berganti saat hover/focus, mobile saat tap dan bertahan sesaat
+  // sesudahnya — touch tidak punya hover. Tanpa hover/tap, label
+  // menampilkan seksi aktif, seperti "Opened Editor" di dock-06.
   const [tip, setTip] = useState(null);
   const tipTimer = useRef(null);
   const showTip = (key, holdMs = 0) => {
@@ -99,7 +101,7 @@ const Dock = ({ settings = {} }) => {
   return (
     <nav
       aria-label="Dock navigation"
-      className="fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[96vw]"
+      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[96vw] flex flex-col items-center"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div
@@ -111,7 +113,6 @@ const Dock = ({ settings = {} }) => {
           const Icon = item.icon;
           const inner = (
             <>
-              <span className={`dock-tooltip ${tip === item.key ? "dock-tooltip-visible" : ""}`} role="tooltip">{item.label}</span>
               <span
                 className={`dock-item flex items-center justify-center rounded-[13px] ${bouncing === item.key ? "dock-bounce" : ""}`}
                 ref={(el) => { itemRefs.current[i] = el; }}
@@ -144,6 +145,11 @@ const Dock = ({ settings = {} }) => {
             </React.Fragment>
           );
         })}
+      </div>
+      {/* Label teks polos di bawah dock, persis "Opened Editor"
+          apple-dock-06: tanpa pill, tanpa panah, rata tengah. */}
+      <div className="dock-label" role="tooltip" aria-live="polite">
+        {(items.find((item) => item.key === tip) || items.find((item) => item.active) || items[0])?.label}
       </div>
     </nav>
   );
