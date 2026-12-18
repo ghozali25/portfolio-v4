@@ -36,41 +36,41 @@ function Timeline({ title, subtitle, items }) {
                 </span>
 
                 <div
-                  className={`ml-14 md:ml-0 w-full ${
+                  className={`ml-12 sm:ml-14 md:ml-0 min-w-0 ${
                     left ? "md:col-start-1 md:text-right" : "md:col-start-2 md:text-left"
                   }`}
                   data-aos={left ? "fade-right" : "fade-left"}
                   data-aos-duration="800"
                 >
-                  <div className={`w-full h-full bg-gray-900/50 backdrop-blur-lg rounded-2xl p-5 sm:p-6 border border-white/10 transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl text-left ${left ? "md:text-right" : ""}`}>
+                  <div className={`w-full min-w-0 h-full bg-gray-900/50 backdrop-blur-lg rounded-2xl p-4 sm:p-6 border border-white/10 transition-all duration-300 hover:scale-[1.01] hover:shadow-2xl text-left ${left ? "md:text-right" : ""}`}>
                     {(item.period || item.gpa) && (
                       <div className={`flex flex-wrap gap-2 mb-3 ${left ? "md:justify-end" : ""}`}>
                         {item.period && (
-                          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-teal-400 border border-[#14b8a6]/50">
+                          <span className="inline-block px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold text-teal-400 border border-[#14b8a6]/50">
                             {item.period}
                           </span>
                         )}
                         {item.gpa && (
-                          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#2563eb] to-[#14b8a6]">
+                          <span className="inline-block px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold text-white bg-gradient-to-r from-[#2563eb] to-[#14b8a6]">
                             GPA {item.gpa}
                           </span>
                         )}
                       </div>
                     )}
                     {/* Logo circle sejajar blok job title + nama perusahaan */}
-                    <div className={`flex items-center gap-3 ${left ? "md:flex-row-reverse" : ""}`}>
+                    <div className={`flex items-center gap-3 min-w-0 ${left ? "md:flex-row-reverse" : ""}`}>
                       {item.logo && (
-                        <img src={item.logo} alt={item.organization || title} loading="lazy" className="h-14 w-14 shrink-0 object-cover rounded-full bg-white border border-white/20 shadow-sm" />
+                        <img src={item.logo} alt={item.organization || title} loading="lazy" className="h-11 w-11 sm:h-14 sm:w-14 shrink-0 object-cover rounded-full bg-white border border-white/20 shadow-sm" />
                       )}
-                      <div className="min-w-0">
-                        <h4 className="text-lg sm:text-xl font-bold text-white leading-snug">{item.title}</h4>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-base sm:text-xl font-bold text-white leading-snug break-words">{item.title}</h4>
                         {item.organization && (
-                          <p className="font-medium text-teal-400 leading-snug">{item.organization}</p>
+                          <p className="text-sm sm:text-base font-medium text-teal-400 leading-snug break-words">{item.organization}</p>
                         )}
                       </div>
                     </div>
                     {item.description && (
-                      <p className="mt-2 text-left text-sm text-gray-400 leading-relaxed whitespace-pre-line">
+                      <p className="mt-2 text-left text-sm text-gray-400 leading-relaxed whitespace-pre-line break-words">
                         {item.description}
                       </p>
                     )}
