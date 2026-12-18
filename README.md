@@ -4,6 +4,16 @@ Portofolio pribadi Ahmad Ghozali — live di **https://hiddenlab.me** (apex dan 
 
 Situs utama dilayani dari server sendiri (vps1, folder `/var/www/hiddenlab`, nginx di belakang Cloudflare). Branch `gh-pages` di repo ini adalah cermin hasil build yang diperbarui otomatis oleh GitHub Actions setiap push ke `master`.
 
+![HiddenLab Portfolio](docs/screenshots/portfolio.gif)
+
+| Welcome | Hero |
+|---|---|
+| ![Welcome screen](docs/screenshots/welcome.png) | ![Hero](docs/screenshots/hero.png) |
+
+| Detail proyek | Accordion Gallery |
+|---|---|
+| ![Detail proyek](docs/screenshots/project-detail.png) | ![Gallery](docs/screenshots/gallery.png) |
+
 ## Fitur
 
 - **Halaman publik lebih hidup** — animasi scroll-reveal (AOS), grid proyek responsif 1/2/3 kolom, hover kartu (lift, shadow, zoom gambar), background animasi menyatu antar-section, navbar dengan shadow saat scroll dan menu mobile halus, menghormati `prefers-reduced-motion`.
