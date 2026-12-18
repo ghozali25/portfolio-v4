@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
-import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus } from "lucide-react";
+import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../components/ui/table";
 import { Badge } from "../components/ui/badge";
 
@@ -71,6 +71,14 @@ const Admin = () => {
   const [loginForm, setLoginForm] = useState({ user: "", pass: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Desktop sidebar: "full" | "mini" (icons only) | "hidden". Mobile keeps the drawer.
+  const [sidebarMode, setSidebarMode] = useState(() => {
+    const saved = localStorage.getItem("admin_sidebar");
+    return ["full", "mini", "hidden"].includes(saved) ? saved : "full";
+  });
+  const setSidebarModeSaved = (mode) => { localStorage.setItem("admin_sidebar", mode); setSidebarMode(mode); };
+  const sidebarMini = sidebarMode === "mini";
+  const sidebarHidden = sidebarMode === "hidden";
   const [activeSection, setActiveSection] = useState("dashboard");
   // null = list view; "project" | "client" | "certificate" = form view
   const [formView, setFormView] = useState(null);
@@ -912,13 +920,13 @@ const Admin = () => {
       ) : (
       <div className="flex h-screen overflow-hidden">
         {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" onClick={() => setSidebarOpen(false)} />}
-        <aside className={`fixed inset-y-0 left-0 z-40 w-64 h-screen shrink-0 bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
-          <div className="flex items-center justify-between px-6 h-16 border-b border-slate-100">
-            <span className="text-lg font-bold text-slate-800">HiddenLab</span>
+        <aside className={`fixed inset-y-0 left-0 z-40 w-64 h-screen shrink-0 bg-white border-r border-slate-200 flex flex-col transition-all duration-300 ${sidebarMini ? "lg:w-20" : "lg:w-64"} ${sidebarHidden ? "lg:-translate-x-full" : "lg:translate-x-0"} ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+          <div className={`flex items-center justify-between h-16 border-b border-slate-100 ${sidebarMini ? "px-6 lg:px-0 lg:justify-center" : "px-6"}`}>
+            <span className="text-lg font-bold text-slate-800"><span className={sidebarMini ? "lg:hidden" : ""}>HiddenLab</span>{sidebarMini && <span className="hidden lg:inline">HL</span>}</span>
             <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden p-2 rounded-lg hover:bg-slate-100" aria-label="Close menu"><X className="w-5 h-5" /></button>
           </div>
-          <nav className="flex-1 overflow-y-auto px-4 py-5 space-y-1">
-            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Menu</p>
+          <nav className={`flex-1 overflow-y-auto py-5 space-y-1 ${sidebarMini ? "px-4 lg:px-3" : "px-4"}`}>
+            <p className={`px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 ${sidebarMini ? "lg:hidden" : ""}`}>Menu</p>
             {[
               { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
               { id: "contacts", label: "Contact Messages", icon: Mail, badge: unreadContactsCount },
@@ -927,24 +935,26 @@ const Admin = () => {
               { id: "clients", label: "Clients", icon: Users, badge: clients.length },
               { id: "certificates", label: "Certificates", icon: Award, badge: certificates.length },
             ].map((item) => (
-              <button key={item.id} type="button" onClick={() => goSection(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${activeSection === item.id ? "bg-indigo-50 text-indigo-600" : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"}`}>
+              <button key={item.id} type="button" onClick={() => goSection(item.id)} title={sidebarMini ? item.label : undefined}
+                className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${sidebarMini ? "lg:justify-center lg:px-0" : ""} ${activeSection === item.id ? "bg-indigo-50 text-indigo-600" : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"}`}>
                 <item.icon className="w-5 h-5 shrink-0" />
-                <span className="flex-1 text-left">{item.label}</span>
-                {item.badge > 0 && <span className="min-w-[22px] px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-600 text-[11px] font-semibold text-center">{item.badge}</span>}
+                <span className={`flex-1 text-left ${sidebarMini ? "lg:hidden" : ""}`}>{item.label}</span>
+                {item.badge > 0 && <span className={`min-w-[22px] px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-600 text-[11px] font-semibold text-center ${sidebarMini ? "lg:absolute lg:top-1 lg:right-1 lg:min-w-[18px] lg:h-[18px] lg:px-1 lg:flex lg:items-center lg:justify-center lg:text-[10px]" : ""}`}>{item.badge}</span>}
               </button>
             ))}
           </nav>
-          <div className="p-4 border-t border-slate-100">
-            <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600 transition">
-              <LogOut className="w-5 h-5" /> Logout
+          <div className={`border-t border-slate-100 ${sidebarMini ? "p-4 lg:p-3" : "p-4"}`}>
+            <button onClick={handleLogout} title={sidebarMini ? "Logout" : undefined} className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600 transition ${sidebarMini ? "lg:justify-center lg:px-0" : ""}`}>
+              <LogOut className="w-5 h-5 shrink-0" /> <span className={sidebarMini ? "lg:hidden" : ""}>Logout</span>
             </button>
           </div>
         </aside>
 
-        <div className="flex-1 min-w-0 h-screen overflow-hidden flex flex-col lg:ml-64">
+        <div className={`flex-1 min-w-0 h-screen overflow-hidden flex flex-col transition-all duration-300 ${sidebarHidden ? "lg:ml-0" : sidebarMini ? "lg:ml-20" : "lg:ml-64"}`}>
           <header className="shrink-0 z-20 h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center gap-3">
             <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg border border-slate-200 hover:bg-slate-50" aria-label="Open menu"><Menu className="w-5 h-5" /></button>
+            <button type="button" onClick={() => setSidebarModeSaved(sidebarMini ? "full" : "mini")} className="hidden lg:inline-flex p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 transition" aria-label={sidebarMini ? "Expand sidebar" : "Collapse sidebar"} title={sidebarMini ? "Expand sidebar" : "Collapse sidebar"}>{sidebarMini ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}</button>
+            <button type="button" onClick={() => setSidebarModeSaved(sidebarHidden ? "full" : "hidden")} className="hidden lg:inline-flex p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 transition" aria-label={sidebarHidden ? "Show sidebar" : "Hide sidebar"} title={sidebarHidden ? "Show sidebar" : "Hide sidebar"}><PanelLeft className={`w-5 h-5 ${sidebarHidden ? "opacity-40" : ""}`} /></button>
             <nav aria-label="Breadcrumb" className="flex-1 min-w-0 flex items-center gap-1.5 text-sm truncate">
               <button type="button" onClick={() => goSection("dashboard")} className="text-slate-500 hover:text-indigo-600 transition shrink-0">Admin</button>
               <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
