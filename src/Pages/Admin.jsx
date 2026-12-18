@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
-import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone, Activity, Timer, MousePointerClick, Radio } from "lucide-react";
+import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone, Activity, Timer, MousePointerClick, Radio, Wrench, Layers, Sparkles } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../components/ui/table";
 import { Badge } from "../components/ui/badge";
 
@@ -151,6 +151,41 @@ function RankList({ title, icon: Icon, items, total }) {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+
+// ---- Skills helpers: frequency from projects' TechStack / Features ----
+function skillCounts(projects, field, limit = 10) {
+  const map = new Map();
+  (projects || []).forEach((pr) => {
+    const arr = Array.isArray(pr[field]) ? pr[field] : String(pr[field] || "").split(",");
+    [...new Set(arr.map((x) => String(x).trim()).filter(Boolean))].forEach((name) =>
+      map.set(name, (map.get(name) || 0) + 1));
+  });
+  return [...map.entries()].map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)).slice(0, limit);
+}
+function SkillBars({ title, icon: Icon, items, total, suffix = "proyek" }) {
+  const max = Math.max(1, ...items.map((i) => i.count));
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+      <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-4"><Icon className="w-4 h-4 text-indigo-600" /> {title}</h3>
+      {items.length === 0 ? <p className="text-sm text-slate-500">Belum ada data.</p> : (
+        <ul className="space-y-3">
+          {items.map((it) => (
+            <li key={it.name} className="grid grid-cols-[minmax(90px,140px)_1fr_64px] items-center gap-3 text-sm">
+              <span className="truncate text-slate-700" title={it.name}>{it.name}</span>
+              <span className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <span className="block h-full rounded-full bg-indigo-500" style={{ width: `${Math.max(4, (it.count / max) * 100)}%` }} />
+              </span>
+              <span className="text-right font-semibold text-slate-800">{it.count} <span className="font-normal text-slate-400">{suffix}</span></span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {total > 0 && <p className="mt-4 text-xs text-slate-400">Dari {total} proyek</p>}
     </div>
   );
 }
@@ -1134,6 +1169,18 @@ const Admin = () => {
                 {statCard("Certificates", certificates.length, Award)}
                 {statCard("Clients", clients.length, Users)}
                 {statCard("Unread Messages", unreadContactsCount, Mail)}
+              </div>
+
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-800"><Wrench className="w-4 h-4 text-indigo-600" /> Keahlian / Tech Stack</div>
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+                {statCard("Total Keahlian", skillCounts(projects, "TechStack", 999).length, Wrench)}
+                {statCard("Tech Stack Teratas", skillCounts(projects, "TechStack", 1)[0]?.name || "-", Sparkles)}
+                {statCard("Proyek per Keahlian Teratas", skillCounts(projects, "TechStack", 1)[0]?.count || 0, Layers)}
+                {statCard("Certificates", certificates.length, Award)}
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <SkillBars title="Tech Stack Terpopuler" icon={Wrench} items={skillCounts(projects, "TechStack", 10)} total={projects.length} />
+                <SkillBars title="Fitur / Keahlian Lain" icon={Sparkles} items={skillCounts(projects, "Features", 10)} total={projects.length} />
               </div>
               {pageViews === "missing" ? (
                 <div className="bg-white rounded-2xl border border-amber-200 shadow-sm p-5 text-sm text-slate-600">
