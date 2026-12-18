@@ -41,7 +41,33 @@ export const DEFAULT_HERO_ANIMATION = {
   type: "lottie",
   url: HERO_PRESETS[0].url,
   name: HERO_PRESETS[0].name,
+  items: [],
 };
+
+// Daftar hero buatan king (link/upload) disimpan persisten di
+// value.items pada key yang sama; preset bawaan tetap di kode.
+export function detectHeroType(url) {
+  const clean = String(url || "").split(/[?#]/)[0].toLowerCase();
+  return clean.endsWith(".lottie") || clean.endsWith(".json") ? "lottie" : "image";
+}
+
+export function heroNameFromUrl(url) {
+  try {
+    const last = decodeURIComponent(new URL(url).pathname.split("/").filter(Boolean).pop() || "");
+    return last.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").trim() || "Custom Hero";
+  } catch (_) { return "Custom Hero"; }
+}
+
+export function normalizeHeroAnimation(value) {
+  const items = Array.isArray(value?.items)
+    ? value.items.filter((i) => i && i.id && i.url).map((i) => ({ id: String(i.id), name: i.name || heroNameFromUrl(i.url), type: i.type || detectHeroType(i.url), url: i.url }))
+    : [];
+  // Kompatibel data lama: custom aktif tunggal masuk daftar.
+  if (value?.preset === "custom" && value.url && !items.some((i) => i.url === value.url)) {
+    items.push({ id: "custom-legacy", name: value.name || heroNameFromUrl(value.url), type: value.type || detectHeroType(value.url), url: value.url });
+  }
+  return { ...DEFAULT_HERO_ANIMATION, ...(value || {}), items };
+}
 
 export async function fetchHeroAnimation() {
   try {
@@ -50,8 +76,8 @@ export async function fetchHeroAnimation() {
       .select("value")
       .eq("key", "hero_animation")
       .maybeSingle();
-    if (error || !data?.value?.url) return { ...DEFAULT_HERO_ANIMATION };
-    return { ...DEFAULT_HERO_ANIMATION, ...data.value };
+    if (error || !data?.value) return { ...DEFAULT_HERO_ANIMATION };
+    return normalizeHeroAnimation(data.value);
   } catch (_) {
     return { ...DEFAULT_HERO_ANIMATION };
   }

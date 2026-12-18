@@ -7,7 +7,7 @@ import { Badge } from "../components/ui/badge";
 import { DEFAULT_TECH_STACKS, fetchTechStacks, techIconSrc } from "../lib/techStack";
 import { fetchResume } from "../lib/resume";
 import { SECTION_DEFS, DEFAULT_SITE_SETTINGS, fetchSiteSettings, saveSiteSetting } from "../lib/siteSettings";
-import { HERO_PRESETS, DEFAULT_HERO_ANIMATION, fetchHeroAnimation, saveHeroAnimation } from "../lib/heroAnimation";
+import { HERO_PRESETS, DEFAULT_HERO_ANIMATION, fetchHeroAnimation, saveHeroAnimation, detectHeroType, heroNameFromUrl } from "../lib/heroAnimation";
 const DotLottieReact = React.lazy(() => import("@lottiefiles/dotlottie-react").then(m => ({ default: m.DotLottieReact })));
 
 // Education & Experience: struktur sama, label beda
@@ -321,6 +321,8 @@ const Admin = () => {
   const [savingSetting, setSavingSetting] = useState(null);
   const [heroAnim, setHeroAnim] = useState(DEFAULT_HERO_ANIMATION);
   const [savingHero, setSavingHero] = useState(false);
+  const [heroLink, setHeroLink] = useState("");
+  const [heroLinkName, setHeroLinkName] = useState("");
   // Visitor analytics: null = loading, "missing" = table not created yet
   const [pageViews, setPageViews] = useState(null);
   const [chartDays, setChartDays] = useState(14);
@@ -917,20 +919,50 @@ const Admin = () => {
 
   const loadHeroAnim = async () => { setHeroAnim(await fetchHeroAnimation()); };
 
-  const chooseHeroPreset = async (preset) => {
-    const value = { preset: preset.id, type: preset.type, url: preset.url, name: preset.name };
+  const persistHero = async (value, successTitle) => {
     const prev = heroAnim;
     setHeroAnim(value); setSavingHero(true);
     const error = await saveHeroAnimation(value);
     setSavingHero(false);
-    if (error) { setHeroAnim(prev); Swal.fire("Error", "Failed to save hero animation. Make sure docs/site-settings.sql has been run in the Supabase SQL Editor.", "error"); }
-    else Swal.fire({ icon: "success", title: "Hero animation updated", timer: 1400, showConfirmButton: false });
+    if (error) { setHeroAnim(prev); Swal.fire("Error", "Failed to save hero animation. Make sure docs/site-settings.sql has been run in the Supabase SQL Editor.", "error"); return false; }
+    if (successTitle) Swal.fire({ icon: "success", title: successTitle, timer: 1400, showConfirmButton: false });
+    return true;
+  };
+
+  const chooseHeroItem = (item) =>
+    persistHero({ ...heroAnim, preset: item.id, type: item.type, url: item.url, name: item.name }, "Hero animation updated");
+
+  const addHeroItem = async (item) => {
+    if ((heroAnim.items || []).some((i) => i.url === item.url)) {
+      Swal.fire("Already in list", "That link/file is already in the hero list.", "info"); return false;
+    }
+    return persistHero({ ...heroAnim, items: [...(heroAnim.items || []), item] }, "Added to hero list");
+  };
+
+  const addHeroLink = async () => {
+    const url = heroLink.trim();
+    if (!/^https?:\/\//i.test(url)) { Swal.fire("Error", "Paste a valid http(s) link to an SVG, GIF, image or Lottie file.", "error"); return; }
+    const ok = await addHeroItem({ id: `custom-${Date.now()}`, name: heroLinkName.trim() || heroNameFromUrl(url), type: detectHeroType(url), url });
+    if (ok) { setHeroLink(""); setHeroLinkName(""); }
+  };
+
+  const deleteHeroItem = async (item) => {
+    const res = await Swal.fire({ title: "Delete from list?", text: item.name, icon: "warning", showCancelButton: true, confirmButtonText: "Delete", confirmButtonColor: "#dc2626" });
+    if (!res.isConfirmed) return;
+    const items = (heroAnim.items || []).filter((i) => i.id !== item.id);
+    const wasActive = heroAnim.preset === item.id;
+    const value = wasActive
+      ? { ...heroAnim, items, preset: HERO_PRESETS[0].id, type: HERO_PRESETS[0].type, url: HERO_PRESETS[0].url, name: HERO_PRESETS[0].name }
+      : { ...heroAnim, items };
+    if (await persistHero(value, "Removed from hero list")) {
+      const path = getStoragePathFromUrl(item.url);
+      if (path) supabase.storage.from("profile-images").remove([path]);
+    }
   };
 
   const uploadHeroAnim = async (file) => {
     if (!file) return;
     const ext = (file.name.split(".").pop() || "").toLowerCase();
-    const isLottie = ext === "lottie" || ext === "json";
     if (!["svg", "gif", "png", "jpg", "jpeg", "webp", "lottie", "json"].includes(ext)) {
       Swal.fire("Error", "Use an SVG, Lottie (.lottie/.json), GIF, PNG, JPG or WebP file.", "error"); return;
     }
@@ -940,11 +972,9 @@ const Admin = () => {
       const { error: upErr } = await supabase.storage.from("profile-images").upload(filePath, file, { upsert: true, cacheControl: "0", contentType: file.type || undefined });
       if (upErr) throw upErr;
       const { data: pub } = supabase.storage.from("profile-images").getPublicUrl(filePath);
-      const value = { preset: "custom", type: isLottie ? "lottie" : "image", url: pub.publicUrl, name: file.name };
-      const error = await saveHeroAnimation(value);
-      if (error) throw error;
-      setHeroAnim(value);
-      Swal.fire({ icon: "success", title: "Hero animation updated", timer: 1400, showConfirmButton: false });
+      setSavingHero(false);
+      await addHeroItem({ id: `custom-${Date.now()}`, name: heroLinkName.trim() || file.name.replace(/\.[a-z0-9]+$/i, ""), type: detectHeroType(file.name), url: pub.publicUrl });
+      setHeroLinkName("");
     } catch (e) {
       Swal.fire("Error", e.message || "Failed to upload hero animation.", "error");
     } finally { setSavingHero(false); }
@@ -2330,40 +2360,51 @@ const Admin = () => {
             {activeSection === "hero" && (
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
                 <h2 className="text-lg font-semibold text-slate-800">Hero Animation</h2>
-                <p className="text-sm text-slate-500 mt-1">Choose the animation or illustration shown in the hero section of the public page. Changes are saved immediately.</p>
+                <p className="text-sm text-slate-500 mt-1">Add a hero by link or file upload — it joins the list below. Then choose which one is shown in the hero section of the public page.</p>
+                <div className="mt-5 rounded-xl border border-dashed border-slate-300 p-4">
+                  <p className="text-sm font-medium text-slate-800">Add to List</p>
+                  <div className="mt-3 grid grid-cols-1 md:grid-cols-[1fr_220px_auto] gap-3">
+                    <input value={heroLink} onChange={(e) => setHeroLink(e.target.value)} placeholder="Paste link (SVG / GIF / image / Lottie URL)"
+                      className="min-h-[42px] rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-teal-500" />
+                    <input value={heroLinkName} onChange={(e) => setHeroLinkName(e.target.value)} placeholder="Name (optional)"
+                      className="min-h-[42px] rounded-lg border border-slate-300 px-3 text-sm text-slate-800 outline-none focus:border-teal-500" />
+                    <button type="button" disabled={savingHero || !heroLink.trim()} onClick={addHeroLink}
+                      className="min-h-[42px] px-4 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition disabled:opacity-60">Add Link</button>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <label className={`inline-flex min-h-[40px] items-center px-4 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition text-sm font-medium cursor-pointer ${savingHero ? "opacity-60 pointer-events-none" : ""}`}>
+                      {savingHero ? "Saving..." : "Upload SVG / GIF / Lottie"}
+                      <input type="file" accept=".svg,.lottie,.json,.gif,.png,.jpg,.jpeg,.webp" className="hidden" onChange={(e) => { uploadHeroAnim(e.target.files?.[0]); e.target.value = ""; }} />
+                    </label>
+                    <span className="text-xs text-slate-500">SVG, GIF, PNG, JPG, WebP or Lottie (.lottie / .json). Added items stay in the list until you delete them.</span>
+                  </div>
+                </div>
                 <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                  {HERO_PRESETS.map((preset) => {
-                    const active = heroAnim.preset === preset.id;
+                  {[...HERO_PRESETS, ...(heroAnim.items || [])].map((item) => {
+                    const active = heroAnim.preset === item.id;
+                    const custom = !(HERO_PRESETS.some((preset) => preset.id === item.id));
                     return (
-                      <div key={preset.id} className={`rounded-xl border p-3 flex flex-col ${active ? "border-teal-500 ring-2 ring-teal-100" : "border-slate-200"}`}>
+                      <div key={item.id} className={`rounded-xl border p-3 flex flex-col ${active ? "border-teal-500 ring-2 ring-teal-100" : "border-slate-200"}`}>
                         <div className="h-36 rounded-lg bg-slate-50 flex items-center justify-center overflow-hidden">
-                          {preset.type === "lottie"
-                            ? <React.Suspense fallback={null}><DotLottieReact src={preset.url} loop autoplay style={{ width: "100%", height: "100%" }} /></React.Suspense>
-                            : <img src={preset.url} alt={preset.name} loading="lazy" className="max-h-full max-w-full object-contain" />}
+                          {item.type === "lottie"
+                            ? <React.Suspense fallback={null}><DotLottieReact src={item.url} loop autoplay style={{ width: "100%", height: "100%" }} /></React.Suspense>
+                            : <img src={item.url} alt={item.name} loading="lazy" className="max-h-full max-w-full object-contain" />}
                         </div>
-                        <p className="mt-3 text-sm font-medium text-slate-800">{preset.name}</p>
-                        <p className="text-xs text-slate-500 flex-1">{preset.desc}</p>
-                        <button type="button" disabled={savingHero || active} onClick={() => chooseHeroPreset(preset)}
-                          className={`mt-3 min-h-[40px] rounded-lg text-sm font-medium transition disabled:opacity-60 ${active ? "bg-teal-50 text-teal-700" : "bg-blue-600 text-white hover:bg-blue-700"}`}>
-                          {active ? "Active" : "Use This"}
-                        </button>
+                        <p className="mt-3 text-sm font-medium text-slate-800 break-words">{item.name}</p>
+                        <p className="text-xs text-slate-500 flex-1 break-all">{item.desc || item.url}</p>
+                        <div className="mt-3 flex gap-2">
+                          <button type="button" disabled={savingHero || active} onClick={() => chooseHeroItem(item)}
+                            className={`flex-1 min-h-[40px] rounded-lg text-sm font-medium transition disabled:opacity-60 ${active ? "bg-teal-50 text-teal-700" : "bg-blue-600 text-white hover:bg-blue-700"}`}>
+                            {active ? "Active" : "Use This"}
+                          </button>
+                          {custom && (
+                            <button type="button" disabled={savingHero} onClick={() => deleteHeroItem(item)}
+                              className="min-h-[40px] px-3 rounded-lg bg-red-50 text-red-600 text-sm font-medium hover:bg-red-100 transition disabled:opacity-60">Delete</button>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
-                </div>
-                <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-4">
-                  <p className="text-sm font-medium text-slate-800">Upload Your Own</p>
-                  <p className="text-xs text-slate-500 mt-1">SVG, Lottie (.lottie / .json), GIF, PNG, JPG or WebP. The uploaded file becomes the active hero animation.</p>
-                  {heroAnim.preset === "custom" && (
-                    <div className="mt-3 flex items-center gap-3">
-                      <span className="text-xs font-semibold text-teal-600">Active custom:</span>
-                      <span className="text-xs text-slate-500 break-all">{heroAnim.name || heroAnim.url}</span>
-                    </div>
-                  )}
-                  <label className={`mt-3 inline-flex min-h-[40px] items-center px-4 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition text-sm font-medium cursor-pointer ${savingHero ? "opacity-60 pointer-events-none" : ""}`}>
-                    {savingHero ? "Saving..." : "Choose File"}
-                    <input type="file" accept=".svg,.lottie,.json,.gif,.png,.jpg,.jpeg,.webp" className="hidden" onChange={(e) => { uploadHeroAnim(e.target.files?.[0]); e.target.value = ""; }} />
-                  </label>
                 </div>
               </div>
             )}
