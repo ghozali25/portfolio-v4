@@ -306,13 +306,10 @@ html.light .public-site input::placeholder, html.light .public-site textarea::pl
 html.light .public-site .shadow-\[0_8px_30px_rgba\(0\,0\,0\,0\.35\)\] { box-shadow: 0 8px 30px rgba(15,23,42,.14) !important; }
 
 /* --- Kartu sertifikat tanpa border box (2026-12-18) ---
-   Border/shadow kotak dihapus total. Gambar badge di-background-remove
-   client-side (Certificate.jsx) jadi transparan menyatu latar.
-   Dark: media putih agar teks badge gelap tetap terbaca.
-   Light: media transparan, grid latar halaman terlihat menembus. */
+   Border/shadow kotak kartu transparan/hilang. Gambar sertifikat
+   tampil asli utuh (latar badge tetap, tanpa background-remove). */
 .certificate-card { background: transparent !important; border: none !important; box-shadow: none !important; }
 .certificate-card:hover { box-shadow: none !important; }
-.certificate-media { background-color: #ffffff; }
-html.light .public-site .certificate-media { background-color: transparent; }
-html.light .public-site .certificate-image { mix-blend-mode: multiply; opacity: 1 !important; }
+.certificate-media { background-color: transparent; }
+.certificate-image { mix-blend-mode: normal; opacity: 1 !important; filter: none !important; }
 html.light .public-site .certificate-card .hover-content { color: #0f172a !important; }

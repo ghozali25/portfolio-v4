@@ -1,75 +1,10 @@
-import React, { useState, useEffect } from "react"
+import React, { useState } from "react"
 import { Modal, IconButton, Box, Fade, Backdrop, Zoom, Typography } from "@mui/material"
 import CloseIcon from "@mui/icons-material/Close"
 import FullscreenIcon from "@mui/icons-material/Fullscreen"
 
-// Background-remove client-side: flood-fill dari tepi gambar melewati
-// latar putih + garis border badge, jadi transparan dan menyatu
-// dengan latar halaman (tanpa kotak putih ber-border).
-// Gagal/CORS -> pakai gambar asli.
-const transparentCache = new Map()
-function makeTransparent(src) {
-	if (!src) return Promise.resolve(src)
-	if (transparentCache.has(src)) return transparentCache.get(src)
-	const promise = new Promise((resolve) => {
-		const img = new Image()
-		img.crossOrigin = "anonymous"
-		img.onload = () => {
-			try {
-				const scale = Math.min(1, 640 / Math.max(img.naturalWidth, img.naturalHeight))
-				const w = Math.max(1, Math.round(img.naturalWidth * scale))
-				const h = Math.max(1, Math.round(img.naturalHeight * scale))
-				const canvas = document.createElement("canvas")
-				canvas.width = w; canvas.height = h
-				const ctx = canvas.getContext("2d", { willReadFrequently: true })
-				ctx.drawImage(img, 0, 0, w, h)
-				const imageData = ctx.getImageData(0, 0, w, h), d = imageData.data
-				const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + w - 1) * 4]
-				const bg = [0, 1, 2].map((c) => corners.reduce((a, i) => a + d[i + c], 0) / 4)
-				const bgAlpha = corners.reduce((a, i) => a + d[i + 3], 0) / 4
-				if (bgAlpha < 200) return resolve(src) // sudah transparan
-				const dist = (i) => Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2])
-				const HARD = 42, SOFT = 110
-				const seen = new Uint8Array(w * h), stack = []
-				const push = (x, y) => {
-					const k = y * w + x
-					if (x < 0 || y < 0 || x >= w || y >= h || seen[k]) return
-					seen[k] = 1
-					if (dist(k * 4) < SOFT) stack.push(k)
-				}
-				for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1) }
-				for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y) }
-				let removed = 0
-				while (stack.length) {
-					const k = stack.pop(), i = k * 4, dd = dist(i)
-					d[i + 3] = dd <= HARD ? 0 : Math.round(d[i + 3] * (dd - HARD) / (SOFT - HARD))
-					removed++
-					const x = k % w, y = (k / w) | 0
-					push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1)
-				}
-				if (!removed) return resolve(src)
-				ctx.putImageData(imageData, 0, 0)
-				resolve(canvas.toDataURL("image/png"))
-			} catch { resolve(src) }
-		}
-		img.onerror = () => resolve(src)
-		img.src = src
-	})
-	transparentCache.set(src, promise)
-	return promise
-}
-
 const Certificate = ({ ImgSertif, CredentialLink }) => {
 	const [open, setOpen] = useState(false)
-	const [thumbSrc, setThumbSrc] = useState(ImgSertif)
-
-	useEffect(() => {
-		let alive = true
-		setThumbSrc(ImgSertif)
-		makeTransparent(ImgSertif).then((src) => { if (alive) setThumbSrc(src) })
-		return () => { alive = false }
-	}, [ImgSertif])
-
 	const handleOpen = () => {
 		setOpen(true)
 	}
@@ -116,7 +51,7 @@ const Certificate = ({ ImgSertif, CredentialLink }) => {
 					}}>
 					<img
 						className="certificate-image"
-						src={thumbSrc}
+						src={ImgSertif}
 						alt="Certificate"
 						loading="lazy"
 						decoding="async"
