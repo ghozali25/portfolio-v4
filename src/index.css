@@ -386,3 +386,8 @@ html.light .public-site .hero-media {
     drop-shadow(0 0 1px rgba(15,23,42,.35))
     drop-shadow(0 14px 28px rgba(37,99,235,.20));
 }
+/* Dark: bayangan lembut saja, agar preset berlatar putih penuh
+   (mis. Man Dashboard Board) tampil seperti kartu, bukan kotak belang. */
+html:not(.light) .public-site .hero-media {
+  filter: drop-shadow(0 14px 28px rgba(20,184,166,.14));
+}
