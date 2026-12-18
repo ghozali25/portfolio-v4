@@ -213,8 +213,8 @@ const Home = () => {
               </div>
             </div>
 
-            {/* Right Column - Optimized Lottie Animation */}
-            <div className="w-full lg:w-1/2 relative flex items-center justify-center order-2 lg:order-2 mt-8 lg:mt-0 overflow-hidden"
+            {/* Right Column - Hero animation, desktop only (hidden on mobile) */}
+            <div className="hidden lg:flex w-full lg:w-1/2 relative items-center justify-center order-2 lg:order-2 overflow-hidden"
               onMouseEnter={() => setIsHovering(true)}
               onMouseLeave={() => setIsHovering(false)}
               data-aos="fade-left"
