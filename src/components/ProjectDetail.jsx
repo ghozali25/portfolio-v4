@@ -4,6 +4,7 @@ import {
   ChevronRight, ChevronLeft, Layers, Layout, Globe, Package, Cpu, Code,
 } from "lucide-react";
 import Swal from 'sweetalert2';
+import { supabase } from "../lib/supabaseClient";
 
 const TECH_ICONS = {
   React: Globe,
@@ -133,6 +134,21 @@ const ProjectDetails = ({ id }) => {
       };
       setProject(enhancedProject);
     }
+    // localStorage copy can be stale (e.g. Gallery just added in admin):
+    // always refresh this project from Supabase.
+    (async () => {
+      try {
+        const { data, error } = await supabase.from('projects').select('*').eq('id', id).single();
+        if (!error && data) {
+          setProject({
+            ...data,
+            Features: data.Features || [],
+            TechStack: data.TechStack || [],
+            Github: data.Github || 'https://github.com/EkiZR',
+          });
+        }
+      } catch (_) { /* keep localStorage version */ }
+    })();
   }, [id]);
 
   if (!project) {
