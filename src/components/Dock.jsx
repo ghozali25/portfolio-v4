@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Home, User, FolderGit2, FileText, Mail,
 } from "lucide-react";
@@ -7,7 +7,8 @@ import {
 // mengikuti kursor, tooltip di atas ikon. Di mobile dock ada di
 // jangkauan jempol, jadi navigasi satu tangan tanpa hamburger.
 const Dock = ({ settings = {} }) => {
-  const [hover, setHover] = useState(-1);
+  const [mouseX, setMouseX] = useState(null);
+  const itemRefs = useRef([]);
   const [active, setActive] = useState("Home");
   const show = (key) => settings[key] !== false;
 
@@ -51,21 +52,30 @@ const Dock = ({ settings = {} }) => {
     onClick: () => goSection(s.id),
   }));
 
-  const scaleFor = (i) => {
-    if (hover < 0) return 1;
-    const d = Math.abs(i - hover);
-    return d === 0 ? 1.35 : d === 1 ? 1.15 : 1;
+  // Magnification ala macOS: ukuran ikon membesar mulus mengikuti
+  // jarak kursor ke tengah ikon (bukan lompat per item).
+  const sizeFor = (i) => {
+    const base = 44;
+    if (mouseX === null || !itemRefs.current[i]) return base;
+    const rect = itemRefs.current[i].getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    const dist = Math.abs(mouseX - center);
+    const range = 90;
+    if (dist > range) return base;
+    const t = 1 - dist / range;
+    return base + 26 * t * t;
   };
 
   return (
     <nav
       aria-label="Dock navigation"
-      className="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 max-w-[96vw]"
+      className="fixed bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-[96vw]"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div
-        className="flex items-end gap-1 sm:gap-1.5 rounded-2xl border border-white/15 bg-slate-900/70 dark:bg-slate-900/70 px-2 py-2 shadow-[0_16px_40px_rgba(2,6,23,0.45)] backdrop-blur-xl"
-        onMouseLeave={() => setHover(-1)}
+        className="dock-glass flex items-end gap-1.5 sm:gap-2 rounded-[22px] px-2.5 py-2"
+        onMouseMove={(e) => setMouseX(e.clientX)}
+        onMouseLeave={() => setMouseX(null)}
       >
         {items.map((item, i) => {
           const Icon = item.icon;
@@ -78,11 +88,8 @@ const Dock = ({ settings = {} }) => {
                     ? "bg-gradient-to-br from-[#2563eb] to-[#14b8a6] text-white shadow-[0_6px_18px_rgba(20,184,166,0.45)]"
                     : "bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white"
                 }`}
-                style={{
-                  width: 40, height: 40,
-                  transform: `scale(${scaleFor(i)})`,
-                  transformOrigin: "bottom center",
-                }}
+                ref={(el) => { itemRefs.current[i] = el; }}
+                style={{ width: sizeFor(i), height: sizeFor(i) }}
               >
                 <Icon className="h-5 w-5" />
               </span>
@@ -94,7 +101,6 @@ const Dock = ({ settings = {} }) => {
             <button
               key={item.key} type="button" onClick={item.onClick}
               aria-label={item.label} title={item.label} className={cls}
-              onMouseEnter={() => setHover(i)}
             >
               {inner}
             </button>
