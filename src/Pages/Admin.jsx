@@ -65,7 +65,9 @@ const Admin = () => {
     setEditingCertificateId(c.id);
     setCertificateLink(c.Link || "");
     setCertificateImg(null);
-    if (certificatePreview) { URL.revokeObjectURL(certificatePreview); setCertificatePreview(""); }
+    if (certificatePreview && certificatePreview.startsWith("blob:")) URL.revokeObjectURL(certificatePreview);
+    setCertificatePreview(c.Img || "");
+    document.getElementById('certificates')?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const saveEditCertificate = async (e) => {
@@ -289,6 +291,7 @@ const Admin = () => {
   const [clients, setClients] = useState([]);
   const [isSavingClient, setIsSavingClient] = useState(false);
   const [clientPreview, setClientPreview] = useState("");
+  const [editingClientId, setEditingClientId] = useState(null);
   // Contacts state
   const [contacts, setContacts] = useState([]);
   const [contactsPage, setContactsPage] = useState(1);
@@ -623,24 +626,48 @@ const Admin = () => {
   };
 
   // Create client
+  const startEditClient = (c) => {
+    setEditingClientId(c.id);
+    setClientName(c.Name || "");
+    setClientImg(null);
+    if (clientPreview && clientPreview.startsWith("blob:")) URL.revokeObjectURL(clientPreview);
+    setClientPreview(c.Img || "");
+    const input = document.getElementById('client-input'); if (input) input.value = "";
+    document.getElementById('clients')?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const resetClientForm = () => {
+    setEditingClientId(null); setClientImg(null); setClientName("");
+    if (clientPreview && clientPreview.startsWith("blob:")) URL.revokeObjectURL(clientPreview);
+    setClientPreview("");
+    const input = document.getElementById('client-input'); if (input) input.value = "";
+  };
+
   const onCreateClient = async (e) => {
     e.preventDefault();
-    if (!clientImg) { Swal.fire("Required", "Client image is required", "warning"); return; }
+    if (!editingClientId && !clientImg) { Swal.fire("Required", "Client image is required", "warning"); return; }
     setIsSavingClient(true);
     try {
-      const filePath = `clients/${Date.now()}_${clientImg.name}`;
-      const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, clientImg, { upsert: true });
-      if (upErr) throw upErr;
-      const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
-      const ImgUrl = pub?.publicUrl;
-
-      const { error: insErr } = await supabase.from('clients').insert([{ Img: ImgUrl, Name: (clientName || null) }]);
-      if (insErr) { Swal.fire("Error", insErr.message || "Failed to add client", "error"); throw insErr; }
-
-      Swal.fire("Success", "Client added", "success");
-      setClientImg(null); setClientName("");
-      if (clientPreview) { URL.revokeObjectURL(clientPreview); setClientPreview(""); }
-      const input = document.getElementById('client-input'); if (input) input.value = "";
+      let ImgUrl;
+      if (clientImg) {
+        const filePath = `clients/${Date.now()}_${clientImg.name}`;
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, clientImg, { upsert: true });
+        if (upErr) throw upErr;
+        const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
+        ImgUrl = pub?.publicUrl;
+      }
+      if (editingClientId) {
+        const payload = { Name: (clientName || null) };
+        if (ImgUrl) payload.Img = ImgUrl;
+        const { error: updErr } = await supabase.from('clients').update(payload).eq('id', Number(editingClientId));
+        if (updErr) { Swal.fire("Error", updErr.message || "Failed to update client", "error"); throw updErr; }
+        Swal.fire("Updated", "Client updated", "success");
+      } else {
+        const { error: insErr } = await supabase.from('clients').insert([{ Img: ImgUrl, Name: (clientName || null) }]);
+        if (insErr) { Swal.fire("Error", insErr.message || "Failed to add client", "error"); throw insErr; }
+        Swal.fire("Success", "Client added", "success");
+      }
+      resetClientForm();
       await loadClients();
     } catch (err) {
       console.error(err);
@@ -938,7 +965,8 @@ const Admin = () => {
                     <th className="py-2 pr-4">Nama</th>
                     <th className="py-2 pr-4">Email</th>
                     <th className="py-2 pr-4">Status</th>
-                    <th className="py-2">Pesan</th>
+                    <th className="py-2 pr-4">Pesan</th>
+                    <th className="py-2 font-semibold text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -964,8 +992,25 @@ const Admin = () => {
                           ? <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-[10px] text-emerald-600 border border-emerald-200">Sudah dibaca</span>
                           : <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-[10px] text-amber-600 border border-amber-200">Belum dibaca</span>}
                       </td>
-                      <td className="py-2 text-slate-700 whitespace-pre-wrap align-top">
+                      <td className="py-2 pr-4 text-slate-700 whitespace-pre-wrap align-top">
                         {c.message}
+                      </td>
+                      <td className="py-2 align-top">
+                        <div className="flex justify-end gap-2">
+                          <button type="button" onClick={async () => {
+                            const { error } = await supabase.from('contacts').update({ is_read: !c.is_read }).eq('id', c.id);
+                            if (error) { Swal.fire('Error', error.message || 'Failed to update message', 'error'); return; }
+                            await loadContacts();
+                          }} className="px-3 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium whitespace-nowrap">{c.is_read ? 'Mark unread' : 'Mark read'}</button>
+                          <button type="button" onClick={async () => {
+                            const res = await Swal.fire({ title: 'Delete message?', text: c.name || c.email, icon: 'warning', showCancelButton: true });
+                            if (!res.isConfirmed) return;
+                            const { error } = await supabase.from('contacts').delete().eq('id', c.id);
+                            if (error) { Swal.fire('Error', error.message || 'Failed to delete message', 'error'); return; }
+                            await loadContacts();
+                            Swal.fire('Deleted', 'Message removed', 'success');
+                          }} className="px-3 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -1206,7 +1251,7 @@ const Admin = () => {
 
       {/* Clients Form */}
       <div id="clients" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-800 mb-5">Add Client</h2>
+        <h2 className="text-lg font-semibold text-slate-800 mb-5">{editingClientId ? 'Edit Client' : 'Add Client'}</h2>
         <form onSubmit={onCreateClient} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm text-slate-600 mb-1">Client Image</label>
@@ -1215,8 +1260,8 @@ const Admin = () => {
               type="file"
               accept="image/*"
               className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer cursor-pointer"
-              onChange={(e)=>{ const file=e.target.files?.[0]||null; setClientImg(file); if (clientPreview) { URL.revokeObjectURL(clientPreview);} if (file) setClientPreview(URL.createObjectURL(file)); else setClientPreview(""); }}
-              required
+              onChange={(e)=>{ const file=e.target.files?.[0]||null; setClientImg(file); if (clientPreview && clientPreview.startsWith("blob:")) { URL.revokeObjectURL(clientPreview);} if (file) setClientPreview(URL.createObjectURL(file)); else if (!editingClientId) setClientPreview(""); }}
+              required={!editingClientId}
             />
             {clientPreview && (
               <div className="mt-3">
@@ -1241,8 +1286,11 @@ const Admin = () => {
               className="relative flex-1 sm:flex-none px-6 py-3 min-h-[48px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition"
             >
               <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
-              <span className="relative z-10">{isSavingClient ? 'Saving...' : 'Save Client'}</span>
+              <span className="relative z-10">{isSavingClient ? 'Saving...' : (editingClientId ? 'Update Client' : 'Save Client')}</span>
             </button>
+            {editingClientId && (
+              <button type="button" onClick={resetClientForm} className="ml-3 px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition">Cancel</button>
+            )}
           </div>
         </form>
       </div>
@@ -1255,7 +1303,10 @@ const Admin = () => {
             <div key={c.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-300/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center gap-2">
               <img src={c.Img} alt={c.Name||'Client'} className="w-20 h-20 object-contain rounded-lg bg-slate-50 p-2 border border-slate-200" />
               <div className="text-xs text-slate-600 truncate w-full text-center">{c.Name || '—'}</div>
-              <button onClick={()=>deleteClient(c)} className="px-4 min-h-[44px] rounded-lg bg-red-500/70 hover:bg-red-500 text-white text-xs active:scale-[.97] transition">Delete</button>
+              <div className="flex gap-2">
+                <button onClick={()=>startEditClient(c)} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                <button onClick={()=>deleteClient(c)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
+              </div>
             </div>
           ))}
           {clients.length === 0 && <p className="text-slate-500">Belum ada client.</p>}
@@ -1278,7 +1329,7 @@ const Admin = () => {
                 if (certificatePreview) { URL.revokeObjectURL(certificatePreview); }
                 if (file) setCertificatePreview(URL.createObjectURL(file)); else setCertificatePreview("");
               }}
-              className="w-full"
+              className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer cursor-pointer"
               required={!editingCertificateId}
             />
             {certificatePreview && (
@@ -1327,11 +1378,11 @@ const Admin = () => {
               <div className="flex items-center justify-between mt-2">
                 <div className="text-xs text-slate-500 truncate pr-2">{c.Link || "No credential link"}</div>
                 <div className="flex gap-2">
-                  <button onClick={()=>startEditCertificate(c)} className="px-4 min-h-[44px] inline-flex items-center rounded-lg bg-white hover:bg-slate-100 text-xs border border-slate-200 active:scale-[.97] transition">Edit</button>
+                  <button onClick={()=>startEditCertificate(c)} className="px-4 min-h-[40px] inline-flex items-center rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
                   {c.Link && (
                     <a href={c.Link} target="_blank" rel="noopener noreferrer" className="px-4 min-h-[44px] inline-flex items-center rounded-lg bg-white hover:bg-slate-100 text-xs border border-slate-200 active:scale-[.97] transition">Open</a>
                   )}
-                  <button onClick={()=>deleteCertificate(c)} className="px-4 min-h-[44px] rounded-lg bg-red-500/70 hover:bg-red-500 text-white text-xs active:scale-[.97] transition">Delete</button>
+                  <button onClick={()=>deleteCertificate(c)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
                 </div>
               </div>
             </div>
