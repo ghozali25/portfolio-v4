@@ -9,8 +9,8 @@ import { fetchResume } from "../lib/resume";
 
 // Education & Experience: struktur sama, label beda
 const RESUME_CONFIG = {
-  education: { table: "education", label: "Education", titleLabel: "Degree / Program", orgLabel: "Institution", titlePh: "S1 Teknik Informatika", orgPh: "Nama universitas / sekolah" },
-  experience: { table: "experience", label: "Experience", titleLabel: "Position", orgLabel: "Company", titlePh: "Data Analyst", orgPh: "Nama perusahaan" },
+  education: { table: "education", label: "Education", titleLabel: "Degree / Program", orgLabel: "Institution", logoLabel: "University Logo", titlePh: "S1 Teknik Informatika", orgPh: "Nama universitas / sekolah" },
+  experience: { table: "experience", label: "Experience", titleLabel: "Position", orgLabel: "Company", logoLabel: "Company Logo", titlePh: "Data Analyst", orgPh: "Nama perusahaan" },
 };
 
 const PAGE_SIZE = 10;
@@ -632,6 +632,9 @@ const Admin = () => {
   const [resumeForm, setResumeForm] = useState({ title: "", organization: "", period: "", description: "", sort_order: "" });
   const [editingResumeId, setEditingResumeId] = useState(null);
   const [isSavingResume, setIsSavingResume] = useState(false);
+  const [resumeLogo, setResumeLogo] = useState(null);
+  const [resumeLogoPreview, setResumeLogoPreview] = useState("");
+  const [resumeLogoRemoved, setResumeLogoRemoved] = useState(false);
   // Contacts state
   const [contacts, setContacts] = useState([]);
   const [contactsPage, setContactsPage] = useState(1);
@@ -1127,6 +1130,10 @@ const Admin = () => {
   const resetResumeForm = () => {
     setEditingResumeId(null);
     setResumeForm({ title: "", organization: "", period: "", description: "", sort_order: "" });
+    setResumeLogo(null); setResumeLogoRemoved(false);
+    if (resumeLogoPreview && resumeLogoPreview.startsWith("blob:")) URL.revokeObjectURL(resumeLogoPreview);
+    setResumeLogoPreview("");
+    const input = document.getElementById('resume-logo-input'); if (input) input.value = "";
   };
   const startEditResume = (item) => {
     setEditingResumeId(item.id);
@@ -1135,6 +1142,10 @@ const Admin = () => {
       period: item.period || "", description: item.description || "",
       sort_order: item.sort_order ?? "",
     });
+    setResumeLogo(null); setResumeLogoRemoved(false);
+    if (resumeLogoPreview && resumeLogoPreview.startsWith("blob:")) URL.revokeObjectURL(resumeLogoPreview);
+    setResumeLogoPreview(item.logo || "");
+    const input = document.getElementById('resume-logo-input'); if (input) input.value = "";
     scrollContentTop();
   };
   const onSaveResume = async (e, key) => {
@@ -1143,6 +1154,15 @@ const Admin = () => {
     if (!resumeForm.title.trim()) { Swal.fire("Required", `${cfg.titleLabel} wajib diisi`, "warning"); return; }
     setIsSavingResume(true);
     try {
+      let logoUrl;
+      if (resumeLogo) {
+        const cleanLogo = await removeImageBackground(resumeLogo);
+        const filePath = `${key}/${Date.now()}_${cleanLogo.name}`;
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, cleanLogo, { upsert: true });
+        if (upErr) throw upErr;
+        const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
+        logoUrl = pub?.publicUrl;
+      }
       const payload = {
         title: resumeForm.title.trim(),
         organization: resumeForm.organization.trim(),
@@ -1150,6 +1170,8 @@ const Admin = () => {
         description: resumeForm.description.trim(),
         sort_order: resumeForm.sort_order === "" ? 0 : Number(resumeForm.sort_order),
       };
+      if (logoUrl) payload.logo = logoUrl;
+      else if (resumeLogoRemoved) payload.logo = "";
       const { error } = editingResumeId
         ? await supabase.from(cfg.table).update(payload).eq('id', Number(editingResumeId))
         : await supabase.from(cfg.table).insert([payload]);
@@ -1159,13 +1181,17 @@ const Admin = () => {
       await loadResume(key);
     } catch (err) {
       console.error(err);
-      Swal.fire("Error", (err.message || `Failed to save ${cfg.label}`) + "\nHint: jalankan SQL docs/education-experience.sql di Supabase SQL Editor bila tabel belum ada.", "error");
+      Swal.fire("Error", (err.message || `Failed to save ${cfg.label}`) + "\nHint: jalankan SQL docs/education-experience.sql di Supabase SQL Editor bila tabel / kolom logo belum ada.", "error");
     } finally { setIsSavingResume(false); }
   };
   const deleteResume = async (key, item) => {
     const cfg = RESUME_CONFIG[key];
     const res = await Swal.fire({ title: `Delete ${cfg.label.toLowerCase()}?`, text: item.title, icon: "warning", showCancelButton: true });
     if (!res.isConfirmed) return;
+    try {
+      const path = getStoragePathFromUrl(item.logo);
+      if (path) await supabase.storage.from('profile-images').remove([path]);
+    } catch (e) { console.warn('Storage remove failed:', e?.message || e); }
     const { error } = await supabase.from(cfg.table).delete().eq('id', Number(item.id));
     if (error) { Swal.fire("Error", error.message || `Failed to delete ${cfg.label}`, "error"); return; }
     await loadResume(key);
@@ -2139,6 +2165,18 @@ const Admin = () => {
             <input type="number" value={resumeForm.sort_order} onChange={(e)=>setResumeForm({...resumeForm, sort_order:e.target.value})} className={inputCls} placeholder="1" />
           </div>
           <div className="md:col-span-2">
+            <label className="block text-sm text-slate-600 mb-1">{cfg.logoLabel}</label>
+            <input id="resume-logo-input" type="file" accept="image/*"
+              className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer cursor-pointer"
+              onChange={(e)=>{ const file=e.target.files?.[0]||null; setResumeLogo(file); setResumeLogoRemoved(false); if (resumeLogoPreview && resumeLogoPreview.startsWith("blob:")) URL.revokeObjectURL(resumeLogoPreview); if (file) setResumeLogoPreview(URL.createObjectURL(file)); else if (!editingResumeId) setResumeLogoPreview(""); }} />
+            {resumeLogoPreview && (
+              <div className="mt-3 flex items-center gap-3">
+                <img src={resumeLogoPreview} alt="logo preview" className="h-16 max-w-[160px] object-contain rounded-lg border border-slate-200 bg-slate-50 p-2" />
+                <button type="button" onClick={() => { setResumeLogo(null); setResumeLogoRemoved(true); if (resumeLogoPreview.startsWith("blob:")) URL.revokeObjectURL(resumeLogoPreview); setResumeLogoPreview(""); const input = document.getElementById('resume-logo-input'); if (input) input.value = ""; }} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Remove logo</button>
+              </div>
+            )}
+          </div>
+          <div className="md:col-span-2">
             <label className="block text-sm text-slate-600 mb-1">Description</label>
             <textarea rows={6} value={resumeForm.description} onChange={(e)=>setResumeForm({...resumeForm, description:e.target.value})} className={`${inputCls} min-h-[160px] resize-y leading-relaxed`} placeholder="Deskripsi singkat..." />
           </div>
@@ -2181,7 +2219,14 @@ const Admin = () => {
             {paginate(items, Math.min(listPage[key], pageCount(items))).map((it) => (
               <TableRow key={it.id}>
                 <TableCell><span className="font-medium text-slate-800">{it.title}</span></TableCell>
-                <TableCell className="text-slate-500">{it.organization || "—"}</TableCell>
+                <TableCell className="text-slate-500">
+                  <span className="flex items-center gap-2.5">
+                    {it.logo
+                      ? <img src={it.logo} alt={it.organization || cfg.label} loading="lazy" className="h-10 max-w-[72px] shrink-0 object-contain rounded-lg border border-slate-200 bg-slate-50 p-1" />
+                      : <span className="w-10 h-10 shrink-0 rounded-lg border border-dashed border-slate-200 bg-slate-50 flex items-center justify-center text-xs font-semibold text-slate-400">{(it.organization || "?").trim().charAt(0).toUpperCase() || "?"}</span>}
+                    {it.organization || "—"}
+                  </span>
+                </TableCell>
                 <TableCell>{it.period ? <Badge variant="outline">{it.period}</Badge> : "—"}</TableCell>
                 <TableCell className="text-slate-500">{it.sort_order ?? "—"}</TableCell>
                 <TableCell>

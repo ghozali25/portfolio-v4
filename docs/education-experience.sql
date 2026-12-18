@@ -8,6 +8,7 @@ create table if not exists public.education (
   id bigint generated always as identity primary key,
   title text not null,
   organization text not null default '',
+  logo text not null default '',
   period text not null default '',
   description text not null default '',
   sort_order int not null default 0,
@@ -18,6 +19,7 @@ create table if not exists public.experience (
   id bigint generated always as identity primary key,
   title text not null,
   organization text not null default '',
+  logo text not null default '',
   period text not null default '',
   description text not null default '',
   sort_order int not null default 0,
@@ -79,3 +81,7 @@ create policy "experience delete"
   on public.experience for delete
   to anon, authenticated
   using (true);
+
+-- Logo perusahaan / university (aman dijalankan ulang)
+alter table public.education add column if not exists logo text not null default '';
+alter table public.experience add column if not exists logo text not null default '';

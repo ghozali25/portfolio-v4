@@ -49,8 +49,15 @@ function Timeline({ title, icon: Icon, items }) {
                       </span>
                     )}
                     <h4 className="text-lg sm:text-xl font-bold text-white">{item.title}</h4>
-                    {item.organization && (
-                      <p className="mt-1 font-medium text-teal-400">{item.organization}</p>
+                    {(item.organization || item.logo) && (
+                      <div className={`mt-2 flex items-center gap-3 ${left ? "md:flex-row-reverse" : ""}`}>
+                        {item.logo && (
+                          <img src={item.logo} alt={item.organization || title} loading="lazy" className="h-14 w-14 shrink-0 object-contain rounded-full bg-white p-1.5 border border-white/20 shadow-sm" />
+                        )}
+                        {item.organization && (
+                          <p className="font-medium text-teal-400">{item.organization}</p>
+                        )}
+                      </div>
                     )}
                     {item.description && (
                       <p className="mt-2 text-sm sm:text-base text-gray-400 leading-relaxed whitespace-pre-line">
