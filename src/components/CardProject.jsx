@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { ExternalLink, ArrowRight, Star } from 'lucide-react';
+import { ExternalLink, ArrowRight, Star, Eye } from 'lucide-react';
 
-const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Category, Metrics = [], Featured }) => {
+const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Category, Metrics = [], Featured, project, onQuickView }) => {
   const [imgLoaded, setImgLoaded] = useState(false);
   // Spotlight: soft blue-teal light follows the cursor inside the card.
   const handleSpotlight = (e) => {
@@ -38,7 +38,12 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Category,
         <div className="spotlight-glow" aria-hidden="true"></div>
     
         <div className="relative p-5 z-10 flex h-full flex-col">
-          <div className={`relative overflow-hidden rounded-lg aspect-video w-full shrink-0 bg-slate-700/40 ${imgLoaded ? "" : "animate-pulse"}`}>
+          <div
+            className={`relative overflow-hidden rounded-lg aspect-video w-full shrink-0 bg-slate-700/40 ${imgLoaded ? "" : "animate-pulse"} ${onQuickView ? "cursor-pointer" : ""}`}
+            onClick={onQuickView ? () => onQuickView(project) : undefined}
+            role={onQuickView ? "button" : undefined}
+            aria-label={onQuickView ? `Quick view ${Title}` : undefined}
+          >
             <img
               src={Img}
               alt={Title}
@@ -49,7 +54,10 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Category,
           </div>
           
           <div className="mt-4 flex flex-1 flex-col space-y-3">
-            <h3 className="text-xl font-semibold bg-gradient-to-r from-blue-200 via-teal-200 to-cyan-200 bg-clip-text text-transparent">
+            <h3
+              className={`text-xl font-semibold bg-gradient-to-r from-blue-200 via-teal-200 to-cyan-200 bg-clip-text text-transparent ${onQuickView ? "cursor-pointer" : ""}`}
+              onClick={onQuickView ? () => onQuickView(project) : undefined}
+            >
               {Title}
             </h3>
             
@@ -89,6 +97,19 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Category,
                 <span className="text-gray-500 text-sm">Demo Not Available</span>
               )}
               
+              <span className="flex items-center gap-2">
+              {onQuickView && (
+                <button
+                  type="button"
+                  onClick={() => onQuickView(project)}
+                  aria-label={`Quick view ${Title}`}
+                  title="Quick view"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-teal-400/30 text-teal-300 transition-all duration-200 hover:bg-teal-400/10 hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-teal-500/50"
+                >
+                  <Eye className="w-4 h-4" />
+                  <span className="text-sm font-medium hidden sm:inline">Quick View</span>
+                </button>
+              )}
               {id ? (
                 <a
                   href={`#project/${id}`}
@@ -101,6 +122,7 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Category,
               ) : (
                 <span className="text-gray-500 text-sm">Details Not Available</span>
               )}
+              </span>
             </div>
           </div>
           

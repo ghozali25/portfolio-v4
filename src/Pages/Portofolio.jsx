@@ -8,6 +8,7 @@ import Tab from "@mui/material/Tab";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import CardProject from "../components/CardProject";
+import ProjectQuickView from "../components/ProjectQuickView";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
@@ -110,6 +111,7 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
   const [sortAscending, setSortAscending] = useState(false); // true: oldest->newest, false: newest->oldest
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [quickView, setQuickView] = useState(null);
 
   useEffect(() => {
     // Initialize AOS once
@@ -188,6 +190,12 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
         Category: row.Category || "",
         Featured: !!row.Featured,
         Metrics: Array.isArray(row.Metrics) ? row.Metrics : [],
+        Role: row.Role || "",
+        Year: row.Year || "",
+        Client: row.Client || "",
+        Problem: row.Problem || "",
+        Solution: row.Solution || "",
+        Result: row.Result || "",
       }));
 
       const certSorted = (cert || []).slice().sort(cmp);
@@ -278,7 +286,8 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
             {featuredProjects.map((project) => (
               <CardProject key={`featured-${project.id}`} Img={project.Img} Title={project.Title}
                 Description={project.Description} Link={project.Link} id={project.id}
-                Category={project.Category} Metrics={project.Metrics} Featured />
+                Category={project.Category} Metrics={project.Metrics} Featured
+                project={project} onQuickView={setQuickView} />
             ))}
           </div>
         </div>
@@ -402,6 +411,8 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
                       Category={project.Category}
                       Metrics={project.Metrics}
                       Featured={project.Featured}
+                      project={project}
+                      onQuickView={setQuickView}
                     />
                   </div>
                 ))}
@@ -454,6 +465,7 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
           )}
 
     </Box>
+    <ProjectQuickView project={quickView} onClose={() => setQuickView(null)} />
   </div>
   );
 }

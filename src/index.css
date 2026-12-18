@@ -453,3 +453,28 @@ html.light .tech-marquee-track > span > span { color: #1e293b; }
   .tech-marquee-track { animation: none; }
   .tech-marquee { flex-wrap: wrap; justify-content: center; }
 }
+
+/* Dock navigation tooltip (macOS style) */
+.dock-tooltip {
+  position: absolute; bottom: calc(100% + 10px); left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 10px; border-radius: 8px; white-space: nowrap;
+  font-size: 12px; font-weight: 500; color: #f1f5f9;
+  background: rgba(15, 23, 42, .92); border: 1px solid rgba(255,255,255,.14);
+  opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+  z-index: 10;
+}
+.group:hover .dock-tooltip, .group:focus-visible .dock-tooltip {
+  opacity: 1; transform: translateX(-50%) translateY(0);
+}
+@media (hover: none) { .dock-tooltip { display: none; } }
+
+/* Case-study quick view entrance */
+.quick-view { animation: quick-view-in .22s cubic-bezier(.22,1,.36,1); }
+@keyframes quick-view-in {
+  from { opacity: 0; transform: translateY(16px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-view { animation: none; }
+}

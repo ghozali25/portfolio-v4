@@ -166,12 +166,12 @@ const Home = () => {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden" id="Home">
+    <div className="relative overflow-hidden" id="Home">
       <div className={`relative z-10 transition-all duration-1000 ${isLoaded ? "opacity-100" : "opacity-0"}`}>
-        <div className="container mx-auto px-[5%] sm:px-6 lg:px-[10%] min-h-screen">
-          <div className="flex flex-col lg:flex-row items-center justify-center min-h-screen pt-24 pb-16 lg:pt-16 lg:pb-0 md:justify-between gap-8 sm:gap-12 lg:gap-20">
+        <div className="container mx-auto px-[5%] sm:px-6 lg:px-[10%]">
+          <div className="flex flex-col lg:flex-row items-center justify-start lg:justify-center lg:min-h-screen pt-24 pb-6 lg:pt-16 lg:pb-0 md:justify-between gap-8 sm:gap-12 lg:gap-20">
             {/* Left Column */}
-            <div className="w-full lg:w-1/2 space-y-6 sm:space-y-8 text-left lg:text-left order-1 lg:order-1 lg:mt-0"
+            <div className="w-full lg:w-1/2 space-y-5 sm:space-y-8 text-left lg:text-left order-1 lg:order-1 lg:mt-0"
               data-aos="fade-right"
               data-aos-delay="200">
               <div className="space-y-4 sm:space-y-6">

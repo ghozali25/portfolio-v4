@@ -6,11 +6,12 @@ import { DEFAULT_SITE_SETTINGS, fetchSiteSettings } from "./lib/siteSettings";
 import { fetchSiteContent } from "./lib/siteContent";
 import { ArrowUp } from "lucide-react";
 import CommandPalette from "./components/CommandPalette";
+import Dock from "./components/Dock";
 
 const Footer = () => (
   <footer>
     <hr className="my-3 border-gray-400 opacity-15 sm:mx-auto lg:my-6 text-center" />
-    <span className="block text-sm pb-4 text-gray-500 text-center dark:text-gray-400">
+    <span className="block text-sm pb-28 text-gray-500 text-center dark:text-gray-400">
       © {new Date().getFullYear()}{" "}
       <a href="https://hiddenlab.me/" className="hover:underline">Ahmad Ghozali</a>
       {" "}· Data Analyst &amp; Odoo Developer
@@ -45,7 +46,7 @@ const BackToTop = () => {
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Back to top"
       title="Back to top"
-      className="fixed bottom-5 right-5 z-50 p-3 rounded-full bg-gradient-to-r from-[#2563eb] to-[#14b8a6] text-white shadow-lg hover:-translate-y-0.5 transition-transform"
+      className="fixed bottom-24 left-4 z-50 p-3 rounded-full bg-gradient-to-r from-[#2563eb] to-[#14b8a6] text-white shadow-lg hover:-translate-y-0.5 transition-transform"
     >
       <ArrowUp className="w-5 h-5" />
     </button>
@@ -76,6 +77,7 @@ const TechMarquee = React.lazy(() => import("./components/Sections").then(m => (
 const Testimonials = React.lazy(() => import("./components/Sections").then(m => ({ default: m.Testimonials })));
 const Faq = React.lazy(() => import("./components/Sections").then(m => ({ default: m.Faq })));
 const WhatsAppButton = React.lazy(() => import("./components/Sections").then(m => ({ default: m.WhatsAppButton })));
+const MiniDashboard = React.lazy(() => import("./components/MiniDashboard"));
 
 const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settings, content }) => {
   return (
@@ -100,6 +102,9 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settin
               <Suspense fallback={null}><TechMarquee /></Suspense>
             )}
             {settings.about && <About />}
+            {settings.mini_dashboard && (
+              <Suspense fallback={null}><MiniDashboard /></Suspense>
+            )}
             {settings.portfolio && (
               <Portofolio showCertificatesTab={settings.certificates_tab} />
             )}
@@ -221,6 +226,7 @@ function App() {
       )}
       {route.name === 'notfound' && <NotFound />}
       {route.name !== 'admin' && <BackToTop />}
+      {route.name !== 'admin' && <Dock theme={theme} onToggleTheme={toggleTheme} settings={settings} />}
       {route.name !== 'admin' && <CommandPalette theme={theme} onToggleTheme={toggleTheme} />}
       {route.name === 'admin' && (
         <Suspense

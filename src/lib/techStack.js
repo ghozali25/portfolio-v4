@@ -23,8 +23,16 @@ export const DEFAULT_TECH_STACKS = [
   { name: "Firebase", icon: "/firebase.svg", sort_order: 17 },
 ];
 
-export const techIconSrc = (icon) =>
-  !icon ? "" : icon.startsWith("http") || icon.startsWith("/") ? icon : `/${icon}`;
+// Ikon static ada di public/. Path-nya harus relatif terhadap base
+// ("./" di vite.config) — path absolut "/javascript.svg" 404 di
+// github.io karena situsnya di subpath /portfolio-v4/.
+export const techIconSrc = (icon) => {
+  if (!icon) return "";
+  if (/^(https?:|data:|blob:)/.test(icon)) return icon;
+  const clean = icon.replace(/^\.?\//, "");
+  const base = import.meta.env.BASE_URL || "./";
+  return `${base.endsWith("/") ? base : `${base}/`}${clean}`;
+};
 
 // Ambil Tech Stack dari Supabase. Bila tabel belum ada / kosong,
 // kembalikan seed awal supaya halaman publik tetap tampil.

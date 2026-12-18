@@ -22,7 +22,19 @@ export function TechMarquee() {
         <span key={`${hidden ? "dup-" : ""}${stack.id || stack.name}`}
           className="mx-3 inline-flex shrink-0 items-center gap-2.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm px-4 py-2">
           {stack.icon && (
-            <img src={techIconSrc(stack.icon)} alt="" loading="lazy" className="h-6 w-6 object-contain" />
+            <img src={techIconSrc(stack.icon)} alt="" loading="lazy" className="h-6 w-6 object-contain"
+              onError={(e) => {
+                // Ikon dari DB rusak: coba ikon static bawaan nama yang sama,
+                // kalau tetap gagal sembunyikan (jangan tampil broken image).
+                const seed = DEFAULT_TECH_STACKS.find(
+                  (d) => d.name.toLowerCase() === String(stack.name || "").toLowerCase());
+                const fallback = seed ? techIconSrc(seed.icon) : "";
+                if (fallback && !e.currentTarget.src.endsWith(fallback.replace(/^\./, ""))) {
+                  e.currentTarget.src = fallback;
+                } else {
+                  e.currentTarget.style.display = "none";
+                }
+              }} />
           )}
           <span className="text-sm font-medium text-slate-200 whitespace-nowrap">{stack.name}</span>
         </span>
@@ -30,7 +42,7 @@ export function TechMarquee() {
     </div>
   );
   return (
-    <section aria-label="Tech stack" className="w-full overflow-hidden pb-10 pt-2">
+    <section aria-label="Tech stack" className="w-full overflow-hidden pb-8 pt-1">
       <div className="tech-marquee flex">
         {row(false)}
         {row(true)}
@@ -106,7 +118,7 @@ export function WhatsAppButton({ number }) {
       href={`https://wa.me/${digits}?text=${encodeURIComponent("Hello Ahmad, I saw your portfolio and would like to discuss a project.")}`}
       target="_blank" rel="noopener noreferrer"
       aria-label="Chat on WhatsApp" title="Chat on WhatsApp"
-      className="fixed bottom-20 right-5 z-50 w-12 h-12 rounded-full bg-[#25d366] text-white shadow-lg flex items-center justify-center hover:-translate-y-0.5 transition-transform"
+      className="fixed bottom-24 right-4 z-50 w-12 h-12 rounded-full bg-[#25d366] text-white shadow-lg flex items-center justify-center hover:-translate-y-0.5 transition-transform"
     >
       <MessageCircle className="w-6 h-6" />
     </a>
