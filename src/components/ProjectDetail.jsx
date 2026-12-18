@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
 import {
-  ArrowLeft, ExternalLink, Github, Code2, Star,
-  ChevronRight, Layers, Layout, Globe, Package, Cpu, Code,
+  ArrowLeft, ExternalLink, Github, Code2, Star, X,
+  ChevronRight, ChevronLeft, Layers, Layout, Globe, Package, Cpu, Code,
 } from "lucide-react";
 import Swal from 'sweetalert2';
-import gridSvg from '../assets/grid.svg';
 
 const TECH_ICONS = {
   React: Globe,
@@ -97,6 +96,28 @@ const handleGithubClick = (githubLink) => {
 const ProjectDetails = ({ id }) => {
   const [project, setProject] = useState(null);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  // Main image first, then gallery images (deduped)
+  const images = project
+    ? [project.Img, ...(Array.isArray(project.Gallery) ? project.Gallery : [])].filter(Boolean).filter((u, i, a) => a.indexOf(u) === i)
+    : [];
+  const activeImage = images[Math.min(activeIndex, Math.max(images.length - 1, 0))] || project?.Img;
+
+  useEffect(() => { setActiveIndex(0); setLightboxOpen(false); }, [id]);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+      if (e.key === "ArrowRight") setActiveIndex((i) => (i + 1) % images.length);
+      if (e.key === "ArrowLeft") setActiveIndex((i) => (i - 1 + images.length) % images.length);
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [lightboxOpen, images.length]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -134,7 +155,7 @@ const ProjectDetails = ({ id }) => {
           <div className="absolute top-0 -right-4 w-72 md:w-96 h-72 md:h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-2000" />
           <div className="absolute -bottom-8 left-20 w-72 md:w-96 h-72 md:h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob animation-delay-4000" />
         </div>
-        <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: `url(${gridSvg})` }} />
+        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.02]" />
       </div>
 
       <div className="relative">
@@ -218,17 +239,67 @@ const ProjectDetails = ({ id }) => {
             </div>
 
             <div className="space-y-6 md:space-y-10 animate-slideInRight">
-              <div className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
-              
-                <div className="absolute inset-0 bg-gradient-to-t from-[#030014] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div
+                className="relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl group cursor-zoom-in"
+                onClick={() => setLightboxOpen(true)}
+                title="Klik untuk memperbesar"
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-[#030014] via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
                 <img
-                  src={project.Img}
+                  src={activeImage}
                   alt={project.Title}
                   className="w-full  object-cover transform transition-transform duration-700 will-change-transform group-hover:scale-105"
                   onLoad={() => setIsImageLoaded(true)}
                 />
-                <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/10 transition-colors duration-300 rounded-2xl" />
+                <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/10 transition-colors duration-300 rounded-2xl pointer-events-none" />
               </div>
+
+              {images.length > 1 && (
+                <div className="space-y-3">
+                  <h3 className="text-lg md:text-xl font-semibold text-white/90 flex items-center gap-2 md:gap-3">
+                    <Layers className="w-4 h-4 md:w-5 md:h-5 text-purple-400" />
+                    Gallery
+                  </h3>
+                  {/* Accordion Gallery (adaptasi React Bits): panel melebar saat hover/klik,
+                      klik panel aktif membuka lightbox */}
+                  <div className="flex gap-2 h-56 md:h-72" onMouseLeave={() => {}}>
+                    {images.map((url, idx) => {
+                      const isActive = idx === activeIndex;
+                      return (
+                        <div
+                          key={url + idx}
+                          role="button"
+                          tabIndex={0}
+                          onMouseEnter={() => setActiveIndex(idx)}
+                          onFocus={() => setActiveIndex(idx)}
+                          onClick={() => { if (isActive) setLightboxOpen(true); else setActiveIndex(idx); }}
+                          onKeyDown={(e) => { if (e.key === "Enter") { if (isActive) setLightboxOpen(true); else setActiveIndex(idx); } }}
+                          className={`relative overflow-hidden rounded-2xl border cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive ? "border-purple-400/60" : "border-white/10"}`}
+                          style={{ flexGrow: isActive ? 5 : 1, flexBasis: 0, minWidth: isActive ? undefined : "2.5rem" }}
+                          title={isActive ? "Klik untuk memperbesar" : "Klik untuk menampilkan"}
+                        >
+                          <img
+                            src={url}
+                            alt={`${project.Title} ${idx + 1}`}
+                            loading="lazy"
+                            className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${isActive ? "scale-100 opacity-100" : "scale-110 opacity-60"}`}
+                          />
+                          <div className={`absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent transition-opacity duration-500 ${isActive ? "opacity-100" : "opacity-40"}`} />
+                          <div className={`absolute bottom-3 left-3 right-3 text-white text-sm font-medium truncate transition-all duration-500 ${isActive ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}>
+                            {project.Title} — {idx + 1}/{images.length}
+                          </div>
+                          {!isActive && (
+                            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-white/80 text-xs font-semibold">
+                              {idx + 1}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-gray-500">Arahkan kursor / klik panel untuk melihat gambar, klik panel aktif untuk memperbesar.</p>
+                </div>
+              )}
 
               {/* Fitur Utama */}
               <div className="bg-white/[0.02] backdrop-blur-xl rounded-2xl p-8 border border-white/10 space-y-6 hover:border-white/20 transition-colors duration-300 group">
@@ -250,6 +321,51 @@ const ProjectDetails = ({ id }) => {
           </div>
         </div>
       </div>
+
+      {lightboxOpen && activeImage && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(false)}
+            className="absolute top-4 right-4 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition"
+            title="Tutup (Esc)"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setActiveIndex((i) => (i - 1 + images.length) % images.length); }}
+                className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition"
+                title="Sebelumnya"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setActiveIndex((i) => (i + 1) % images.length); }}
+                className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white flex items-center justify-center transition"
+                title="Berikutnya"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+              <div className="absolute bottom-5 left-1/2 -translate-x-1/2 text-white/70 text-sm bg-black/50 px-3 py-1 rounded-full">
+                {activeIndex + 1} / {images.length}
+              </div>
+            </>
+          )}
+          <img
+            src={activeImage}
+            alt={project.Title}
+            className="max-w-full max-h-[90vh] object-contain rounded-xl shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
 
       <style jsx>{`
         @keyframes blob {

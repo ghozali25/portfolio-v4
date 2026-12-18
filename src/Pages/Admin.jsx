@@ -268,6 +268,10 @@ const Admin = () => {
   // Bumping this key remounts the uncontrolled file input, clearing the
   // previously chosen filename the browser keeps in it between saves/edits.
   const [projectImgInputKey, setProjectImgInputKey] = useState(0);
+  // Gallery: existing URLs kept in form + newly chosen files (with blob previews)
+  const [galleryExisting, setGalleryExisting] = useState([]);
+  const [galleryNew, setGalleryNew] = useState([]); // [{file, preview}]
+  const [galleryInputKey, setGalleryInputKey] = useState(0);
   const [certificatePreview, setCertificatePreview] = useState("");
   const [aboutSelectedFile, setAboutSelectedFile] = useState(null);
   const [aboutPreviewUrl, setAboutPreviewUrl] = useState("");
@@ -310,6 +314,51 @@ const Admin = () => {
     }
   };
 
+  const handleGalleryChange = (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    setGalleryNew((prev) => [...prev, ...files.map((file) => ({ file, preview: URL.createObjectURL(file) }))]);
+    setGalleryInputKey((k) => k + 1); // allow picking more / same files again
+  };
+
+  const removeGalleryExisting = (url) => setGalleryExisting((prev) => prev.filter((u) => u !== url));
+
+  const removeGalleryNew = (idx) => setGalleryNew((prev) => {
+    const item = prev[idx];
+    if (item?.preview) URL.revokeObjectURL(item.preview);
+    return prev.filter((_, i) => i !== idx);
+  });
+
+  // Upload newly chosen gallery files, return final URL array (existing kept + new)
+  const uploadGallery = async () => {
+    const urls = [...galleryExisting];
+    for (const { file } of galleryNew) {
+      const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const filePath = `projects/gallery/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safe}`;
+      const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, file, { upsert: true });
+      if (upErr) throw upErr;
+      const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
+      if (pub?.publicUrl) urls.push(pub.publicUrl);
+    }
+    return urls;
+  };
+
+  // Insert/update with Gallery; if the column does not exist yet, retry
+  // without it so saving still works before the SQL is run.
+  const saveProjectRow = async (payload, isUpdate) => {
+    const run = (pl) => isUpdate
+      ? supabase.from('projects').update(pl).eq('id', Number(editingProjectId))
+      : supabase.from('projects').insert([pl]);
+    let { error } = await run(payload);
+    if (error && /gallery|column/i.test(error.message || "")) {
+      console.warn("Kolom Gallery belum ada di Supabase, menyimpan tanpa gallery. Jalankan SQL gallery dulu.", error.message);
+      const { Gallery, ...rest } = payload;
+      ({ error } = await run(rest));
+      if (!error) Swal.fire("Gallery belum tersimpan", "Project tersimpan, tapi kolom Gallery belum ada di Supabase. Jalankan SQL gallery di SQL Editor, lalu edit lagi untuk menambah gallery.", "warning");
+    }
+    return error;
+  };
+
   const resetProjectForm = () => {
     setProjectForm({ Title: "", Description: "", Link: "", Github: "", TechStack: "", Features: "", Img: null });
     setEditingProjectId(null);
@@ -318,6 +367,9 @@ const Admin = () => {
       return "";
     });
     setProjectImgInputKey((k) => k + 1);
+    setGalleryExisting([]);
+    setGalleryNew((prev) => { prev.forEach((g) => g.preview && URL.revokeObjectURL(g.preview)); return []; });
+    setGalleryInputKey((k) => k + 1);
   };
 
   const onCreateProject = async (e) => {
@@ -344,18 +396,17 @@ const Admin = () => {
         ? projectForm.Features.split(",").map((s) => s.trim()).filter(Boolean)
         : [];
 
-      // Save to Firestore (collection name matches existing code)
-      const { error: insErr } = await supabase.from('projects').insert([
-        {
-          Title: projectForm.Title,
-          Description: projectForm.Description,
-          Link: projectForm.Link,
-          Github: projectForm.Github || "",
-          TechStack,
-          Features,
-          Img: ImgUrl,
-        }
-      ]);
+      const Gallery = await uploadGallery();
+      const insErr = await saveProjectRow({
+        Title: projectForm.Title,
+        Description: projectForm.Description,
+        Link: projectForm.Link,
+        Github: projectForm.Github || "",
+        TechStack,
+        Features,
+        Img: ImgUrl,
+        Gallery,
+      }, false);
       if (insErr) {
         Swal.fire("Error", (insErr.message || "Failed to create project") + "\nHint: Pastikan RLS policy INSERT untuk tabel 'projects' sudah diizinkan untuk public.", "error");
         throw insErr;
@@ -482,6 +533,9 @@ const Admin = () => {
       return p.Img || "";
     });
     setProjectImgInputKey((k) => k + 1);
+    setGalleryExisting(Array.isArray(p.Gallery) ? p.Gallery.filter(Boolean) : []);
+    setGalleryNew((prev) => { prev.forEach((g) => g.preview && URL.revokeObjectURL(g.preview)); return []; });
+    setGalleryInputKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -509,7 +563,8 @@ const Admin = () => {
         Features,
       };
       if (ImgUrl) payload.Img = ImgUrl;
-      const { error: updErr } = await supabase.from('projects').update(payload).eq('id', Number(editingProjectId));
+      payload.Gallery = await uploadGallery();
+      const updErr = await saveProjectRow(payload, true);
       if (updErr) {
         Swal.fire("Error", (updErr.message || "Failed to update project") + "\nHint: Pastikan RLS policy UPDATE untuk tabel 'projects' sudah diizinkan untuk public.", "error");
         throw updErr;
@@ -908,11 +963,31 @@ const Admin = () => {
             <input name="Features" value={projectForm.Features} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" placeholder="Auth,Dashboard,etc" />
           </div>
           <div className="col-span-1 md:col-span-2">
-            <label className="block text-sm text-gray-300 mb-1">Image {editingProjectId ? '(kosongkan jika tidak ganti)' : ''}</label>
+            <label className="block text-sm font-semibold text-gray-200 mb-1">Banner <span className="font-normal text-gray-400">— gambar utama {editingProjectId ? '(kosongkan jika tidak ganti)' : ''}</span></label>
             <input key={projectImgInputKey} name="Img" type="file" accept="image/*" onChange={handleProjectChange} className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20 file:cursor-pointer cursor-pointer" />
             {projectImgPreview && (
               <div className="mt-3">
                 <img src={projectImgPreview} alt="preview" className="w-48 h-32 object-cover rounded-lg border border-white/10" />
+              </div>
+            )}
+          </div>
+          <div className="col-span-1 md:col-span-2 border-t border-white/10 pt-4 mt-2">
+            <label className="block text-sm font-semibold text-gray-200 mb-1">Gallery <span className="font-normal text-gray-400">— gambar tambahan, boleh pilih banyak</span></label>
+            <input key={galleryInputKey} name="Gallery" type="file" accept="image/*" multiple onChange={handleGalleryChange} className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20 file:cursor-pointer cursor-pointer" />
+            {(galleryExisting.length > 0 || galleryNew.length > 0) && (
+              <div className="mt-3 flex flex-wrap gap-3">
+                {galleryExisting.map((url) => (
+                  <div key={url} className="relative">
+                    <img src={url} alt="gallery" className="w-32 h-24 object-cover rounded-lg border border-white/10" />
+                    <button type="button" onClick={() => removeGalleryExisting(url)} title="Hapus dari gallery" className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 text-white text-sm leading-none hover:bg-red-500">×</button>
+                  </div>
+                ))}
+                {galleryNew.map((g, idx) => (
+                  <div key={g.preview} className="relative">
+                    <img src={g.preview} alt="gallery baru" className="w-32 h-24 object-cover rounded-lg border border-indigo-400/50" />
+                    <button type="button" onClick={() => removeGalleryNew(idx)} title="Batalkan gambar ini" className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 text-white text-sm leading-none hover:bg-red-500">×</button>
+                  </div>
+                ))}
               </div>
             )}
           </div>
