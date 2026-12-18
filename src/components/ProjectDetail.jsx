@@ -99,7 +99,8 @@ const ProjectDetails = ({ id }) => {
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   // Banner (project.Img) berdiri sendiri: tidak pernah berubah karena gallery.
   // Gallery punya state aktif + lightbox sendiri.
-  const [galleryActive, setGalleryActive] = useState(0);
+  const [galleryPos, setGalleryPos] = useState(1); // posisi track; 0 & len+1 = clone ujung
+  const [galleryNoTrans, setGalleryNoTrans] = useState(false);
   const [galleryPaused, setGalleryPaused] = useState(false);
   const thumbStripRef = useRef(null);
   const [lightbox, setLightbox] = useState(null); // { source: "banner" | "gallery", index }
@@ -107,21 +108,38 @@ const ProjectDetails = ({ id }) => {
   const galleryImages = project
     ? (Array.isArray(project.Gallery) ? project.Gallery : []).filter(Boolean).filter((u, i, a) => a.indexOf(u) === i && u !== project.Img)
     : [];
+  const galleryActive = galleryImages.length
+    ? ((galleryPos - 1) % galleryImages.length + galleryImages.length) % galleryImages.length
+    : 0;
+  const gallerySlides = galleryImages.length > 1
+    ? [galleryImages[galleryImages.length - 1], ...galleryImages, galleryImages[0]]
+    : galleryImages;
   const lightboxImages = lightbox?.source === "gallery" ? galleryImages : [project?.Img].filter(Boolean);
   const lightboxImage = lightbox ? lightboxImages[Math.min(lightbox.index, Math.max(lightboxImages.length - 1, 0))] : null;
 
-  useEffect(() => { setGalleryActive(0); setLightbox(null); setGalleryPaused(false); }, [id]);
+  useEffect(() => { setGalleryPos(1); setLightbox(null); setGalleryPaused(false); }, [id]);
+
+  // Sesudah transisi ke clone ujung selesai, lompat diam-diam ke slide asli
+  // supaya autoloop mulus tanpa geser mundur melewati semua gambar.
+  const handleGalleryTransitionEnd = () => {
+    if (galleryImages.length < 2) return;
+    if (galleryPos === galleryImages.length + 1) { setGalleryNoTrans(true); setGalleryPos(1); }
+    if (galleryPos === 0) { setGalleryNoTrans(true); setGalleryPos(galleryImages.length); }
+  };
+  useEffect(() => {
+    if (!galleryNoTrans) return;
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setGalleryNoTrans(false)));
+    return () => cancelAnimationFrame(raf);
+  }, [galleryNoTrans]);
 
   // Auto slide + autoloop: tiap 3,5 detik maju, sesudah terakhir balik ke
   // pertama, berputar terus. Pause hanya saat hover/touch/lightbox terbuka,
   // dan tidak jalan bila user memilih prefers-reduced-motion.
   useEffect(() => {
     if (galleryImages.length < 2 || galleryPaused || lightbox) return;
-    const timer = setInterval(() => {
-      setGalleryActive((i) => (i + 1) % galleryImages.length);
-    }, 3500);
+    const timer = setInterval(() => setGalleryPos((pos) => pos + 1), 3500);
     return () => clearInterval(timer);
-  }, [galleryImages.length, galleryPaused, lightbox]);
+  }, [galleryImages.length, galleryPaused, lightbox, galleryActive]);
 
   // Thumbnail aktif selalu terlihat di strip.
   useEffect(() => {
@@ -318,64 +336,84 @@ const ProjectDetails = ({ id }) => {
                   <Layers className="w-4 h-4 md:w-5 md:h-5 text-purple-400" />
                   Gallery
                 </h3>
-                {/* Thumbnail Image Viewer (adaptasi 21st.dev thumbnail-image-viewer):
-                    gambar besar + counter + caption + thumbnail strip, auto slide
-                    autoloop 3,5 detik, pause saat hover/touch */}
+                {/* Carousel rapi ala lightGallery: frame aspect-video konsisten,
+                    gambar memenuhi frame (object-cover posisi atas), transisi
+                    geser bersih via track (clone ujung = autoloop mulus),
+                    caption+counter di bawah frame, thumbnail sejajar. */}
                 <div
+                  className="max-w-5xl mx-auto"
                   onTouchStart={() => setGalleryPaused(true)}
                   onTouchEnd={() => setTimeout(() => setGalleryPaused(false), 3000)}
                 >
-                  <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-black/40 h-[320px] md:h-[520px] group">
-                    {galleryImages.map((url, idx) => (
-                      <img
-                        key={url + idx}
-                        src={url}
-                        alt={`${project.Title} ${idx + 1}`}
-                        loading={idx === 0 ? "eager" : "lazy"}
-                        onClick={() => setLightbox({ source: "gallery", index: galleryActive })}
-                        className={`absolute inset-0 w-full h-full object-contain cursor-zoom-in transition-opacity duration-700 ${idx === galleryActive ? "opacity-100" : "opacity-0 pointer-events-none"}`}
-                        title="Klik untuk memperbesar"
-                      />
-                    ))}
-                    <div className="absolute top-3 left-3 text-white/90 text-sm font-semibold bg-black/50 backdrop-blur px-3 py-1 rounded-full tabular-nums">
-                      {String(galleryActive + 1).padStart(2, "0")} / {String(galleryImages.length).padStart(2, "0")}
+                  <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-black aspect-video group shadow-2xl">
+                    <div
+                      className={`flex h-full ${galleryNoTrans ? "" : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"}`}
+                      style={{ transform: `translateX(-${(galleryImages.length > 1 ? galleryPos : 0) * 100}%)` }}
+                      onTransitionEnd={handleGalleryTransitionEnd}
+                    >
+                      {gallerySlides.map((url, idx) => (
+                        <div key={url + idx} className="relative w-full h-full shrink-0">
+                          <img
+                            src={url}
+                            alt={`${project.Title} ${((idx - 1 + galleryImages.length) % galleryImages.length) + 1}`}
+                            loading={idx <= 2 ? "eager" : "lazy"}
+                            decoding="async"
+                            draggable={false}
+                            onClick={() => setLightbox({ source: "gallery", index: galleryActive })}
+                            className="w-full h-full object-cover object-top cursor-zoom-in select-none"
+                            title="Klik untuk memperbesar"
+                          />
+                        </div>
+                      ))}
                     </div>
                     {galleryImages.length > 1 && (
                       <>
                         <button
                           type="button"
-                          onClick={() => setGalleryActive((galleryActive - 1 + galleryImages.length) % galleryImages.length)}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition md:opacity-0 md:group-hover:opacity-100"
-                          title="Sebelumnya"
+                          aria-label="Sebelumnya"
+                          onClick={() => setGalleryPos((pos) => Math.max(0, pos - 1))}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur border border-white/20 text-white flex items-center justify-center transition"
                         >
                           <ChevronLeft className="w-6 h-6" />
                         </button>
                         <button
                           type="button"
-                          onClick={() => setGalleryActive((galleryActive + 1) % galleryImages.length)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition md:opacity-0 md:group-hover:opacity-100"
-                          title="Berikutnya"
+                          aria-label="Berikutnya"
+                          onClick={() => setGalleryPos((pos) => Math.min(galleryImages.length + 1, pos + 1))}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur border border-white/20 text-white flex items-center justify-center transition"
                         >
                           <ChevronRight className="w-6 h-6" />
                         </button>
+                        {/* progress autoplay */}
+                        <div className="absolute bottom-0 inset-x-0 h-[3px] bg-white/15">
+                          <div
+                            key={galleryActive}
+                            className="h-full bg-gradient-to-r from-blue-400 to-purple-400 animate-galleryProgress"
+                            style={{ animationPlayState: galleryPaused || lightbox ? "paused" : "running" }}
+                          />
+                        </div>
                       </>
                     )}
-                    <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/70 to-transparent px-4 pt-10 pb-3 text-white text-sm font-medium truncate pointer-events-none">
-                      {project.Title} — {galleryActive + 1}/{galleryImages.length}
-                    </div>
+                  </div>
+                  {/* caption + counter di bawah frame, tidak menimpa gambar */}
+                  <div className="flex items-center justify-between gap-4 mt-3 px-1">
+                    <p className="text-sm text-white/80 font-medium truncate">{project.Title}</p>
+                    <p className="text-sm text-white/50 tabular-nums shrink-0">
+                      {String(galleryActive + 1).padStart(2, "0")} / {String(galleryImages.length).padStart(2, "0")}
+                    </p>
                   </div>
                   {galleryImages.length > 1 && (
-                    <div ref={thumbStripRef} className="flex gap-2 mt-3 overflow-x-auto pb-2">
+                    <div ref={thumbStripRef} className="flex gap-2 mt-3 overflow-x-auto pb-1 w-fit max-w-full mx-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {galleryImages.map((url, idx) => (
                         <button
                           key={url + idx}
                           type="button"
                           data-thumb={idx}
-                          onClick={() => setGalleryActive(idx)}
-                          className={`relative shrink-0 w-24 h-16 md:w-32 md:h-20 rounded-xl overflow-hidden border-2 transition-all duration-300 ${idx === galleryActive ? "border-purple-400 opacity-100" : "border-white/10 opacity-50 hover:opacity-90"}`}
+                          onClick={() => setGalleryPos(idx + 1)}
+                          className={`relative shrink-0 w-24 md:w-28 aspect-video rounded-lg overflow-hidden transition-all duration-300 ${idx === galleryActive ? "ring-2 ring-purple-400 ring-offset-2 ring-offset-[#030014] opacity-100" : "opacity-45 hover:opacity-90"}`}
                           title={`Gambar ${idx + 1}`}
                         >
-                          <img src={url} alt={`${project.Title} thumbnail ${idx + 1}`} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                          <img src={url} alt={`${project.Title} thumbnail ${idx + 1}`} loading="lazy" decoding="async" draggable={false} className="w-full h-full object-cover object-top" />
                         </button>
                       ))}
                     </div>
@@ -464,6 +502,13 @@ const ProjectDetails = ({ id }) => {
         }
         .animate-slideInRight {
           animation: slideInRight 0.7s ease-out;
+        }
+        .animate-galleryProgress {
+          animation: galleryProgress 3.5s linear forwards;
+        }
+        @keyframes galleryProgress {
+          from { width: 0%; }
+          to { width: 100%; }
         }
         @keyframes fadeIn {
           from {
