@@ -237,19 +237,70 @@ body { background-color: #030014; }
 .admin-dark table tbody tr:hover { background-color: #1e293b !important; }
 
 /* ===== Public light mode (2026-12-18) ===== */
-html.light, html.light body { background: #f6f7fb; }
-html.light .public-site { background: #f6f7fb; color: #0f172a; }
-html.light .public-site .text-white:not([class*="bg-gradient"]):not([class*="bg-indigo"]):not([class*="bg-purple"]):not([class*="bg-blue"]):not([class*="bg-red"]) { color: #0f172a !important; }
-html.light .public-site .text-white\/90, html.light .public-site .text-white\/70 { color: #334155 !important; }
-html.light .public-site .text-gray-200, html.light .public-site .text-gray-300, html.light .public-site .text-slate-300 { color: #334155 !important; }
-html.light .public-site .text-gray-400, html.light .public-site .text-slate-400, html.light .public-site .text-gray-500 { color: #64748b !important; }
-html.light .public-site .text-\[\#e2d3fd\] { color: #475569 !important; }
-html.light .public-site .bg-\[\#030014\] { background-color: #f6f7fb !important; }
-html.light .public-site .bg-\[\#030014\]\/70 { background-color: rgba(255,255,255,.82) !important; }
-html.light .public-site .bg-\[\#0a0a1a\], html.light .public-site .bg-\[\#1a1d23\], html.light .public-site .bg-\[\#2f3138\], html.light .public-site .bg-gray-800, html.light .public-site .bg-gray-900\/50 { background-color: #ffffff !important; }
-html.light .public-site .bg-white\/5, html.light .public-site .bg-white\/10 { background-color: rgba(255,255,255,.85) !important; }
-html.light .public-site .bg-white\/20 { background-color: #eef2ff !important; }
-html.light .public-site .border-white\/5, html.light .public-site .border-white\/10, html.light .public-site .border-white\/20 { border-color: #e2e8f0 !important; }
-html.light .public-site input, html.light .public-site textarea, html.light .public-site select { background-color: #ffffff !important; color: #0f172a !important; border-color: #e2e8f0 !important; }
-html.light .public-site input::placeholder, html.light .public-site textarea::placeholder { color: #94a3b8 !important; }
-html.light .public-site .shadow-\[0_8px_30px_rgba\(0\,0\,0\,0\.35\)\] { box-shadow: 0 8px 30px rgba(15,23,42,.08) !important; }
+/* Kontras dipertegas (2026-12-18): heading slate-900, body slate-700,
+   sekunder slate-600 minimum, aksen indigo-600. Tidak ada abu pucat
+   di atas latar terang. */
+html.light, html.light body { background: #eef1f7; }
+html.light .public-site { background: #eef1f7; color: #334155; }
+
+/* --- Font --- */
+html.light .public-site h1, html.light .public-site h2, html.light .public-site h3,
+html.light .public-site h4, html.light .public-site h5, html.light .public-site h6 { color: #0f172a; }
+html.light .public-site p, html.light .public-site li { color: #334155; }
+html.light .public-site .text-white:not([class*="bg-gradient"]):not([class*="bg-indigo"]):not([class*="bg-purple"]):not([class*="bg-blue"]):not([class*="bg-red"]):not([class*="bg-black"]) { color: #0f172a !important; }
+html.light .public-site .text-white\/90:not([class*="bg-black"]), html.light .public-site .text-white\/80,
+html.light .public-site .text-white\/70:not([class*="bg-black"]), html.light .public-site .text-white\/50 { color: #334155 !important; }
+html.light .public-site .text-gray-200, html.light .public-site .text-gray-300, html.light .public-site .text-slate-300,
+html.light .public-site .text-gray-300\/90, html.light .public-site .text-gray-300\/80 { color: #334155 !important; }
+html.light .public-site .text-gray-400, html.light .public-site .text-slate-400, html.light .public-site .text-gray-500 { color: #475569 !important; }
+html.light .public-site .text-\[\#e2d3fd\] { color: #334155 !important; }
+html.light .public-site .text-indigo-400, html.light .public-site .text-\[\#6366f1\] { color: #4f46e5 !important; }
+html.light .public-site .text-purple-400, html.light .public-site .text-purple-300, html.light .public-site .text-purple-200,
+html.light .public-site .text-\[\#a855f7\] { color: #9333ea !important; }
+html.light .public-site .text-blue-400, html.light .public-site .text-blue-300, html.light .public-site .text-blue-200,
+html.light .public-site .text-blue-300\/90 { color: #2563eb !important; }
+html.light .public-site a { color: #4f46e5; }
+html.light .public-site .hover\:text-white:hover, html.light .public-site .group:hover .group-hover\:text-white { color: #0f172a !important; }
+html.light .public-site .hover\:text-blue-300:hover, html.light .public-site .group:hover .group-hover\:text-blue-300,
+html.light .public-site .group:hover .group-hover\:text-blue-200 { color: #1d4ed8 !important; }
+/* Gradien teks pucat (from-white/blue-200/pink-200) -> indigo-ungu tegas */
+html.light .public-site .bg-clip-text { background-image: linear-gradient(45deg, #4f46e5 10%, #9333ea 93%) !important; }
+
+/* --- Latar & kartu --- */
+html.light .public-site .bg-\[\#030014\] { background-color: #eef1f7 !important; }
+html.light .public-site .bg-\[\#030014\]\/70 { background-color: rgba(255,255,255,.94) !important; }
+html.light .public-site .bg-\[\#0a0a1a\], html.light .public-site .bg-\[\#1a1d23\], html.light .public-site .bg-\[\#2f3138\],
+html.light .public-site .bg-gray-800, html.light .public-site .bg-gray-900\/50,
+html.light .public-site .bg-slate-800\/50 { background-color: #ffffff !important; }
+html.light .public-site .hover\:bg-slate-700\/50:hover { background-color: #eef2ff !important; }
+/* Kartu proyek: gradien navy -> putih tegas */
+html.light .public-site .from-slate-900\/90 { --tw-gradient-from: #ffffff var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(255 255 255 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+html.light .public-site .to-slate-800\/90 { --tw-gradient-to: #eef2ff var(--tw-gradient-to-position) !important; }
+html.light .public-site .bg-white\/5, html.light .public-site .bg-white\/10, html.light .public-site .bg-white\/15 { background-color: #ffffff !important; }
+html.light .public-site .bg-white\/20 { background-color: #e0e7ff !important; }
+html.light .public-site .hover\:bg-white\/5:hover, html.light .public-site .hover\:bg-white\/10:hover { background-color: #eef2ff !important; }
+html.light .public-site .hover\:bg-white\/20:hover { background-color: #e0e7ff !important; }
+html.light .public-site .bg-black\/50 { background-color: #e0e7ff !important; }
+html.light .public-site .bg-black\/50 .text-white, html.light .public-site .text-white\/70.bg-black\/50 { color: #334155 !important; }
+html.light .public-site .border-white\/5, html.light .public-site .border-white\/10, html.light .public-site .border-white\/20,
+html.light .public-site .border-white\/40, html.light .public-site .border-gray-200 { border-color: #cbd5e1 !important; }
+html.light .public-site .hover\:border-white\/10:hover, html.light .public-site .hover\:border-white\/20:hover,
+html.light .public-site .group:hover .group-hover\:border-white\/20 { border-color: #a5b4fc !important; }
+html.light .public-site .border-gray-400 { border-color: #94a3b8 !important; }
+html.light .public-site hr { border-color: #cbd5e1 !important; opacity: 1 !important; }
+/* Grid latar lebih terlihat, blob warna diredam */
+html.light .public-site .public-grid { background-image: linear-gradient(to right, rgba(100,116,139,.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(100,116,139,.16) 1px, transparent 1px) !important; }
+html.light .public-site .mix-blend-multiply { opacity: .14 !important; }
+
+/* --- Tab Portfolio (MUI) --- */
+html.light .public-site .MuiAppBar-root { background-color: #ffffff !important; border: 1px solid #cbd5e1 !important; box-shadow: 0 10px 30px rgba(15,23,42,.10) !important; }
+html.light .public-site .MuiAppBar-root::before { background: linear-gradient(180deg, rgba(79,70,229,.05) 0%, rgba(147,51,234,.05) 100%) !important; }
+html.light .public-site .MuiTab-root { color: #334155 !important; }
+html.light .public-site .MuiTab-root:hover { color: #4338ca !important; background-color: #eef2ff !important; }
+html.light .public-site .MuiTab-root.Mui-selected { color: #ffffff !important; background: linear-gradient(135deg, #4f46e5, #9333ea) !important; box-shadow: 0 8px 20px -6px rgba(79,70,229,.55) !important; }
+html.light .public-site .MuiTab-root.Mui-selected .lucide { color: #ffffff !important; }
+
+/* --- Form & bayangan --- */
+html.light .public-site input, html.light .public-site textarea, html.light .public-site select { background-color: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+html.light .public-site input::placeholder, html.light .public-site textarea::placeholder { color: #64748b !important; }
+html.light .public-site .shadow-\[0_8px_30px_rgba\(0\,0\,0\,0\.35\)\] { box-shadow: 0 8px 30px rgba(15,23,42,.14) !important; }
