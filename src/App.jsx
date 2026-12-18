@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Navbar from "./components/Navbar";
 import { AnimatePresence } from 'framer-motion';
 import { trackPageView } from "./lib/analytics";
+import { DEFAULT_SITE_SETTINGS, fetchSiteSettings } from "./lib/siteSettings";
 
 const Home = React.lazy(() => import("./Pages/Home"));
 const About = React.lazy(() => import("./Pages/About"));
@@ -13,7 +14,7 @@ const Admin = React.lazy(() => import("./Pages/Admin"));
 const ProjectDetails = React.lazy(() => import("./components/ProjectDetail"));
 const WelcomeScreen = React.lazy(() => import("./Pages/WelcomeScreen"));
 
-const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme }) => {
+const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settings }) => {
   return (
     <div className="public-site">
       <AnimatePresence mode="wait">
@@ -26,7 +27,7 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme }) => {
 
       {true && (
         <>
-          <Navbar theme={theme} onToggleTheme={onToggleTheme} />
+          <Navbar theme={theme} onToggleTheme={onToggleTheme} settings={settings} />
           <Suspense
             fallback={
               <div className="w-full flex justify-center py-10 text-gray-400 text-sm">
@@ -35,12 +36,18 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme }) => {
             }
           >
             <AnimatedBackground />
-            <Home />
-            <About />
-            <Portofolio />
+            {settings.hero && <Home />}
+            {settings.about && <About />}
+            {settings.portfolio && (
+              <Portofolio showCertificatesTab={settings.certificates_tab} showTechStackTab={settings.tech_stack_tab} />
+            )}
             {/* Experience & Education sesudah Portfolio, sebelum Contact */}
-            <ResumeTimeline />
-            <ContactPage />
+            {(settings.experience || settings.education) && (
+              <ResumeTimeline showExperience={settings.experience} showEducation={settings.education} />
+            )}
+            {(settings.contact || settings.clients) && (
+              <ContactPage showContact={settings.contact} showClients={settings.clients} />
+            )}
           </Suspense>
           <footer>
             <center>
@@ -59,9 +66,9 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme }) => {
   );
 };
 
-const ProjectPageLayout = ({ id, theme, onToggleTheme }) => (
+const ProjectPageLayout = ({ id, theme, onToggleTheme, settings }) => (
   <div className="public-site pt-16">
-    <Navbar theme={theme} onToggleTheme={onToggleTheme} />
+    <Navbar theme={theme} onToggleTheme={onToggleTheme} settings={settings} />
     <Suspense
       fallback={
         <div className="w-full flex justify-center py-10 text-gray-400 text-sm">
@@ -90,6 +97,13 @@ function App() {
   const [theme, setTheme] = useState(() => { try { return localStorage.getItem('site_theme') === 'light' ? 'light' : 'dark'; } catch (_) { return 'dark'; } });
   const toggleTheme = () => setTheme((t) => { const next = t === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('site_theme', next); } catch (_) {} return next; });
   const [hash, setHash] = useState(typeof window !== 'undefined' ? window.location.hash : '');
+  // Toggle seksi publik dari menu Settings admin; default semua tampil.
+  const [settings, setSettings] = useState(DEFAULT_SITE_SETTINGS);
+  useEffect(() => {
+    let alive = true;
+    fetchSiteSettings().then(({ settings: s }) => { if (alive) setSettings(s); });
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -135,10 +149,10 @@ function App() {
   return (
     <>
       {route.name === 'home' && (
-        <LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} theme={theme} onToggleTheme={toggleTheme} />
+        <LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} theme={theme} onToggleTheme={toggleTheme} settings={settings} />
       )}
       {route.name === 'project' && (
-        <ProjectPageLayout id={route.id} theme={theme} onToggleTheme={toggleTheme} />
+        <ProjectPageLayout id={route.id} theme={theme} onToggleTheme={toggleTheme} settings={settings} />
       )}
       {route.name === 'admin' && (
         <Suspense

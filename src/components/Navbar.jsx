@@ -1,18 +1,21 @@
 import React, { useState, useEffect } from "react";
 import { Menu, X, Sun, Moon } from "lucide-react";
 
-const Navbar = ({ theme = 'dark', onToggleTheme }) => {
+const Navbar = ({ theme = 'dark', onToggleTheme, settings = {} }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [activeSection, setActiveSection] = useState("Home");
     
+    // Menu mengikuti toggle Settings admin: seksi yang di-hide
+    // tidak tampil di navbar. Default (settings kosong) semua tampil.
+    const show = (key) => settings[key] !== false;
     const navItems = [
-        { href: "#Home", label: "Home" },
-        { href: "#About", label: "About" },
-        { href: "#Portofolio", label: "Portofolio" },
-        { href: "#Resume", label: "Resume" },
-        { href: "#Contact", label: "Contact" },
-    ];
+        { href: "#Home", label: "Home", visible: show("hero") },
+        { href: "#About", label: "About", visible: show("about") },
+        { href: "#Portofolio", label: "Portofolio", visible: show("portfolio") },
+        { href: "#Resume", label: "Resume", visible: show("experience") || show("education") },
+        { href: "#Contact", label: "Contact", visible: show("contact") || show("clients") },
+    ].filter((item) => item.visible);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -62,6 +65,8 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
                 top: top,
                 behavior: "smooth"
             });
+        } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
         }
         setIsOpen(false);
     };

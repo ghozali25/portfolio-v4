@@ -8,7 +8,7 @@ import Swal from "sweetalert2";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
-const ContactPage = () => {
+const ContactPage = ({ showContact = true, showClients = true }) => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -96,19 +96,24 @@ const ContactPage = () => {
     }
   };
 
+  if (!showContact && !showClients) return null;
+
   return (
     <>
+      {showContact && (
       <SectionHeading
         title="Contact Me"
         subtitle="Got a question? Send me a message, and I'll get back to you soon."
         className="lg:mt-[5%] mt-10 mb-2 sm:px-0 px-[5%]"
       />
+      )}
 
       <div
         className="h-auto py-10 flex items-center justify-center px-[5%] md:px-0"
         id="Contact"
       >
-        <div className="container px-[1%] grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-[45%_55%] 2xl:grid-cols-[35%_65%] gap-12">
+        <div className={`container px-[1%] grid grid-cols-1 gap-12 ${showContact && showClients ? "md:grid-cols-1 lg:grid-cols-[45%_55%] 2xl:grid-cols-[35%_65%]" : "max-w-3xl mx-auto w-full"}`}>
+          {showContact && (
           <div
             data-aos="fade-right"
             data-aos-duration="1200"
@@ -192,7 +197,9 @@ const ContactPage = () => {
               <SocialLinks />
             </div>
           </div>
+          )}
 
+          {showClients && (
           <div className="bg-[#1a1d23] rounded-3xl p-3 py-6 md:p-10 md:py-10 shadow-2xl transform transition-all duration-300 hover:shadow-[#2563eb]/10 overflow-hidden">
             <div className="text-center mb-6">
               <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#2563eb] to-[#14b8a6]">
@@ -226,6 +233,7 @@ const ContactPage = () => {
               }
             `}</style>
           </div>
+          )}
         </div>
       </div>
     </>

@@ -103,7 +103,7 @@ function a11yProps(index) {
 // Tech Stack dinamis dari Supabase (tabel tech_stack); seed awal
 // di lib/techStack.js hanya fallback sebelum tabel dibuat/terisi.
 
-export default function FullWidthTabs() {
+export default function FullWidthTabs({ showCertificatesTab = true, showTechStackTab = true }) {
   const theme = useTheme();
   const [value, setValue] = useState(0);
   const [projects, setProjects] = useState([]);
@@ -233,6 +233,15 @@ export default function FullWidthTabs() {
     }
   }, []);
 
+  // Tab Certificates / Tech Stack bisa di-hide dari menu Settings admin.
+  const tabDefs = [
+    { id: "projects", icon: Code, label: `Projects (${projects.length})`, visible: true },
+    { id: "certificates", icon: Award, label: `Certificates (${certificates.length})`, visible: showCertificatesTab },
+    { id: "techstack", icon: Boxes, label: "Tech Stack", visible: showTechStackTab },
+  ].filter((t) => t.visible);
+  const activeTab = Math.min(value, tabDefs.length - 1);
+  const tabIndex = (id) => tabDefs.findIndex((t) => t.id === id);
+
   const displayedProjects = showAllProjects ? projects : projects.slice(0, initialItems);
   const displayedCertificates = showAllCertificates ? certificates : certificates.slice(0, initialItems);
 
@@ -283,7 +292,7 @@ export default function FullWidthTabs() {
         >
           {/* Tabs remain unchanged */}
           <Tabs
-            value={value}
+            value={activeTab}
             onChange={handleChange}
             textColor="secondary"
             indicatorColor="secondary"
@@ -326,25 +335,18 @@ export default function FullWidthTabs() {
               },
             }}
           >
-            <Tab
-              icon={<Code className="mb-2 w-5 h-5 transition-all duration-300" />}
-              label={`Projects (${projects.length})`}
-              {...a11yProps(0)}
-            />
-            <Tab
-              icon={<Award className="mb-2 w-5 h-5 transition-all duration-300" />}
-              label={`Certificates (${certificates.length})`}
-              {...a11yProps(1)}
-            />
-            <Tab
-              icon={<Boxes className="mb-2 w-5 h-5 transition-all duration-300" />}
-              label="Tech Stack"
-              {...a11yProps(2)}
-            />
+            {tabDefs.map((t, i) => (
+              <Tab
+                key={t.id}
+                icon={<t.icon className="mb-2 w-5 h-5 transition-all duration-300" />}
+                label={t.label}
+                {...a11yProps(i)}
+              />
+            ))}
           </Tabs>
         </AppBar>
 
-          <TabPanel value={value} index={0} dir={theme.direction}>
+          <TabPanel value={activeTab} index={tabIndex("projects")} dir={theme.direction}>
             <div className="container mx-auto flex justify-center items-center overflow-hidden">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 w-full">
                 {displayedProjects.map((project, index) => (
@@ -375,7 +377,8 @@ export default function FullWidthTabs() {
             )}
           </TabPanel>
 
-          <TabPanel value={value} index={1} dir={theme.direction}>
+          {showCertificatesTab && (
+          <TabPanel value={activeTab} index={tabIndex("certificates")} dir={theme.direction}>
             <div className="container mx-auto flex justify-center items-center overflow-hidden">
               <div className="grid grid-cols-1 md:grid-cols-3 md:gap-5 gap-4">
                 {displayedCertificates.map((certificate, index) => (
@@ -399,8 +402,10 @@ export default function FullWidthTabs() {
               </div>
             )}
           </TabPanel>
+          )}
 
-      <TabPanel value={value} index={2} dir={theme.direction}>
+      {showTechStackTab && (
+      <TabPanel value={activeTab} index={tabIndex("techstack")} dir={theme.direction}>
         <div className="container mx-auto flex justify-center items-center overflow-hidden pb-[5%]">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 lg:gap-8 gap-5">
             {techStacks.map((stack, index) => (
@@ -415,6 +420,7 @@ export default function FullWidthTabs() {
           </div>
         </div>
       </TabPanel>
+      )}
     </Box>
   </div>
   );

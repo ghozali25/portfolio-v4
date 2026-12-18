@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
-import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone, Activity, Timer, MousePointerClick, Radio, Wrench, Layers, Sparkles, Boxes, GraduationCap } from "lucide-react";
+import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone, Activity, Timer, MousePointerClick, Radio, Wrench, Layers, Sparkles, Boxes, GraduationCap, Settings } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../components/ui/table";
 import { Badge } from "../components/ui/badge";
 import { DEFAULT_TECH_STACKS, fetchTechStacks, techIconSrc } from "../lib/techStack";
 import { fetchResume } from "../lib/resume";
+import { SECTION_DEFS, DEFAULT_SITE_SETTINGS, fetchSiteSettings, saveSiteSetting } from "../lib/siteSettings";
 
 // Education & Experience: struktur sama, label beda
 const RESUME_CONFIG = {
@@ -312,6 +313,10 @@ const Admin = () => {
   const sidebarMini = sidebarMode === "mini";
   const sidebarHidden = sidebarMode === "hidden";
   const [activeSection, setActiveSection] = useState("dashboard");
+  // Settings tampil/sembunyi seksi publik (tabel site_settings)
+  const [siteSettings, setSiteSettings] = useState(DEFAULT_SITE_SETTINGS);
+  const [settingsMissing, setSettingsMissing] = useState(false);
+  const [savingSetting, setSavingSetting] = useState(null);
   // Visitor analytics: null = loading, "missing" = table not created yet
   const [pageViews, setPageViews] = useState(null);
   const [chartDays, setChartDays] = useState(14);
@@ -886,8 +891,28 @@ const Admin = () => {
     }
   };
 
+  const loadSiteSettings = async () => {
+    const { settings, missing } = await fetchSiteSettings();
+    setSiteSettings(settings);
+    setSettingsMissing(missing);
+  };
+
+  const toggleSiteSetting = async (key) => {
+    const next = !siteSettings[key];
+    setSiteSettings((prev) => ({ ...prev, [key]: next }));
+    setSavingSetting(key);
+    const error = await saveSiteSetting(key, next);
+    setSavingSetting(null);
+    if (error) {
+      setSiteSettings((prev) => ({ ...prev, [key]: !next }));
+      Swal.fire("Error", "Gagal menyimpan setting. Pastikan SQL docs/site-settings.sql sudah dijalankan di Supabase SQL Editor.", "error");
+    } else {
+      setSettingsMissing(false);
+    }
+  };
+
   const loadData = async () => {
-    await Promise.all([loadProjects(), loadCertificates(), loadClients(), loadContacts(), loadAboutPhoto(), loadAboutSummary(), loadCvLink(), loadPageViews(), loadTechStacks(), loadResume("education"), loadResume("experience")]);
+    await Promise.all([loadProjects(), loadCertificates(), loadClients(), loadContacts(), loadAboutPhoto(), loadAboutSummary(), loadCvLink(), loadPageViews(), loadTechStacks(), loadResume("education"), loadResume("experience"), loadSiteSettings()]);
   };
 
   // Helpers
@@ -1254,7 +1279,7 @@ const Admin = () => {
   const filteredCertificates = certificates.filter((c) => matches(search.certificates, c.Link));
   const filteredTechStacks = techStacks.filter((t) => matches(search.techstack, t.name));
   const filteredResume = (key) => resumeData[key].items.filter((it) => matches(search[key], it.title, it.organization, it.period, it.gpa));
-  const sectionLabel = { dashboard: "Dashboard", contacts: "Contact Messages", projects: "Projects", about: "About", clients: "Clients", certificates: "Certificates", techstack: "Tech Stack", education: "Education", experience: "Experience" }[activeSection];
+  const sectionLabel = { dashboard: "Dashboard", contacts: "Contact Messages", projects: "Projects", about: "About", clients: "Clients", certificates: "Certificates", techstack: "Tech Stack", education: "Education", experience: "Experience", settings: "Settings" }[activeSection];
   const formLabel = formView === "project" ? (editingProjectId ? "Edit Project" : "Create Project")
     : formView === "client" ? (editingClientId ? "Edit Client" : "Create Client")
     : formView === "certificate" ? (editingCertificateId ? "Edit Certificate" : "Create Certificate")
@@ -1366,6 +1391,7 @@ const Admin = () => {
               { id: "techstack", label: "Tech Stack", icon: Boxes, badge: techStacks.length },
               { id: "experience", label: "Experience", icon: Briefcase, badge: resumeData.experience.items.length },
               { id: "education", label: "Education", icon: GraduationCap, badge: resumeData.education.items.length },
+              { id: "settings", label: "Settings", icon: Settings },
             ].map((item) => (
               <button key={item.id} type="button" onClick={() => goSection(item.id)} title={sidebarMini ? item.label : undefined}
                 className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${sidebarMini ? "lg:justify-center lg:px-0" : ""} ${activeSection === item.id ? "bg-blue-50 text-blue-600" : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"}`}>
@@ -2256,6 +2282,47 @@ const Admin = () => {
       </div>
         );
       })()}
+            {activeSection === "settings" && (
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <h2 className="text-lg font-semibold text-slate-800">Tampilkan di Front End</h2>
+                <p className="text-sm text-slate-500 mt-1">Aktif = seksi tampil di halaman publik, nonaktif = disembunyikan. Perubahan langsung tersimpan.</p>
+                {settingsMissing && (
+                  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-slate-600">
+                    Tabel <code className="px-1 rounded bg-white">site_settings</code> belum ada. Jalankan SQL <code className="px-1 rounded bg-white">docs/site-settings.sql</code> sekali di Supabase SQL Editor, sesudah itu toggle di sini langsung berlaku di halaman publik.
+                  </div>
+                )}
+                {["Seksi Halaman", "Tab Portfolio"].map((group) => (
+                  <div key={group} className="mt-6">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 pb-2">{group}</p>
+                    <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
+                      {SECTION_DEFS.filter((d) => d.group === group).map((d) => {
+                        const on = siteSettings[d.key] !== false;
+                        return (
+                          <div key={d.key} className="flex items-center gap-4 px-4 py-3.5 bg-white">
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-slate-800">{d.label}</p>
+                              <p className="text-xs text-slate-500">{d.desc}</p>
+                            </div>
+                            <span className={`text-xs font-semibold ${on ? "text-teal-600" : "text-slate-400"}`}>{on ? "Tampil" : "Sembunyi"}</span>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={on}
+                              aria-label={`${d.label}: ${on ? "tampil" : "sembunyi"}`}
+                              disabled={savingSetting === d.key}
+                              onClick={() => toggleSiteSetting(d.key)}
+                              className={`relative shrink-0 w-12 h-7 rounded-full transition-colors disabled:opacity-50 ${on ? "bg-gradient-to-r from-blue-600 to-teal-500" : "bg-slate-200"}`}
+                            >
+                              <span className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all ${on ? "left-6" : "left-1"}`} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div></main>
         </div>
       </div>

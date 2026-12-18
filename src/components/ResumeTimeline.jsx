@@ -85,7 +85,7 @@ function Timeline({ title, subtitle, items }) {
   );
 }
 
-export default function ResumeTimeline() {
+export default function ResumeTimeline({ showExperience = true, showEducation = true }) {
   const [education, setEducation] = useState([]);
   const [experience, setExperience] = useState([]);
 
@@ -99,15 +99,15 @@ export default function ResumeTimeline() {
     return () => { alive = false; };
   }, []);
 
-  if (!education.length && !experience.length) return null;
+  if ((!showExperience || !experience.length) && (!showEducation || !education.length)) return null;
 
   return (
     <div
       className="w-full mx-auto text-white overflow-hidden px-4 sm:px-6 lg:px-8 pb-[5%]"
       id="Resume"
     >
-      <Timeline title="Experience" subtitle="My professional journey and the roles that shaped my expertise." items={experience} />
-      <Timeline title="Education" subtitle="My academic background and formal education." items={education} />
+      {showExperience && <Timeline title="Experience" subtitle="My professional journey and the roles that shaped my expertise." items={experience} />}
+      {showEducation && <Timeline title="Education" subtitle="My academic background and formal education." items={education} />}
     </div>
   );
 }
