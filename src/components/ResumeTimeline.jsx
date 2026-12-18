@@ -57,17 +57,18 @@ function Timeline({ title, icon: Icon, items }) {
                         )}
                       </div>
                     )}
-                    <h4 className="text-lg sm:text-xl font-bold text-white">{item.title}</h4>
-                    {(item.organization || item.logo) && (
-                      <div className={`mt-2 flex items-center gap-3 ${left ? "md:flex-row-reverse" : ""}`}>
-                        {item.logo && (
-                          <img src={item.logo} alt={item.organization || title} loading="lazy" className="h-14 w-14 shrink-0 object-cover rounded-full bg-white border border-white/20 shadow-sm" />
-                        )}
+                    {/* Logo circle sejajar blok job title + nama perusahaan */}
+                    <div className={`flex items-center gap-3 ${left ? "md:flex-row-reverse" : ""}`}>
+                      {item.logo && (
+                        <img src={item.logo} alt={item.organization || title} loading="lazy" className="h-14 w-14 shrink-0 object-cover rounded-full bg-white border border-white/20 shadow-sm" />
+                      )}
+                      <div className="min-w-0">
+                        <h4 className="text-lg sm:text-xl font-bold text-white leading-snug">{item.title}</h4>
                         {item.organization && (
-                          <p className="font-medium text-teal-400">{item.organization}</p>
+                          <p className="font-medium text-teal-400 leading-snug">{item.organization}</p>
                         )}
                       </div>
-                    )}
+                    </div>
                     {item.description && (
                       <p className="mt-2 text-left text-sm text-gray-400 leading-relaxed whitespace-pre-line">
                         {item.description}
