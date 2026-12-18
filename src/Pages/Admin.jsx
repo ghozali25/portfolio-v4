@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
-import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone } from "lucide-react";
+import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone, Activity, Timer, MousePointerClick, Radio } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../components/ui/table";
 import { Badge } from "../components/ui/badge";
 
@@ -85,6 +85,25 @@ function topCounts(rows, field, limit = 5) {
   const map = new Map();
   rows.forEach((r) => map.set(r[field] || "-", (map.get(r[field] || "-") || 0) + 1));
   return [...map.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count).slice(0, limit);
+}
+
+function sessionStats(rows) {
+  const by = new Map();
+  rows.forEach((r) => {
+    const id = r.session_id || "unknown";
+    const t = new Date(r.created_at).getTime();
+    if (!by.has(id)) by.set(id, { views: 0, first: t, last: t });
+    const x = by.get(id); x.views += 1; x.first = Math.min(x.first, t); x.last = Math.max(x.last, t);
+  });
+  const sessions = [...by.values()];
+  const bounce = sessions.length ? sessions.filter((x) => x.views <= 1).length / sessions.length : 0;
+  const avgDur = sessions.length ? sessions.reduce((a, x) => a + (x.last - x.first) / 1000, 0) / sessions.length : 0;
+  return { users: by.size, sessions: sessions.length, bounce, avgDur, viewsPerSession: sessions.length ? rows.length / sessions.length : 0 };
+}
+function fmtDur(sec) {
+  if (!sec || sec < 1) return "0s";
+  const m = Math.floor(sec / 60), s = Math.round(sec % 60);
+  return m ? `${m}m ${s}s` : `${s}s`;
 }
 
 function BarChart({ data }) {
@@ -178,6 +197,13 @@ const Admin = () => {
       loadData();
     }
   }, [isAuthed]);
+
+  // Realtime analytics refresh while the dashboard is open.
+  useEffect(() => {
+    if (!isAuthed || activeSection !== "dashboard") return;
+    const t = setInterval(() => loadPageViews(), 60000);
+    return () => clearInterval(t);
+  }, [isAuthed, activeSection]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -677,7 +703,7 @@ const Admin = () => {
       const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await supabase
         .from('page_views')
-        .select('path, referrer, device, created_at')
+        .select('path, referrer, device, country, browser, os, session_id, created_at')
         .gte('created_at', since)
         .order('created_at', { ascending: true })
         .limit(10000);
@@ -1068,6 +1094,9 @@ const Admin = () => {
               const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
               const viewsToday = rows.filter((r) => dayKey(r.created_at) === todayKey).length;
               const views7 = rows.filter((r) => new Date(r.created_at).getTime() >= weekAgo).length;
+              const stats = sessionStats(rows);
+              const rtRows = rows.filter((r) => Date.now() - new Date(r.created_at).getTime() <= 30 * 60 * 1000);
+              const rtStats = sessionStats(rtRows);
               const chart = lastNDays(chartDays);
               const byDay = new Map(chart.map((d) => [d.key, d]));
               rows.forEach((r) => { const d = byDay.get(dayKey(r.created_at)); if (d) d.count += 1; });
@@ -1081,11 +1110,24 @@ const Admin = () => {
                 </div>
               );
               return (<>
+              <div className="flex items-center gap-2 text-sm font-semibold text-slate-800"><Activity className="w-4 h-4 text-indigo-600" /> Overview (30 hari)</div>
               <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-                {statCard("Total Kunjungan", pageViews === "missing" ? "–" : (pageViews?.total ?? "…"), Eye)}
+                {statCard("Users (approx)", pageViews === "missing" ? "–" : stats.users, Users)}
+                {statCard("Sessions", pageViews === "missing" ? "–" : stats.sessions, Activity)}
+                {statCard("Pageviews", pageViews === "missing" ? "–" : rows.length, Eye)}
+                {statCard("Pageviews / Session", pageViews === "missing" ? "–" : stats.viewsPerSession.toFixed(2), MousePointerClick)}
+                {statCard("Bounce Rate (approx)", pageViews === "missing" ? "–" : `${Math.round(stats.bounce * 100)}%`, ChevronRight)}
+                {statCard("Avg. Session Duration", pageViews === "missing" ? "–" : fmtDur(stats.avgDur), Timer)}
                 {statCard("Kunjungan Hari Ini", pageViews === "missing" ? "–" : viewsToday, CalendarDays)}
                 {statCard("7 Hari Terakhir", pageViews === "missing" ? "–" : views7, BarChart3)}
-                {statCard("30 Hari Terakhir", pageViews === "missing" ? "–" : rows.length, Globe)}
+              </div>
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-3"><Radio className="w-4 h-4 text-emerald-500" /> Realtime — 30 menit terakhir</h3>
+                <div className="flex flex-wrap gap-6 text-sm text-slate-600">
+                  <span><b className="text-2xl text-slate-800">{pageViews === "missing" ? "–" : rtStats.users}</b> users aktif</span>
+                  <span><b className="text-2xl text-slate-800">{pageViews === "missing" ? "–" : rtRows.length}</b> pageviews</span>
+                  <span className="truncate">Halaman teratas: <b className="text-slate-800">{topCounts(rtRows, "path", 1)[0]?.name || "-"}</b></span>
+                </div>
               </div>
               <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
                 {statCard("Projects", projects.length, Briefcase)}
@@ -1116,9 +1158,16 @@ const Admin = () => {
                     ? <p className="text-sm text-slate-500">Belum ada kunjungan tercatat. Data mulai masuk sesudah ada pengunjung membuka halaman publik.</p>
                     : <BarChart data={chart} />}
                 </div>
-                <div className="grid md:grid-cols-3 gap-4">
-                  <RankList title="Halaman Terpopuler" icon={Globe} items={topCounts(rows, "path")} total={rows.length} />
-                  <RankList title="Referrer" icon={ChevronRight} items={topCounts(rows, "referrer")} total={rows.length} />
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-800"><MousePointerClick className="w-4 h-4 text-indigo-600" /> Acquisition &amp; Engagement</div>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <RankList title="Acquisition — Referrer / Source" icon={ChevronRight} items={topCounts(rows, "referrer")} total={rows.length} />
+                  <RankList title="Engagement — Halaman Terpopuler" icon={Globe} items={topCounts(rows, "path")} total={rows.length} />
+                </div>
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-800"><Users className="w-4 h-4 text-indigo-600" /> Demographics &amp; Tech</div>
+                <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
+                  <RankList title="Country" icon={Globe} items={topCounts(rows, "country")} total={rows.length} />
+                  <RankList title="Browser" icon={Globe} items={topCounts(rows, "browser")} total={rows.length} />
+                  <RankList title="OS" icon={MonitorSmartphone} items={topCounts(rows, "os")} total={rows.length} />
                   <RankList title="Device" icon={MonitorSmartphone} items={topCounts(rows, "device")} total={rows.length} />
                 </div>
                 </>
