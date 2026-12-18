@@ -110,21 +110,29 @@ const StatCard = memo(({ icon: Icon, color, value, label, description, animation
 const AboutPage = () => {
   const [aboutSummary, setAboutSummary] = useState("");
   const [cvLink, setCvLink] = useState("");
-  // Memoized calculations
-  const { totalProjects, totalCertificates, YearExperience } = useMemo(() => {
-    const storedProjects = JSON.parse(localStorage.getItem("projects") || "[]");
-    const storedCertificates = JSON.parse(localStorage.getItem("certificates") || "[]");
-    
+  // Counts: localStorage only as instant fallback, always refreshed fresh
+  // from Supabase so stats never show stale numbers.
+  const [totalProjects, setTotalProjects] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("projects") || "[]").length; } catch (_) { return 0; }
+  });
+  const [totalCertificates, setTotalCertificates] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("certificates") || "[]").length; } catch (_) { return 0; }
+  });
+  useEffect(() => {
+    (async () => {
+      const [p, c] = await Promise.all([
+        supabase.from('projects').select('id', { count: 'exact', head: true }),
+        supabase.from('certificates').select('id', { count: 'exact', head: true }),
+      ]);
+      if (!p.error && typeof p.count === 'number') setTotalProjects(p.count);
+      if (!c.error && typeof c.count === 'number') setTotalCertificates(c.count);
+    })();
+  }, []);
+  const YearExperience = useMemo(() => {
     const startDate = new Date("2017-08-07");
     const today = new Date();
-    const experience = today.getFullYear() - startDate.getFullYear() -
+    return today.getFullYear() - startDate.getFullYear() -
       (today < new Date(today.getFullYear(), startDate.getMonth(), startDate.getDate()) ? 1 : 0);
-
-    return {
-      totalProjects: storedProjects.length,
-      totalCertificates: storedCertificates.length,
-      YearExperience: experience
-    };
   }, []);
 
   // Load About summary from Supabase Storage
@@ -243,7 +251,7 @@ const AboutPage = () => {
             </h2>
             
             <p 
-              className="text-base sm:text-lg lg:text-xl text-gray-400 leading-relaxed text-justify pb-4 sm:pb-0"
+              className="text-sm sm:text-base lg:text-lg text-gray-400 leading-relaxed text-justify pb-4 sm:pb-0"
               data-aos="fade-right"
               data-aos-duration="1500"
             >

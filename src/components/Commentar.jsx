@@ -218,7 +218,7 @@ const Komentar = () => {
     const uploadImage = useCallback(async (imageFile) => {
         if (!imageFile) return null;
         const filePath = `profiles/${Date.now()}_${imageFile.name}`;
-        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, imageFile, { upsert: true });
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, imageFile, { upsert: true, cacheControl: '0' });
         if (upErr) throw upErr;
         const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
         return pub?.publicUrl || null;

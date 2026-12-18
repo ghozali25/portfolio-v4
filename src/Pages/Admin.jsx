@@ -403,7 +403,7 @@ const Admin = () => {
       let ImgUrl;
       if (certificateImg) {
         const filePath = `certificates/${Date.now()}_${certificateImg.name}`;
-        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, certificateImg, { upsert: true });
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, certificateImg, { upsert: true, cacheControl: '0' });
         if (upErr) throw upErr;
         const { data: pub } = await supabase.storage.from('profile-images').getPublicUrl(filePath);
         ImgUrl = pub?.publicUrl;
@@ -536,10 +536,10 @@ const Admin = () => {
     setAboutUploading(true);
     try {
       const path = 'about/profile.png';
-      const { error: upErr } = await supabase.storage.from('profile-images').upload(path, file, { upsert: true, contentType: file.type });
+      const { error: upErr } = await supabase.storage.from('profile-images').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '0' });
       if (upErr) throw upErr;
       const { data } = supabase.storage.from('profile-images').getPublicUrl(path);
-      setAboutPhotoUrl(data?.publicUrl || "");
+      setAboutPhotoUrl(data?.publicUrl ? `${data.publicUrl}?v=${Date.now()}` : "");
       if (aboutPreviewUrl) { URL.revokeObjectURL(aboutPreviewUrl); setAboutPreviewUrl(""); }
       setAboutSelectedFile(null);
       if (typeof window !== 'undefined') localStorage.setItem('about_version', String(Date.now()));
@@ -688,7 +688,7 @@ const Admin = () => {
     for (const { file } of galleryNew) {
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const filePath = `projects/gallery/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safe}`;
-      const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, file, { upsert: true });
+      const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, file, { upsert: true, cacheControl: '0' });
       if (upErr) throw upErr;
       const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
       if (pub?.publicUrl) urls.push(pub.publicUrl);
@@ -736,7 +736,7 @@ const Admin = () => {
     try {
       // Upload image to Supabase Storage
       const filePath = `projects/${Date.now()}_${projectForm.Img.name}`;
-      const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, projectForm.Img, { upsert: true });
+      const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, projectForm.Img, { upsert: true, cacheControl: '0' });
       if (upErr) throw upErr;
       const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
       const ImgUrl = pub?.publicUrl;
@@ -786,7 +786,7 @@ const Admin = () => {
     setIsSavingCertificate(true);
     try {
       const filePath = `certificates/${Date.now()}_${certificateImg.name}`;
-      const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, certificateImg, { upsert: true });
+      const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, certificateImg, { upsert: true, cacheControl: '0' });
       if (upErr) throw upErr;
       const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
       const ImgUrl = pub?.publicUrl;
@@ -859,7 +859,7 @@ const Admin = () => {
       const hasProfile = (list || []).some((f) => f.name === 'profile.png');
       if (hasProfile) {
         const { data } = supabase.storage.from('profile-images').getPublicUrl('about/profile.png');
-        setAboutPhotoUrl(data?.publicUrl || "");
+        setAboutPhotoUrl(data?.publicUrl ? `${data.publicUrl}?v=${Date.now()}` : "");
       } else {
         setAboutPhotoUrl("");
       }
@@ -931,7 +931,7 @@ const Admin = () => {
       let ImgUrl;
       if (projectForm.Img) {
         const filePath = `projects/${Date.now()}_${projectForm.Img.name}`;
-        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, projectForm.Img, { upsert: true });
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, projectForm.Img, { upsert: true, cacheControl: '0' });
         if (upErr) throw upErr;
         const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
         ImgUrl = pub?.publicUrl;
@@ -1027,7 +1027,7 @@ const Admin = () => {
       if (clientImg) {
         const cleanClient = await removeImageBackground(clientImg);
         const filePath = `clients/${Date.now()}_${cleanClient.name}`;
-        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, cleanClient, { upsert: true });
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, cleanClient, { upsert: true, cacheControl: '0' });
         if (upErr) throw upErr;
         const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
         ImgUrl = pub?.publicUrl;
@@ -1093,7 +1093,7 @@ const Admin = () => {
       if (techIcon) {
         const cleanIcon = await removeImageBackground(techIcon);
         const filePath = `tech-stack/${Date.now()}_${cleanIcon.name}`;
-        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, cleanIcon, { upsert: true });
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, cleanIcon, { upsert: true, cacheControl: '0' });
         if (upErr) throw upErr;
         const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
         iconUrl = pub?.publicUrl;
@@ -1158,7 +1158,7 @@ const Admin = () => {
       if (resumeLogo) {
         const cleanLogo = resumeLogo; // Education/Experience: tanpa auto background remove (keputusan king 2026-12-18), logo disimpan asli
         const filePath = `${key}/${Date.now()}_${cleanLogo.name}`;
-        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, cleanLogo, { upsert: true });
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, cleanLogo, { upsert: true, cacheControl: '0' });
         if (upErr) throw upErr;
         const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
         logoUrl = pub?.publicUrl;

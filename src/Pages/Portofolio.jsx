@@ -189,6 +189,7 @@ export default function FullWidthTabs() {
         Github: row.Github,
         Features: Array.isArray(row.Features) ? row.Features : [],
         TechStack: Array.isArray(row.TechStack) ? row.TechStack : [],
+        Gallery: Array.isArray(row.Gallery) ? row.Gallery : [],
       }));
 
       const certSorted = (cert || []).slice().sort(cmp);
