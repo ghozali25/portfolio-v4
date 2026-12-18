@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
 import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut } from "lucide-react";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../components/ui/table";
+import { Badge } from "../components/ui/badge";
 
 const Admin = () => {
   // Auth
@@ -946,11 +948,10 @@ const Admin = () => {
               </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="min-w-[640px] w-full text-sm">
-                <thead>
-                  <tr className="text-left text-slate-600 border-b border-slate-200">
-                    <th className="py-2 pr-3">
+            <Table className="min-w-[760px]">
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="w-10">
                       <input
                         type="checkbox"
                         className="accent-[#6366f1] w-5 h-5 cursor-pointer"
@@ -960,42 +961,42 @@ const Admin = () => {
                           currentContacts.every((c) => selectedContactIds.includes(c.id))
                         }
                       />
-                    </th>
-                    <th className="py-2 pr-4">Tanggal</th>
-                    <th className="py-2 pr-4">Nama</th>
-                    <th className="py-2 pr-4">Email</th>
-                    <th className="py-2 pr-4">Status</th>
-                    <th className="py-2 pr-4">Pesan</th>
-                    <th className="py-2 font-semibold text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody>
+                    </TableHead>
+                    <TableHead>Tanggal</TableHead>
+                    <TableHead>Nama</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Pesan</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {currentContacts.map((c) => (
-                    <tr key={c.id} className="border-b border-slate-100 align-top hover:bg-slate-50 transition-colors">
-                      <td className="py-2 pr-3 align-top">
+                    <TableRow key={c.id} data-state={selectedContactIds.includes(c.id) ? "selected" : undefined} className="align-top">
+                      <TableCell className="align-top">
                         <input
                           type="checkbox"
                           className="accent-[#6366f1] w-5 h-5 cursor-pointer"
                           checked={selectedContactIds.includes(c.id)}
                           onChange={() => toggleSelectContact(c.id)}
                         />
-                      </td>
-                      <td className="py-2 pr-4 text-slate-500 text-xs align-top">
+                      </TableCell>
+                      <TableCell className="text-slate-500 text-xs align-top whitespace-nowrap">
                         {c.created_at ? new Date(c.created_at).toLocaleString() : '-'}
-                      </td>
-                      <td className="py-2 pr-4 font-medium align-top">{c.name}</td>
-                      <td className="py-2 pr-4 text-indigo-600 break-all align-top">
+                      </TableCell>
+                      <TableCell className="font-medium text-slate-800 align-top">{c.name}</TableCell>
+                      <TableCell className="text-indigo-600 break-all align-top">
                         <a href={`mailto:${c.email}`} className="hover:underline">{c.email}</a>
-                      </td>
-                      <td className="py-2 pr-4 align-top">
+                      </TableCell>
+                      <TableCell className="align-top">
                         {c.is_read
-                          ? <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-[10px] text-emerald-600 border border-emerald-200">Sudah dibaca</span>
-                          : <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-[10px] text-amber-600 border border-amber-200">Belum dibaca</span>}
-                      </td>
-                      <td className="py-2 pr-4 text-slate-700 whitespace-pre-wrap align-top">
+                          ? <Badge variant="success">Sudah dibaca</Badge>
+                          : <Badge variant="warning">Belum dibaca</Badge>}
+                      </TableCell>
+                      <TableCell className="whitespace-pre-wrap align-top min-w-[200px]">
                         {c.message}
-                      </td>
-                      <td className="py-2 align-top">
+                      </TableCell>
+                      <TableCell className="align-top">
                         <div className="flex justify-end gap-2">
                           <button type="button" onClick={async () => {
                             const { error } = await supabase.from('contacts').update({ is_read: !c.is_read }).eq('id', c.id);
@@ -1011,12 +1012,11 @@ const Admin = () => {
                             Swal.fire('Deleted', 'Message removed', 'success');
                           }} className="px-3 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+              </Table>
           </>
         )}
       </div>
@@ -1102,20 +1102,19 @@ const Admin = () => {
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-5">Projects</h2>
         <p className="text-xs text-slate-500 mb-4">{projects.length} project</p>
-        <div className="overflow-x-auto -mx-5 sm:-mx-6 px-5 sm:px-6">
-          <table className="min-w-[720px] w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs uppercase tracking-wider text-slate-400 border-b border-slate-200">
-                <th className="py-3 pr-4 font-semibold">Project</th>
-                <th className="py-3 pr-4 font-semibold">Description</th>
-                <th className="py-3 pr-4 font-semibold">Gallery</th>
-                <th className="py-3 font-semibold text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody>
+        <Table className="min-w-[720px]" containerClassName="-mx-5 sm:-mx-6 px-5 sm:px-6 w-auto">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Project</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead>Gallery</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {projects.map((p) => (
-                <tr key={p.id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                  <td className="py-3 pr-4">
+                <TableRow key={p.id}>
+                  <TableCell>
                     <div className="flex items-center gap-3 min-w-0">
                       {p.Img ? (
                         <img src={p.Img} alt={p.Title} loading="lazy" className="w-20 h-12 shrink-0 object-cover rounded-lg border border-slate-200" />
@@ -1124,21 +1123,20 @@ const Admin = () => {
                       )}
                       <span className="font-medium text-slate-800 line-clamp-2">{p.Title}</span>
                     </div>
-                  </td>
-                  <td className="py-3 pr-4 text-slate-500"><p className="line-clamp-2 max-w-md">{p.Description}</p></td>
-                  <td className="py-3 pr-4 text-slate-500">{Array.isArray(p.Gallery) ? p.Gallery.length : 0}</td>
-                  <td className="py-3">
+                  </TableCell>
+                  <TableCell className="text-slate-500"><p className="line-clamp-2 max-w-md">{p.Description}</p></TableCell>
+                  <TableCell><Badge variant="secondary">{Array.isArray(p.Gallery) ? p.Gallery.length : 0}</Badge></TableCell>
+                  <TableCell>
                     <div className="flex justify-end gap-2">
                       <button onClick={() => { startEditProject(p); goSection("projects"); }} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
                       <button onClick={() => deleteProject(p)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           {projects.length === 0 && <p className="text-slate-500 py-4">Belum ada project.</p>}
-        </div>
       </div>
 
       {/* About Photo */}
@@ -1298,19 +1296,34 @@ const Admin = () => {
       {/* Clients List */}
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-5">Clients</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-          {clients.map((c)=> (
-            <div key={c.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-300/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center gap-2">
-              <img src={c.Img} alt={c.Name||'Client'} className="w-20 h-20 object-contain rounded-lg bg-slate-50 p-2 border border-slate-200" />
-              <div className="text-xs text-slate-600 truncate w-full text-center">{c.Name || '—'}</div>
-              <div className="flex gap-2">
-                <button onClick={()=>startEditClient(c)} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
-                <button onClick={()=>deleteClient(c)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
-              </div>
-            </div>
-          ))}
-          {clients.length === 0 && <p className="text-slate-500">Belum ada client.</p>}
-        </div>
+        <p className="text-xs text-slate-500 mb-4">{clients.length} client</p>
+        <Table className="min-w-[560px]" containerClassName="-mx-5 sm:-mx-6 px-5 sm:px-6 w-auto">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Client</TableHead>
+              <TableHead className="text-right">Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {clients.map((c) => (
+              <TableRow key={c.id}>
+                <TableCell>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img src={c.Img} alt={c.Name || 'Client'} loading="lazy" className="w-14 h-14 shrink-0 object-contain rounded-lg border border-slate-200 bg-slate-50 p-1.5" />
+                    <span className="font-medium text-slate-800 truncate">{c.Name || '—'}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    <button onClick={() => { startEditClient(c); goSection("clients"); }} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                    <button onClick={() => deleteClient(c)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {clients.length === 0 && <p className="text-slate-500 py-4">Belum ada client.</p>}
       </div>
 
       {/* Certificate Form */}
@@ -1371,24 +1384,42 @@ const Admin = () => {
       {/* Certificate List */}
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-slate-800 mb-5">Certificates</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          {certificates.map((c) => (
-            <div key={c.id} className="relative group p-2 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-300/40 hover:-translate-y-0.5 transition-all duration-300">
-              <img src={c.Img} alt="cert" className="w-full h-auto rounded-lg border border-slate-200" />
-              <div className="flex items-center justify-between mt-2">
-                <div className="text-xs text-slate-500 truncate pr-2">{c.Link || "No credential link"}</div>
-                <div className="flex gap-2">
-                  <button onClick={()=>startEditCertificate(c)} className="px-4 min-h-[40px] inline-flex items-center rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
-                  {c.Link && (
-                    <a href={c.Link} target="_blank" rel="noopener noreferrer" className="px-4 min-h-[44px] inline-flex items-center rounded-lg bg-white hover:bg-slate-100 text-xs border border-slate-200 active:scale-[.97] transition">Open</a>
+        <p className="text-xs text-slate-500 mb-4">{certificates.length} certificate</p>
+        <Table className="min-w-[640px]" containerClassName="-mx-5 sm:-mx-6 px-5 sm:px-6 w-auto">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead>Certificate</TableHead>
+              <TableHead>Credential Link</TableHead>
+              <TableHead className="text-right">Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {certificates.map((c) => (
+              <TableRow key={c.id}>
+                <TableCell>
+                  <img src={c.Img} alt="cert" loading="lazy" className="w-28 h-[72px] object-cover rounded-lg border border-slate-200" />
+                </TableCell>
+                <TableCell className="text-slate-500">
+                  {c.Link ? (
+                    <a href={c.Link} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline break-all line-clamp-2 max-w-md">{c.Link}</a>
+                  ) : (
+                    <Badge variant="outline">No credential link</Badge>
                   )}
-                  <button onClick={()=>deleteCertificate(c)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
-                </div>
-              </div>
-            </div>
-          ))}
-          {certificates.length === 0 && <p className="text-slate-500">Belum ada certificate.</p>}
-        </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    <button onClick={() => { startEditCertificate(c); goSection("certificates"); }} className="px-4 min-h-[40px] inline-flex items-center rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                    {c.Link && (
+                      <a href={c.Link} target="_blank" rel="noopener noreferrer" className="px-4 min-h-[40px] inline-flex items-center rounded-lg bg-white hover:bg-slate-100 text-sm border border-slate-200 active:scale-[.97] transition">Open</a>
+                    )}
+                    <button onClick={() => deleteCertificate(c)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {certificates.length === 0 && <p className="text-slate-500 py-4">Belum ada certificate.</p>}
       </div>
           </main>
         </div>
