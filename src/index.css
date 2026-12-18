@@ -235,3 +235,21 @@ body { background-color: #030014; }
 .admin-dark table td { color: #cbd5e1 !important; }
 .admin-dark table tr { border-color: #1e293b !important; }
 .admin-dark table tbody tr:hover { background-color: #1e293b !important; }
+
+/* ===== Public light mode (2026-12-18) ===== */
+html.light, html.light body { background: #f6f7fb; }
+html.light .public-site { background: #f6f7fb; color: #0f172a; }
+html.light .public-site .text-white:not([class*="bg-gradient"]):not([class*="bg-indigo"]):not([class*="bg-purple"]):not([class*="bg-blue"]):not([class*="bg-red"]) { color: #0f172a !important; }
+html.light .public-site .text-white\/90, html.light .public-site .text-white\/70 { color: #334155 !important; }
+html.light .public-site .text-gray-200, html.light .public-site .text-gray-300, html.light .public-site .text-slate-300 { color: #334155 !important; }
+html.light .public-site .text-gray-400, html.light .public-site .text-slate-400, html.light .public-site .text-gray-500 { color: #64748b !important; }
+html.light .public-site .text-\[\#e2d3fd\] { color: #475569 !important; }
+html.light .public-site .bg-\[\#030014\] { background-color: #f6f7fb !important; }
+html.light .public-site .bg-\[\#030014\]\/70 { background-color: rgba(255,255,255,.82) !important; }
+html.light .public-site .bg-\[\#0a0a1a\], html.light .public-site .bg-\[\#1a1d23\], html.light .public-site .bg-\[\#2f3138\], html.light .public-site .bg-gray-800, html.light .public-site .bg-gray-900\/50 { background-color: #ffffff !important; }
+html.light .public-site .bg-white\/5, html.light .public-site .bg-white\/10 { background-color: rgba(255,255,255,.85) !important; }
+html.light .public-site .bg-white\/20 { background-color: #eef2ff !important; }
+html.light .public-site .border-white\/5, html.light .public-site .border-white\/10, html.light .public-site .border-white\/20 { border-color: #e2e8f0 !important; }
+html.light .public-site input, html.light .public-site textarea, html.light .public-site select { background-color: #ffffff !important; color: #0f172a !important; border-color: #e2e8f0 !important; }
+html.light .public-site input::placeholder, html.light .public-site textarea::placeholder { color: #94a3b8 !important; }
+html.light .public-site .shadow-\[0_8px_30px_rgba\(0\,0\,0\,0\.35\)\] { box-shadow: 0 8px 30px rgba(15,23,42,.08) !important; }

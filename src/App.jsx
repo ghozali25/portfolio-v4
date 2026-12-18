@@ -12,9 +12,9 @@ const Admin = React.lazy(() => import("./Pages/Admin"));
 const ProjectDetails = React.lazy(() => import("./components/ProjectDetail"));
 const WelcomeScreen = React.lazy(() => import("./Pages/WelcomeScreen"));
 
-const LandingPage = ({ showWelcome, setShowWelcome }) => {
+const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme }) => {
   return (
-    <>
+    <div className="public-site">
       <AnimatePresence mode="wait">
         {showWelcome && (
           <Suspense fallback={null}>
@@ -25,7 +25,7 @@ const LandingPage = ({ showWelcome, setShowWelcome }) => {
 
       {true && (
         <>
-          <Navbar />
+          <Navbar theme={theme} onToggleTheme={onToggleTheme} />
           <Suspense
             fallback={
               <div className="w-full flex justify-center py-10 text-gray-400 text-sm">
@@ -52,12 +52,13 @@ const LandingPage = ({ showWelcome, setShowWelcome }) => {
           </footer>
         </>
       )}
-    </>
+    </div>
   );
 };
 
-const ProjectPageLayout = ({ id }) => (
-  <>
+const ProjectPageLayout = ({ id, theme, onToggleTheme }) => (
+  <div className="public-site pt-16">
+    <Navbar theme={theme} onToggleTheme={onToggleTheme} />
     <Suspense
       fallback={
         <div className="w-full flex justify-center py-10 text-gray-400 text-sm">
@@ -78,19 +79,21 @@ const ProjectPageLayout = ({ id }) => (
         </span>
       </center>
     </footer>
-  </>
+  </div>
 );
 
 function App() {
   const [showWelcome, setShowWelcome] = useState(true);
+  const [theme, setTheme] = useState(() => { try { return localStorage.getItem('site_theme') === 'light' ? 'light' : 'dark'; } catch (_) { return 'dark'; } });
+  const toggleTheme = () => setTheme((t) => { const next = t === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('site_theme', next); } catch (_) {} return next; });
   const [hash, setHash] = useState(typeof window !== 'undefined' ? window.location.hash : '');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const root = document.documentElement;
-    root.classList.add('dark');
-    try { localStorage.removeItem('theme'); } catch (_) {}
-  }, []);
+    root.classList.toggle('dark', theme === 'dark');
+    root.classList.toggle('light', theme === 'light');
+  }, [theme]);
 
   useEffect(() => {
     // Compatibility: rewrite path routes to hash routes
@@ -129,10 +132,10 @@ function App() {
   return (
     <>
       {route.name === 'home' && (
-        <LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} />
+        <LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} theme={theme} onToggleTheme={toggleTheme} />
       )}
       {route.name === 'project' && (
-        <ProjectPageLayout id={route.id} />
+        <ProjectPageLayout id={route.id} theme={theme} onToggleTheme={toggleTheme} />
       )}
       {route.name === 'admin' && (
         <Suspense

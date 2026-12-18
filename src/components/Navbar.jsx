@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Sun, Moon } from "lucide-react";
 
-const Navbar = () => {
+const Navbar = ({ theme = 'dark', onToggleTheme }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [activeSection, setActiveSection] = useState("Home");
@@ -119,6 +119,10 @@ const Navbar = () => {
                     </div>
                 </div>
     
+                <button type="button" onClick={onToggleTheme} aria-label="Toggle light/night mode" className="ml-2 p-2.5 rounded-full border border-white/10 text-[#e2d3fd] hover:text-white transition active:scale-90">
+                    {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                </button>
+
                 {/* Mobile Menu Button */}
                 <div className="md:hidden">
                     <button
