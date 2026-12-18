@@ -82,7 +82,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
                     <a
                         href="#Home"
                         onClick={(e) => scrollToSection(e, "#Home")}
-                        className="text-xl font-bold bg-gradient-to-r from-[#14b8a6] to-[#2563eb] bg-clip-text text-transparent"
+                        className="text-xl font-bold text-[#14b8a6]"
                     >
                         Ali
                     </a>
@@ -101,14 +101,14 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
                                 <span
                                     className={`relative z-10 transition-colors duration-300 ${
                                         activeSection === item.href.substring(1)
-                                            ? "bg-gradient-to-r from-[#2563eb] to-[#14b8a6] bg-clip-text text-transparent font-semibold"
+                                            ? "text-teal-400 font-semibold"
                                             : "text-[#ccfbf1] group-hover:text-white"
                                     }`}
                                 >
                                     {item.label}
                                 </span>
                                 <span
-                                    className={`absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[#2563eb] to-[#14b8a6] transform origin-left transition-transform duration-300 ${
+                                    className={`absolute bottom-0 left-0 w-full h-0.5 bg-[#14b8a6] transform origin-left transition-transform duration-300 ${
                                         activeSection === item.href.substring(1)
                                             ? "scale-x-100"
                                             : "scale-x-0 group-hover:scale-x-100"
@@ -160,7 +160,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
                             onClick={(e) => scrollToSection(e, item.href)}
                             className={`block px-4 py-3 text-lg font-medium transition-all duration-300 ease ${
                                 activeSection === item.href.substring(1)
-                                    ? "bg-gradient-to-r from-[#2563eb] to-[#14b8a6] bg-clip-text text-transparent font-semibold"
+                                    ? "text-teal-400 font-semibold"
                                     : "text-[#ccfbf1] hover:text-white"
                             }`}
                             style={{
