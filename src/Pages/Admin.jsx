@@ -6,7 +6,7 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from ".
 import { Badge } from "../components/ui/badge";
 import { DEFAULT_TECH_STACKS, fetchTechStacks, techIconSrc } from "../lib/techStack";
 import { fetchResume } from "../lib/resume";
-import { SECTION_DEFS, DEFAULT_SITE_SETTINGS, fetchSiteSettings, saveSiteSetting } from "../lib/siteSettings";
+import { SECTION_DEFS, DEFAULT_SITE_SETTINGS, fetchSiteSettings, saveSiteSetting, applyFavicon } from "../lib/siteSettings";
 import { fetchSiteContent, saveSiteContent, PROJECT_CATEGORIES } from "../lib/siteContent";
 import { HERO_PRESETS, DEFAULT_HERO_ANIMATION, fetchHeroAnimation, saveHeroAnimation, detectHeroType, heroNameFromUrl, visibleHeroPresets, HERO_PREVIEW_BOX_CLASS, HERO_PREVIEW_MEDIA_CLASS } from "../lib/heroAnimation";
 const DotLottieReact = React.lazy(() => import("@lottiefiles/dotlottie-react").then(m => ({ default: m.DotLottieReact })));
@@ -397,6 +397,9 @@ const Admin = () => {
   const [siteSettings, setSiteSettings] = useState(DEFAULT_SITE_SETTINGS);
   const [settingsMissing, setSettingsMissing] = useState(false);
   const [savingSetting, setSavingSetting] = useState(null);
+  const [brandName, setBrandName] = useState("Ali");
+  const [brandFavicon, setBrandFavicon] = useState("");
+  const [savingBrand, setSavingBrand] = useState(false);
   const [heroAnim, setHeroAnim] = useState(DEFAULT_HERO_ANIMATION);
   const [savingHero, setSavingHero] = useState(false);
   const [heroLink, setHeroLink] = useState("");
@@ -425,6 +428,7 @@ const Admin = () => {
     requestAnimationFrame(scrollContentTop);
   };
 
+  useEffect(() => { loadSiteSettings(); }, []);
   useEffect(() => {
     if (isAuthed) {
       loadData();
@@ -989,6 +993,58 @@ const Admin = () => {
     const { settings, missing } = await fetchSiteSettings();
     setSiteSettings(settings);
     setSettingsMissing(missing);
+    setBrandName(settings.brand_name || "Ali");
+    setBrandFavicon(settings.brand_favicon || "");
+    applyFavicon(settings.brand_favicon);
+  };
+
+  const saveBrandName = async () => {
+    const name = brandName.trim() || "Ali";
+    setSavingBrand(true);
+    const error = await saveSiteSetting("brand_name", name);
+    setSavingBrand(false);
+    if (error) { Swal.fire("Error", "Failed to save brand name.", "error"); return; }
+    setBrandName(name);
+    setSiteSettings((prev) => ({ ...prev, brand_name: name }));
+    Swal.fire("Saved", "Header name updated on front end and admin.", "success");
+  };
+
+  // Favicon di-resize ke 512x512 PNG transparan supaya browser
+  // menyesuaikan ukurannya sendiri di semua viewport (tab, mobile, PWA).
+  const uploadBrandFavicon = async (file) => {
+    if (!file) return;
+    setSavingBrand(true);
+    try {
+      const bmp = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      const scale = Math.min(512 / bmp.width, 512 / bmp.height);
+      const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+      ctx.drawImage(bmp, Math.round((512 - w) / 2), Math.round((512 - h) / 2), w, h);
+      const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+      const filePath = `brand/favicon_${Date.now()}.png`;
+      const { error: upErr } = await supabase.storage.from("profile-images").upload(filePath, blob, { upsert: true, cacheControl: "0", contentType: "image/png" });
+      if (upErr) throw upErr;
+      const { data: pub } = supabase.storage.from("profile-images").getPublicUrl(filePath);
+      const error = await saveSiteSetting("brand_favicon", pub.publicUrl);
+      if (error) throw error;
+      setBrandFavicon(pub.publicUrl);
+      setSiteSettings((prev) => ({ ...prev, brand_favicon: pub.publicUrl }));
+      applyFavicon(pub.publicUrl);
+      Swal.fire("Saved", "Favicon updated; it scales automatically for every viewport.", "success");
+    } catch (e) {
+      Swal.fire("Error", e.message || "Failed to upload favicon.", "error");
+    } finally { setSavingBrand(false); }
+  };
+
+  const removeBrandFavicon = async () => {
+    setSavingBrand(true);
+    const error = await saveSiteSetting("brand_favicon", "");
+    setSavingBrand(false);
+    if (error) { Swal.fire("Error", "Failed to remove favicon.", "error"); return; }
+    setBrandFavicon("");
+    setSiteSettings((prev) => ({ ...prev, brand_favicon: "" }));
   };
 
   const toggleSiteSetting = async (key) => {
@@ -1484,9 +1540,9 @@ const Admin = () => {
           <aside className="relative flex flex-col justify-between overflow-hidden bg-[#0b2530] px-6 py-8 text-white sm:px-10 lg:w-[44%] lg:px-14 lg:py-12">
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.13]" style={{ backgroundImage: "radial-gradient(circle, #5eead4 1px, transparent 1px)", backgroundSize: "26px 26px" }} />
             <div className="relative flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-500 text-sm font-bold tracking-wide text-white">AG</span>
+              {brandFavicon ? <img src={brandFavicon} alt="" className="h-10 w-10 rounded-lg object-contain" /> : <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-500 text-sm font-bold tracking-wide text-white">AG</span>}
               <span className="leading-tight">
-                <span className="block font-semibold">HiddenLab</span>
+                <span className="block font-semibold">{brandName || "Ali"}</span>
                 <span className="block text-xs text-teal-100/70">Portfolio admin</span>
               </span>
             </div>
@@ -1570,7 +1626,7 @@ const Admin = () => {
         {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" onClick={() => setSidebarOpen(false)} />}
         <aside className={`fixed inset-y-0 left-0 z-40 w-64 h-screen shrink-0 bg-white border-r border-slate-200 flex flex-col transition-all duration-300 ${sidebarMini ? "lg:w-20" : "lg:w-64"} ${sidebarHidden ? "lg:-translate-x-full" : "lg:translate-x-0"} ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
           <div className={`flex items-center justify-between h-16 border-b border-slate-100 ${sidebarMini ? "px-6 lg:px-0 lg:justify-center" : "px-6"}`}>
-            <span className="text-lg font-bold text-slate-800"><span className={sidebarMini ? "lg:hidden" : ""}>HiddenLab</span>{sidebarMini && <span className="hidden lg:inline">HL</span>}</span>
+            <span className="flex items-center gap-2 text-lg font-bold text-slate-800">{brandFavicon && <img src={brandFavicon} alt="" className="h-7 w-7 rounded-md object-contain" />}<span className={sidebarMini ? "lg:hidden" : ""}>{brandName || "Ali"}</span>{sidebarMini && <span className="hidden lg:inline">{(brandName || "Ali").slice(0, 2).toUpperCase()}</span>}</span>
             <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden p-2 rounded-lg hover:bg-slate-100" aria-label="Close menu"><X className="w-5 h-5" /></button>
           </div>
           <nav className={`flex-1 overflow-y-auto py-5 space-y-1 ${sidebarMini ? "px-4 lg:px-3" : "px-4"}`}>
@@ -2616,6 +2672,28 @@ const Admin = () => {
               </div>
             )}
             {activeSection === "settings" && (
+              <div className="space-y-6">
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <h2 className="text-lg font-semibold text-slate-800">Brand</h2>
+                <p className="text-sm text-slate-500 mt-1">Header name (top left) and favicon — the same on the front end and in admin. The favicon is resized automatically so it fits every viewport.</p>
+                <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-sm text-slate-600 mb-1">Header Name</label>
+                    <div className="flex gap-2">
+                      <input value={brandName} onChange={(e) => setBrandName(e.target.value)} placeholder="Ali" className="flex-1 min-w-0 px-3 min-h-[40px] rounded-lg border border-slate-200 text-sm" />
+                      <button type="button" disabled={savingBrand} onClick={saveBrandName} className="px-4 min-h-[40px] rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition disabled:opacity-50">Save</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm text-slate-600 mb-1">Favicon</label>
+                    <div className="flex items-center gap-3">
+                      {brandFavicon && <img src={brandFavicon} alt="favicon preview" className="h-10 w-10 rounded-lg border border-slate-200 bg-slate-50 object-contain p-1" />}
+                      <input type="file" accept="image/*,.ico,.svg" disabled={savingBrand} onChange={(e) => { uploadBrandFavicon(e.target.files?.[0]); e.target.value = ""; }} className="text-sm min-w-0" />
+                      {brandFavicon && <button type="button" disabled={savingBrand} onClick={removeBrandFavicon} className="px-3 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium disabled:opacity-50">Remove</button>}
+                    </div>
+                  </div>
+                </div>
+              </div>
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
                 <h2 className="text-lg font-semibold text-slate-800">Show on Front End</h2>
                 <p className="text-sm text-slate-500 mt-1">On = the section is shown on the public page, off = hidden. Changes are saved immediately.</p>
@@ -2654,6 +2732,7 @@ const Admin = () => {
                     </div>
                   </div>
                 ))}
+              </div>
               </div>
             )}
           </div></main>

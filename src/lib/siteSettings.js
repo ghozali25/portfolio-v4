@@ -18,9 +18,19 @@ export const SECTION_DEFS = [
   { key: "certificates_tab", label: "Certificates Tab", desc: "Certificates tab in Portfolio", group: "Portfolio Tabs" },
 ];
 
-export const DEFAULT_SITE_SETTINGS = Object.fromEntries(
-  SECTION_DEFS.map((d) => [d.key, true])
-);
+export const DEFAULT_SITE_SETTINGS = {
+  ...Object.fromEntries(SECTION_DEFS.map((d) => [d.key, true])),
+  // Brand: nama header kiri + favicon, sama di front end dan admin,
+  // diganti dari menu Settings admin.
+  brand_name: "Ali",
+  brand_favicon: "",
+};
+
+// Terapkan favicon dari admin ke tab browser (front end + admin).
+export function applyFavicon(url) {
+  if (!url || typeof document === "undefined") return;
+  document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="shortcut icon"]').forEach((el) => { el.href = url; });
+}
 
 const toBool = (v) => !(v === false || v === "false" || v === 0);
 
@@ -32,7 +42,7 @@ export async function fetchSiteSettings() {
     if (error) return { settings: { ...DEFAULT_SITE_SETTINGS }, missing: true };
     const settings = { ...DEFAULT_SITE_SETTINGS };
     (data || []).forEach((row) => {
-      if (row.key in settings) settings[row.key] = toBool(row.value);
+      if (row.key in settings) settings[row.key] = typeof settings[row.key] === "string" ? String(row.value ?? "") : toBool(row.value);
     });
     return { settings, missing: false };
   } catch (_) {

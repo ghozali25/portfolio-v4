@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import Navbar from "./components/Navbar";
 import { AnimatePresence } from 'framer-motion';
 import { trackPageView } from "./lib/analytics";
-import { DEFAULT_SITE_SETTINGS, fetchSiteSettings } from "./lib/siteSettings";
+import { DEFAULT_SITE_SETTINGS, fetchSiteSettings, applyFavicon } from "./lib/siteSettings";
 import { fetchSiteContent } from "./lib/siteContent";
 import { ArrowUp } from "lucide-react";
 import CommandPalette from "./components/CommandPalette";
@@ -155,7 +155,7 @@ function App() {
   const [content, setContent] = useState({ faq: [], testimonials: [], extras: {} });
   useEffect(() => {
     let alive = true;
-    fetchSiteSettings().then(({ settings: s }) => { if (alive) setSettings(s); });
+    fetchSiteSettings().then(({ settings: s }) => { if (alive) { setSettings(s); applyFavicon(s.brand_favicon); } });
     fetchSiteContent().then(({ content: c }) => { if (alive) setContent(c); });
     return () => { alive = false; };
   }, []);
