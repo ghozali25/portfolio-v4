@@ -1,13 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
-import { Bell, Eye, EyeOff, User, Lock } from "lucide-react";
+import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut } from "lucide-react";
 
 const Admin = () => {
   // Auth
   const [isAuthed, setIsAuthed] = useState(() => localStorage.getItem("admin_auth") === "1");
   const [loginForm, setLoginForm] = useState({ user: "", pass: "" });
   const [showPassword, setShowPassword] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("dashboard");
+  const goSection = (id) => {
+    setActiveSection(id);
+    setSidebarOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   useEffect(() => {
     if (isAuthed) {
@@ -703,7 +710,7 @@ const Admin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#4c1d95] via-[#312e81] to-[#1e1b4b] text-white px-3 sm:px-8 py-6 sm:py-10 flex items-center justify-center">
+    <div className={isAuthed ? "min-h-screen bg-slate-100 text-slate-800" : "min-h-screen bg-gradient-to-br from-[#4c1d95] via-[#312e81] to-[#1e1b4b] text-white px-3 sm:px-8 py-6 sm:py-10 flex items-center justify-center"}>
       {!isAuthed ? (
         <div className="w-full max-w-5xl bg-white/10 backdrop-blur-2xl rounded-3xl shadow-[0_24px_80px_rgba(15,23,42,0.9)] border border-white/10 overflow-hidden flex flex-col md:flex-row">
           {/* Left welcome panel */}
@@ -787,37 +794,72 @@ const Admin = () => {
           </div>
         </div>
       ) : (
-      <div className="w-full max-w-6xl bg-white/10 backdrop-blur-2xl rounded-3xl shadow-[0_24px_80px_rgba(15,23,42,0.9)] border border-white/10 px-4 sm:px-8 py-6 md:py-8">
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#6366f1] to-[#a855f7]">Admin Panel</h1>
-          <p className="text-gray-300 text-sm">Tambah, edit, hapus Projects, Certificates, Clients, dan pesan kontak. Data disimpan di Supabase (Postgres + Storage).</p>
-          <div className="inline-flex items-center gap-2 text-xs text-gray-200 bg-white/5 border border-white/10 rounded-full px-3 py-1 w-fit mt-1">
-            <div className="relative">
-              <Bell className="w-4 h-4 text-[#6366f1]" />
-              {unreadContactsCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-[10px] flex items-center justify-center text-white">
-                  {unreadContactsCount}
-                </span>
-              )}
-            </div>
-            <span>
-              {contacts.length === 0
-                ? "No contact messages"
-                : unreadContactsCount > 0
-                  ? `${unreadContactsCount} unread of ${contacts.length} messages`
-                  : `All ${contacts.length} messages read`}
-            </span>
+      <div className="flex min-h-screen">
+        {sidebarOpen && <div className="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" onClick={() => setSidebarOpen(false)} />}
+        <aside className={`fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+          <div className="flex items-center justify-between px-6 h-16 border-b border-slate-100">
+            <span className="text-lg font-bold text-slate-800">HiddenLab</span>
+            <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden p-2 rounded-lg hover:bg-slate-100" aria-label="Close menu"><X className="w-5 h-5" /></button>
           </div>
-        </div>
-        <button onClick={handleLogout} className="px-5 min-h-[44px] shrink-0 rounded-full bg-white/10 border border-white/20 text-sm font-medium hover:bg-white/15 active:scale-[.97] transition">Logout</button>
-      </div>
+          <nav className="flex-1 overflow-y-auto px-4 py-5 space-y-1">
+            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Menu</p>
+            {[
+              { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+              { id: "contacts", label: "Contact Messages", icon: Mail, badge: unreadContactsCount },
+              { id: "projects", label: "Projects", icon: Briefcase, badge: projects.length },
+              { id: "about", label: "About", icon: User },
+              { id: "clients", label: "Clients", icon: Users, badge: clients.length },
+              { id: "certificates", label: "Certificates", icon: Award, badge: certificates.length },
+            ].map((item) => (
+              <button key={item.id} type="button" onClick={() => goSection(item.id)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${activeSection === item.id ? "bg-indigo-50 text-indigo-600" : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"}`}>
+                <item.icon className="w-5 h-5 shrink-0" />
+                <span className="flex-1 text-left">{item.label}</span>
+                {item.badge > 0 && <span className="min-w-[22px] px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-600 text-[11px] font-semibold text-center">{item.badge}</span>}
+              </button>
+            ))}
+          </nav>
+          <div className="p-4 border-t border-slate-100">
+            <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600 transition">
+              <LogOut className="w-5 h-5" /> Logout
+            </button>
+          </div>
+        </aside>
+
+        <div className="flex-1 min-w-0 flex flex-col">
+          <header className="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center gap-3">
+            <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-lg border border-slate-200 hover:bg-slate-50" aria-label="Open menu"><Menu className="w-5 h-5" /></button>
+            <h1 className="text-lg sm:text-xl font-semibold text-slate-800 flex-1 truncate">Admin Panel</h1>
+            <div className="relative p-2 rounded-full border border-slate-200 text-slate-500">
+              <Bell className="w-5 h-5" />
+              {unreadContactsCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-[10px] font-semibold flex items-center justify-center text-white">{unreadContactsCount}</span>}
+            </div>
+            <button onClick={handleLogout} className="hidden sm:inline-flex items-center gap-2 px-4 min-h-[40px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition"><LogOut className="w-4 h-4" /> Logout</button>
+          </header>
+
+          <main id="dashboard" className="w-full max-w-[1400px] mx-auto p-4 sm:p-6 space-y-6 scroll-mt-20">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+              {[
+                { label: "Projects", value: projects.length, icon: Briefcase },
+                { label: "Certificates", value: certificates.length, icon: Award },
+                { label: "Clients", value: clients.length, icon: Users },
+                { label: "Unread Messages", value: unreadContactsCount, icon: Mail },
+              ].map((stat) => (
+                <div key={stat.label} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center gap-4">
+                  <span className="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><stat.icon className="w-5 h-5" /></span>
+                  <span className="min-w-0">
+                    <span className="block text-2xl font-bold text-slate-800 leading-none">{stat.value}</span>
+                    <span className="block mt-1 text-xs text-slate-500 truncate">{stat.label}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
 
       {/* Contacts / Messages */}
-      <div className="bg-[#050315]/80 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-6 md:p-8 mb-6 sm:mb-10">
-        <h2 className="text-xl font-semibold mb-4">Contact Messages</h2>
+      <div id="contacts" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-800 mb-5">Contact Messages</h2>
         {contacts.length === 0 ? (
-          <p className="text-gray-400">Belum ada pesan.</p>
+          <p className="text-slate-500">Belum ada pesan.</p>
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3 text-sm">
@@ -849,11 +891,11 @@ const Admin = () => {
                       Swal.fire('Error', e.message || 'Failed to update messages', 'error');
                     }
                   }}
-                  className="px-4 min-h-[44px] rounded-lg bg-white/10 border border-white/20 text-xs active:scale-[.97] transition disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="px-4 min-h-[44px] rounded-lg bg-white border border-slate-200 text-xs active:scale-[.97] transition disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   Mark as read
                 </button>
-                <span className="text-gray-400 text-xs">
+                <span className="text-slate-500 text-xs">
                   Page {contactsPage} of {totalContactsPages} (total {contacts.length})
                 </span>
               </div>
@@ -862,7 +904,7 @@ const Admin = () => {
                   type="button"
                   onClick={() => setContactsPage((p) => Math.max(1, p - 1))}
                   disabled={contactsPage === 1}
-                  className="px-4 min-h-[44px] rounded-lg bg-white/10 border border-white/10 disabled:opacity-40 active:scale-[.97] transition"
+                  className="px-4 min-h-[44px] rounded-lg bg-white border border-slate-200 disabled:opacity-40 active:scale-[.97] transition"
                 >
                   Prev
                 </button>
@@ -870,7 +912,7 @@ const Admin = () => {
                   type="button"
                   onClick={() => setContactsPage((p) => Math.min(totalContactsPages, p + 1))}
                   disabled={contactsPage === totalContactsPages}
-                  className="px-4 min-h-[44px] rounded-lg bg-white/10 border border-white/10 disabled:opacity-40 active:scale-[.97] transition"
+                  className="px-4 min-h-[44px] rounded-lg bg-white border border-slate-200 disabled:opacity-40 active:scale-[.97] transition"
                 >
                   Next
                 </button>
@@ -880,7 +922,7 @@ const Admin = () => {
             <div className="overflow-x-auto">
               <table className="min-w-[640px] w-full text-sm">
                 <thead>
-                  <tr className="text-left text-gray-300 border-b border-white/10">
+                  <tr className="text-left text-slate-600 border-b border-slate-200">
                     <th className="py-2 pr-3">
                       <input
                         type="checkbox"
@@ -901,7 +943,7 @@ const Admin = () => {
                 </thead>
                 <tbody>
                   {currentContacts.map((c) => (
-                    <tr key={c.id} className="border-b border-white/5 align-top hover:bg-white/5 transition-colors">
+                    <tr key={c.id} className="border-b border-slate-100 align-top hover:bg-slate-50 transition-colors">
                       <td className="py-2 pr-3 align-top">
                         <input
                           type="checkbox"
@@ -910,19 +952,19 @@ const Admin = () => {
                           onChange={() => toggleSelectContact(c.id)}
                         />
                       </td>
-                      <td className="py-2 pr-4 text-gray-400 text-xs align-top">
+                      <td className="py-2 pr-4 text-slate-500 text-xs align-top">
                         {c.created_at ? new Date(c.created_at).toLocaleString() : '-'}
                       </td>
                       <td className="py-2 pr-4 font-medium align-top">{c.name}</td>
-                      <td className="py-2 pr-4 text-blue-300 break-all align-top">
+                      <td className="py-2 pr-4 text-indigo-600 break-all align-top">
                         <a href={`mailto:${c.email}`} className="hover:underline">{c.email}</a>
                       </td>
                       <td className="py-2 pr-4 align-top">
                         {c.is_read
-                          ? <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/15 text-[10px] text-emerald-300 border border-emerald-500/30">Sudah dibaca</span>
-                          : <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-yellow-500/15 text-[10px] text-yellow-300 border border-yellow-500/30">Belum dibaca</span>}
+                          ? <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-[10px] text-emerald-600 border border-emerald-200">Sudah dibaca</span>
+                          : <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-[10px] text-amber-600 border border-amber-200">Belum dibaca</span>}
                       </td>
-                      <td className="py-2 text-gray-200 whitespace-pre-wrap align-top">
+                      <td className="py-2 text-slate-700 whitespace-pre-wrap align-top">
                         {c.message}
                       </td>
                     </tr>
@@ -935,50 +977,50 @@ const Admin = () => {
       </div>
 
       {/* Project Form */}
-      <div className="bg-[#050315]/80 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-6 md:p-8 mb-6 sm:mb-10">
-        <h2 className="text-xl font-semibold mb-4">{editingProjectId ? 'Edit Project' : 'Create Project'}</h2>
+      <div id="projects" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-800 mb-5">{editingProjectId ? 'Edit Project' : 'Create Project'}</h2>
         <form onSubmit={editingProjectId ? saveEditProject : onCreateProject} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="col-span-1">
-            <label className="block text-sm text-gray-300 mb-1">Title</label>
-            <input name="Title" value={projectForm.Title} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" required />
+            <label className="block text-sm text-slate-600 mb-1">Title</label>
+            <input name="Title" value={projectForm.Title} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" required />
           </div>
           <div className="col-span-1">
-            <label className="block text-sm text-gray-300 mb-1">Link (Live)</label>
-            <input name="Link" value={projectForm.Link} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" />
+            <label className="block text-sm text-slate-600 mb-1">Link</label>
+            <input name="Link" value={projectForm.Link} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" />
           </div>
           <div className="col-span-1">
-            <label className="block text-sm text-gray-300 mb-1">Github</label>
-            <input name="Github" value={projectForm.Github} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" />
+            <label className="block text-sm text-slate-600 mb-1">Github</label>
+            <input name="Github" value={projectForm.Github} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" />
           </div>
           <div className="col-span-1 md:col-span-2">
-            <label className="block text-sm text-gray-300 mb-1">Description</label>
-            <textarea name="Description" value={projectForm.Description} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" rows={3} required />
+            <label className="block text-sm text-slate-600 mb-1">Description</label>
+            <textarea name="Description" value={projectForm.Description} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" rows={3} required />
           </div>
           <div className="col-span-1">
-            <label className="block text-sm text-gray-300 mb-1">Tech Stack (pisahkan dengan koma)</label>
-            <input name="TechStack" value={projectForm.TechStack} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" placeholder="React,Tailwind,Firebase" />
+            <label className="block text-sm text-slate-600 mb-1">Tech Stack</label>
+            <input name="TechStack" value={projectForm.TechStack} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" placeholder="React,Tailwind,Firebase" />
           </div>
           <div className="col-span-1">
-            <label className="block text-sm text-gray-300 mb-1">Features (pisahkan dengan koma)</label>
-            <input name="Features" value={projectForm.Features} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" placeholder="Auth,Dashboard,etc" />
+            <label className="block text-sm text-slate-600 mb-1">Features</label>
+            <input name="Features" value={projectForm.Features} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition" placeholder="Auth,Dashboard,etc" />
           </div>
           <div className="col-span-1 md:col-span-2">
-            <label className="block text-sm font-semibold text-gray-200 mb-1">Banner</label>
-            <input key={projectImgInputKey} name="Img" type="file" accept="image/*" onChange={handleProjectChange} className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20 file:cursor-pointer cursor-pointer" />
+            <label className="block text-sm font-semibold text-slate-700 mb-1">Banner</label>
+            <input key={projectImgInputKey} name="Img" type="file" accept="image/*" onChange={handleProjectChange} className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer cursor-pointer" />
             {projectImgPreview && (
               <div className="mt-3">
-                <img src={projectImgPreview} alt="preview" className="w-48 h-32 object-cover rounded-lg border border-white/10" />
+                <img src={projectImgPreview} alt="preview" className="w-48 h-32 object-cover rounded-lg border border-slate-200" />
               </div>
             )}
           </div>
-          <div className="col-span-1 md:col-span-2 border-t border-white/10 pt-4 mt-2">
-            <label className="block text-sm font-semibold text-gray-200 mb-1">Gallery</label>
-            <input key={galleryInputKey} name="Gallery" type="file" accept="image/*" multiple onChange={handleGalleryChange} className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20 file:cursor-pointer cursor-pointer" />
+          <div className="col-span-1 md:col-span-2 border-t border-slate-200 pt-4 mt-2">
+            <label className="block text-sm font-semibold text-slate-700 mb-1">Gallery</label>
+            <input key={galleryInputKey} name="Gallery" type="file" accept="image/*" multiple onChange={handleGalleryChange} className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer cursor-pointer" />
             {(galleryExisting.length > 0 || galleryNew.length > 0) && (
               <div className="mt-3 flex flex-wrap gap-3">
                 {galleryExisting.map((url) => (
                   <div key={url} className="relative">
-                    <img src={url} alt="gallery" className="w-32 h-24 object-cover rounded-lg border border-white/10" />
+                    <img src={url} alt="gallery" className="w-32 h-24 object-cover rounded-lg border border-slate-200" />
                     <button type="button" onClick={() => removeGalleryExisting(url)} title="Hapus dari gallery" className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 text-white text-sm leading-none hover:bg-red-500">×</button>
                   </div>
                 ))}
@@ -995,7 +1037,7 @@ const Admin = () => {
             <button
               type="submit"
               disabled={isSavingProject}
-              className="relative flex-1 sm:flex-none px-6 py-3 min-h-[48px] rounded-xl overflow-hidden disabled:opacity-60 group active:scale-[.98] transition"
+              className="relative flex-1 sm:flex-none px-6 py-3 min-h-[48px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition"
             >
               <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
               <span className="relative z-10">
@@ -1003,7 +1045,7 @@ const Admin = () => {
               </span>
             </button>
             {editingProjectId && (
-              <button type="button" onClick={resetProjectForm} className="px-6 py-3 min-h-[48px] rounded-xl bg-white/10 border border-white/10 hover:bg-white/15 active:scale-[.98] transition">
+              <button type="button" onClick={resetProjectForm} className="px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition">
                 Cancel
               </button>
             )}
@@ -1012,40 +1054,57 @@ const Admin = () => {
       </div>
 
       {/* Project List */}
-      <div className="bg-[#050315]/80 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-6 md:p-8 mb-6 sm:mb-10">
-        <h2 className="text-xl font-semibold mb-4">Projects</h2>
-        <p className="text-xs text-gray-400 mb-4">{projects.length} project</p>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-          {projects.map((p) => (
-            <div key={p.id} className="group p-3 sm:p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-indigo-300/40 hover:bg-white/[.07] hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(99,102,241,.25)] transition-all duration-300 flex gap-3 sm:gap-4">
-              {p.Img ? (
-                <img src={p.Img} alt={p.Title} loading="lazy" className="w-24 h-16 sm:w-32 sm:h-20 shrink-0 object-cover rounded-xl border border-white/10 group-hover:scale-[1.03] transition-transform duration-300" />
-              ) : (
-                <div className="w-24 h-16 sm:w-32 sm:h-20 shrink-0 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-[10px] text-gray-500">No image</div>
-              )}
-              <div className="min-w-0 flex-1 flex flex-col gap-1.5">
-                <h3 className="font-semibold leading-snug line-clamp-2">{p.Title}</h3>
-                <p className="text-sm text-gray-400 line-clamp-2">{p.Description}</p>
-                <div className="mt-auto flex gap-2 pt-1">
-                  <button onClick={()=>startEditProject(p)} className="px-4 min-h-[44px] rounded-lg bg-white/10 hover:bg-white/20 active:scale-[.97] transition text-sm">Edit</button>
-                  <button onClick={()=>deleteProject(p)} className="px-4 min-h-[44px] rounded-lg bg-red-500/20 text-red-300 hover:bg-red-500/30 active:scale-[.97] transition text-sm">Delete</button>
-                </div>
-              </div>
-            </div>
-          ))}
-          {projects.length === 0 && <p className="text-gray-400">Belum ada project.</p>}
+      <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-800 mb-5">Projects</h2>
+        <p className="text-xs text-slate-500 mb-4">{projects.length} project</p>
+        <div className="overflow-x-auto -mx-5 sm:-mx-6 px-5 sm:px-6">
+          <table className="min-w-[720px] w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs uppercase tracking-wider text-slate-400 border-b border-slate-200">
+                <th className="py-3 pr-4 font-semibold">Project</th>
+                <th className="py-3 pr-4 font-semibold">Description</th>
+                <th className="py-3 pr-4 font-semibold">Gallery</th>
+                <th className="py-3 font-semibold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {projects.map((p) => (
+                <tr key={p.id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
+                  <td className="py-3 pr-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {p.Img ? (
+                        <img src={p.Img} alt={p.Title} loading="lazy" className="w-20 h-12 shrink-0 object-cover rounded-lg border border-slate-200" />
+                      ) : (
+                        <div className="w-20 h-12 shrink-0 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center text-[10px] text-slate-400">No image</div>
+                      )}
+                      <span className="font-medium text-slate-800 line-clamp-2">{p.Title}</span>
+                    </div>
+                  </td>
+                  <td className="py-3 pr-4 text-slate-500"><p className="line-clamp-2 max-w-md">{p.Description}</p></td>
+                  <td className="py-3 pr-4 text-slate-500">{Array.isArray(p.Gallery) ? p.Gallery.length : 0}</td>
+                  <td className="py-3">
+                    <div className="flex justify-end gap-2">
+                      <button onClick={() => { startEditProject(p); goSection("projects"); }} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                      <button onClick={() => deleteProject(p)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {projects.length === 0 && <p className="text-slate-500 py-4">Belum ada project.</p>}
         </div>
       </div>
 
       {/* About Photo */}
-      <div className="bg-[#050315]/80 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-6 md:p-8 mb-6 sm:mb-10">
-        <h2 className="text-xl font-semibold mb-4">About Photo</h2>
+      <div id="about" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-800 mb-5">About Photo</h2>
         <div className="flex flex-col md:flex-row gap-6 items-start">
-          <div className="w-40 h-40 rounded-full overflow-hidden border border-white/10 bg-white/5 flex items-center justify-center">
+          <div className="w-40 h-40 rounded-full overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center">
             {aboutPhotoUrl ? (
               <img src={aboutPhotoUrl} alt="About" className="w-full h-full object-cover" />
             ) : (
-              <span className="text-gray-400 text-sm">No photo</span>
+              <span className="text-slate-500 text-sm">No photo</span>
             )}
           </div>
           <div className="flex-1 space-y-3">
@@ -1053,7 +1112,7 @@ const Admin = () => {
               id="about-photo-input"
               type="file"
               accept="image/*"
-              className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20 file:cursor-pointer cursor-pointer"
+              className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer cursor-pointer"
               onChange={(e)=>{
                 const file = e.target.files?.[0] || null;
                 setAboutSelectedFile(file);
@@ -1064,34 +1123,32 @@ const Admin = () => {
             />
             {aboutPreviewUrl && (
               <div className="mt-2">
-                <p className="text-xs text-gray-400 mb-1">Preview (belum diupload):</p>
-                <img src={aboutPreviewUrl} alt="about preview" className="w-32 h-32 object-cover rounded-full border border-white/10" />
+                <img src={aboutPreviewUrl} alt="about preview" className="w-32 h-32 object-cover rounded-full border border-slate-200" />
               </div>
             )}
             <div className="flex flex-wrap gap-3">
               <button onClick={() => {
                 const el = document.getElementById('about-photo-input');
                 if (el) el.click();
-              }} className="px-5 min-h-[44px] rounded-xl bg-white/10 border border-white/10 hover:bg-white/15 active:scale-[.98] transition" disabled={aboutUploading}>
+              }} className="px-5 min-h-[44px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition" disabled={aboutUploading}>
                 Pilih File
               </button>
-              <button onClick={() => uploadAboutPhoto(aboutSelectedFile)} className="px-5 min-h-[44px] rounded-xl bg-gradient-to-r from-[#6366f1] to-[#a855f7] disabled:opacity-60 active:scale-[.98] transition" disabled={aboutUploading || !aboutSelectedFile}>
+              <button onClick={() => uploadAboutPhoto(aboutSelectedFile)} className="px-5 min-h-[44px] rounded-xl bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-white disabled:opacity-60 active:scale-[.98] transition" disabled={aboutUploading || !aboutSelectedFile}>
                 {aboutUploading ? 'Uploading...' : 'Upload / Replace'}
               </button>
               {aboutPhotoUrl && (
-                <button onClick={deleteAboutPhoto} className="px-5 min-h-[44px] rounded-xl bg-red-500/20 text-red-300 hover:bg-red-500/30 active:scale-[.98] transition">Delete</button>
+                <button onClick={deleteAboutPhoto} className="px-5 min-h-[44px] rounded-xl bg-red-50 text-red-600 hover:bg-red-100 active:scale-[.98] transition">Delete</button>
               )}
             </div>
-            <p className="text-xs text-gray-400">File disimpan di Storage: profile-images/about/profile.png</p>
           </div>
         </div>
       </div>
 
       {/* About Summary */}
-      <div className="bg-[#050315]/80 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-6 md:p-8 mb-6 sm:mb-10">
-        <h2 className="text-xl font-semibold mb-4">About Summary</h2>
+      <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-800 mb-5">About Summary</h2>
         <textarea
-          className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition min-h-[140px]"
+          className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition min-h-[140px]"
           placeholder="Tulis ringkasan About..."
           value={aboutSummary}
           onChange={(e)=>setAboutSummary(e.target.value)}
@@ -1100,26 +1157,24 @@ const Admin = () => {
           <button
             onClick={saveAboutSummary}
             disabled={aboutSummarySaving}
-            className="relative px-5 min-h-[44px] rounded-xl overflow-hidden disabled:opacity-60 group active:scale-[.98] transition"
+            className="relative px-5 min-h-[44px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition"
           >
             <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
             <span className="relative z-10">{aboutSummarySaving ? 'Saving...' : 'Save'}</span>
           </button>
           {aboutSummary && (
-            <button onClick={deleteAboutSummary} className="px-5 min-h-[44px] rounded-xl bg-red-500/20 text-red-300 hover:bg-red-500/30 active:scale-[.98] transition">Delete</button>
+            <button onClick={deleteAboutSummary} className="px-5 min-h-[44px] rounded-xl bg-red-50 text-red-600 hover:bg-red-100 active:scale-[.98] transition">Delete</button>
           )}
         </div>
-        <p className="text-xs text-gray-400 mt-2">Disimpan di Storage: profile-images/about/summary.txt</p>
       </div>
 
       {/* About CV Link (PDF only) */}
-      <div className="bg-[#050315]/80 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-6 md:p-8 mb-6 sm:mb-10">
-        <h2 className="text-xl font-semibold mb-2">About CV (PDF)</h2>
-        <p className="text-xs text-gray-400 mb-3">Masukkan tautan ke file CV dalam format PDF (bukan foto profil). Contoh: tautan Google Drive yang mengarah ke PDF.</p>
+      <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-800 mb-5">About CV (PDF)</h2>
         <input
           type="url"
           placeholder="https://..."
-          className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition"
+          className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition"
           value={cvLink}
           onChange={(e)=>setCvLink(e.target.value)}
           onPaste={(e)=>{
@@ -1138,45 +1193,44 @@ const Admin = () => {
           <button
             onClick={saveCvLink}
             disabled={cvSaving}
-            className="relative px-5 min-h-[44px] rounded-xl overflow-hidden disabled:opacity-60 group active:scale-[.98] transition"
+            className="relative px-5 min-h-[44px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition"
           >
             <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
             <span className="relative z-10">{cvSaving ? 'Saving...' : 'Save'}</span>
           </button>
           {cvLink && (
-            <button onClick={deleteCvLink} className="px-5 min-h-[44px] rounded-xl bg-red-500/20 text-red-300 hover:bg-red-500/30 active:scale-[.98] transition">Delete</button>
+            <button onClick={deleteCvLink} className="px-5 min-h-[44px] rounded-xl bg-red-50 text-red-600 hover:bg-red-100 active:scale-[.98] transition">Delete</button>
           )}
         </div>
-        <p className="text-xs text-gray-400 mt-2">Disimpan di Storage: profile-images/about/cv_link.txt</p>
       </div>
 
       {/* Clients Form */}
-      <div className="bg-[#050315]/80 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-6 md:p-8 mb-6 sm:mb-10">
-        <h2 className="text-xl font-semibold mb-4">Add Client</h2>
+      <div id="clients" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-800 mb-5">Add Client</h2>
         <form onSubmit={onCreateClient} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm text-gray-300 mb-1">Client Image</label>
+            <label className="block text-sm text-slate-600 mb-1">Client Image</label>
             <input
               id="client-input"
               type="file"
               accept="image/*"
-              className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-white/10 file:text-white hover:file:bg-white/20 file:cursor-pointer cursor-pointer"
+              className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer cursor-pointer"
               onChange={(e)=>{ const file=e.target.files?.[0]||null; setClientImg(file); if (clientPreview) { URL.revokeObjectURL(clientPreview);} if (file) setClientPreview(URL.createObjectURL(file)); else setClientPreview(""); }}
               required
             />
             {clientPreview && (
               <div className="mt-3">
-                <img src={clientPreview} alt="preview" className="w-32 h-32 object-contain rounded-lg border border-white/10 bg-white/5 p-2" />
+                <img src={clientPreview} alt="preview" className="w-32 h-32 object-contain rounded-lg border border-slate-200 bg-slate-50 p-2" />
               </div>
             )}
           </div>
           <div>
-            <label className="block text-sm text-gray-300 mb-1">Client Name (optional)</label>
+            <label className="block text-sm text-slate-600 mb-1">Client Name</label>
             <input
               type="text"
               value={clientName}
               onChange={(e)=>setClientName(e.target.value)}
-              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition"
+              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition"
               placeholder="Company Name"
             />
           </div>
@@ -1184,7 +1238,7 @@ const Admin = () => {
             <button
               type="submit"
               disabled={isSavingClient}
-              className="relative flex-1 sm:flex-none px-6 py-3 min-h-[48px] rounded-xl overflow-hidden disabled:opacity-60 group active:scale-[.98] transition"
+              className="relative flex-1 sm:flex-none px-6 py-3 min-h-[48px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition"
             >
               <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
               <span className="relative z-10">{isSavingClient ? 'Saving...' : 'Save Client'}</span>
@@ -1194,26 +1248,26 @@ const Admin = () => {
       </div>
 
       {/* Clients List */}
-      <div className="bg-[#050315]/80 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-6 md:p-8 mb-6 sm:mb-10">
-        <h2 className="text-xl font-semibold mb-4">Clients</h2>
+      <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-800 mb-5">Clients</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
           {clients.map((c)=> (
-            <div key={c.id} className="p-3 rounded-2xl bg-white/5 border border-white/10 hover:border-indigo-300/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center gap-2">
-              <img src={c.Img} alt={c.Name||'Client'} className="w-20 h-20 object-contain rounded-lg bg-white/5 p-2 border border-white/10" />
-              <div className="text-xs text-gray-300 truncate w-full text-center">{c.Name || '—'}</div>
+            <div key={c.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-300/40 hover:-translate-y-0.5 transition-all duration-300 flex flex-col items-center gap-2">
+              <img src={c.Img} alt={c.Name||'Client'} className="w-20 h-20 object-contain rounded-lg bg-slate-50 p-2 border border-slate-200" />
+              <div className="text-xs text-slate-600 truncate w-full text-center">{c.Name || '—'}</div>
               <button onClick={()=>deleteClient(c)} className="px-4 min-h-[44px] rounded-lg bg-red-500/70 hover:bg-red-500 text-white text-xs active:scale-[.97] transition">Delete</button>
             </div>
           ))}
-          {clients.length === 0 && <p className="text-gray-400">Belum ada client.</p>}
+          {clients.length === 0 && <p className="text-slate-500">Belum ada client.</p>}
         </div>
       </div>
 
       {/* Certificate Form */}
-      <div className="bg-[#050315]/80 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-6 md:p-8">
-        <h2 className="text-xl font-semibold mb-4">{editingCertificateId ? 'Edit Certificate' : 'Add Certificate'}</h2>
+      <div id="certificates" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-800 mb-5">{editingCertificateId ? 'Edit Certificate' : 'Add Certificate'}</h2>
         <form onSubmit={editingCertificateId ? saveEditCertificate : onCreateCertificate} className="grid grid-cols-1 gap-4">
           <div>
-            <label className="block text-sm text-gray-300 mb-1">Certificate Image{editingCertificateId ? ' (optional)' : ''}</label>
+            <label className="block text-sm text-slate-600 mb-1">Certificate Image</label>
             <input
               id="certificate-input"
               type="file"
@@ -1229,16 +1283,16 @@ const Admin = () => {
             />
             {certificatePreview && (
               <div className="mt-3">
-                <img src={certificatePreview} alt="preview" className="w-48 h-32 object-cover rounded-lg border border-white/10" />
+                <img src={certificatePreview} alt="preview" className="w-48 h-32 object-cover rounded-lg border border-slate-200" />
               </div>
             )}
           </div>
           <div>
-            <label className="block text-sm text-gray-300 mb-1">Credential Link (optional)</label>
+            <label className="block text-sm text-slate-600 mb-1">Credential Link</label>
             <input
               type="url"
               placeholder="https://..."
-              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white/10 border border-white/10 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition"
+              className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400/60 focus:border-indigo-300/40 transition"
               value={certificateLink}
               onChange={(e)=>setCertificateLink(e.target.value)}
             />
@@ -1248,7 +1302,7 @@ const Admin = () => {
               <button
                 type="submit"
                 disabled={isSavingCertificate}
-                className="relative flex-1 sm:flex-none px-6 py-3 min-h-[48px] rounded-xl overflow-hidden disabled:opacity-60 group active:scale-[.98] transition"
+                className="relative flex-1 sm:flex-none px-6 py-3 min-h-[48px] rounded-xl overflow-hidden text-white disabled:opacity-60 group active:scale-[.98] transition"
               >
                 <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
                 <span className="relative z-10">
@@ -1256,7 +1310,7 @@ const Admin = () => {
                 </span>
               </button>
               {editingCertificateId && (
-                <button type="button" onClick={()=>{ setEditingCertificateId(null); setCertificateImg(null); setCertificateLink(""); const input = document.getElementById('certificate-input'); if (input) input.value = ""; if (certificatePreview) { URL.revokeObjectURL(certificatePreview); setCertificatePreview(""); } }} className="px-6 py-3 min-h-[48px] rounded-xl bg-white/10 border border-white/10 hover:bg-white/15 active:scale-[.98] transition">Cancel</button>
+                <button type="button" onClick={()=>{ setEditingCertificateId(null); setCertificateImg(null); setCertificateLink(""); const input = document.getElementById('certificate-input'); if (input) input.value = ""; if (certificatePreview) { URL.revokeObjectURL(certificatePreview); setCertificatePreview(""); } }} className="px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition">Cancel</button>
               )}
             </div>
           </div>
@@ -1264,27 +1318,29 @@ const Admin = () => {
       </div>
 
       {/* Certificate List */}
-      <div className="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-6 md:p-8 mt-6 sm:mt-10">
-        <h2 className="text-xl font-semibold mb-4">Certificates</h2>
+      <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-800 mb-5">Certificates</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {certificates.map((c) => (
-            <div key={c.id} className="relative group p-2 rounded-2xl bg-white/5 border border-white/10 hover:border-indigo-300/40 hover:-translate-y-0.5 transition-all duration-300">
-              <img src={c.Img} alt="cert" className="w-full h-auto rounded-lg border border-white/10" />
+            <div key={c.id} className="relative group p-2 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-300/40 hover:-translate-y-0.5 transition-all duration-300">
+              <img src={c.Img} alt="cert" className="w-full h-auto rounded-lg border border-slate-200" />
               <div className="flex items-center justify-between mt-2">
-                <div className="text-xs text-gray-400 truncate pr-2">{c.Link || "No credential link"}</div>
+                <div className="text-xs text-slate-500 truncate pr-2">{c.Link || "No credential link"}</div>
                 <div className="flex gap-2">
-                  <button onClick={()=>startEditCertificate(c)} className="px-4 min-h-[44px] inline-flex items-center rounded-lg bg-white/10 hover:bg-white/20 text-xs border border-white/10 active:scale-[.97] transition">Edit</button>
+                  <button onClick={()=>startEditCertificate(c)} className="px-4 min-h-[44px] inline-flex items-center rounded-lg bg-white hover:bg-slate-100 text-xs border border-slate-200 active:scale-[.97] transition">Edit</button>
                   {c.Link && (
-                    <a href={c.Link} target="_blank" rel="noopener noreferrer" className="px-4 min-h-[44px] inline-flex items-center rounded-lg bg-white/10 hover:bg-white/20 text-xs border border-white/10 active:scale-[.97] transition">Open</a>
+                    <a href={c.Link} target="_blank" rel="noopener noreferrer" className="px-4 min-h-[44px] inline-flex items-center rounded-lg bg-white hover:bg-slate-100 text-xs border border-slate-200 active:scale-[.97] transition">Open</a>
                   )}
                   <button onClick={()=>deleteCertificate(c)} className="px-4 min-h-[44px] rounded-lg bg-red-500/70 hover:bg-red-500 text-white text-xs active:scale-[.97] transition">Delete</button>
                 </div>
               </div>
             </div>
           ))}
-          {certificates.length === 0 && <p className="text-gray-400">Belum ada certificate.</p>}
+          {certificates.length === 0 && <p className="text-slate-500">Belum ada certificate.</p>}
         </div>
       </div>
+          </main>
+        </div>
       </div>
       )}
     </div>
