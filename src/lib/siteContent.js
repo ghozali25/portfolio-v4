@@ -55,5 +55,5 @@ export async function saveSiteContent(key, value) {
 }
 
 export const PROJECT_CATEGORIES = [
-  "Odoo Modules", "Dashboards", "Data Analytics", "Migration", "Web Apps", "Other",
+  "Odoo Modules", "Dashboards", "Data Analytics", "Migration", "Web Apps", "GitHub", "GitHub Project", "Other",
 ];

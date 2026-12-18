@@ -14,6 +14,7 @@ import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
 import SectionHeading from "../components/SectionHeading";
 import { Code, Award, Star, Github } from "lucide-react";
+import { isGithubProject } from "../lib/githubProject";
 
 // Separate ShowMore/ShowLess button component
 const ToggleButton = ({ onClick, isShowingMore }) => (
@@ -99,7 +100,7 @@ function a11yProps(index) {
   };
 }
 
-export default function FullWidthTabs({ showCertificatesTab = true }) {
+export default function FullWidthTabs({ showCertificatesTab = true, showGithubTab = true }) {
   const theme = useTheme();
   const [value, setValue] = useState(0);
   const [projects, setProjects] = useState([]);
@@ -249,16 +250,16 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
 
   // Tab Certificates bisa di-hide dari menu Settings admin. Tech Stack
   // sekarang tampil sebagai marquee di bawah hero, bukan tab lagi.
-  const githubProjects = projects.filter((p) => p.Category === "GitHub");
+  const githubProjects = projects.filter(isGithubProject);
   const tabDefs = [
-    { id: "projects", icon: Code, label: `Projects (${projects.length - githubProjects.length})`, visible: true },
-    { id: "github", icon: Github, label: `GitHub Project (${githubProjects.length})`, visible: githubProjects.length > 0 },
+    { id: "projects", icon: Code, label: `Projects (${showGithubTab ? projects.length - githubProjects.length : projects.length})`, visible: true },
+    { id: "github", icon: Github, label: `GitHub Project (${githubProjects.length})`, visible: showGithubTab },
     { id: "certificates", icon: Award, label: `Certificates (${certificates.length})`, visible: showCertificatesTab },
   ].filter((t) => t.visible);
   const activeTab = Math.min(value, tabDefs.length - 1);
   const tabIndex = (id) => tabDefs.findIndex((t) => t.id === id);
 
-  const filteredProjects = projects.filter((p) => p.Category !== "GitHub");
+  const filteredProjects = showGithubTab ? projects.filter((p) => !isGithubProject(p)) : projects;
   const displayedProjects = showAllProjects ? filteredProjects : filteredProjects.slice(0, initialItems);
   const featuredProjects = projects.filter((p) => p.Featured).slice(0, 6);
   const displayedCertificates = showAllCertificates ? certificates : certificates.slice(0, initialItems);
@@ -336,14 +337,14 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
               // Existing styles remain unchanged
               minHeight: "70px",
               "& .MuiTab-root": {
-                fontSize: { xs: "0.9rem", md: "1rem" },
+                fontSize: { xs: "0.78rem", sm: "0.9rem", md: "1rem" },
                 fontWeight: "600",
                 color: "#94a3b8",
                 textTransform: "none",
                 transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-                padding: "20px 0",
+                padding: { xs: "14px 2px", md: "20px 0" },
                 zIndex: 1,
-                margin: "8px",
+                margin: { xs: "4px", sm: "8px" },
                 borderRadius: "12px",
                 "&:hover": {
                   color: "#ffffff",
@@ -437,8 +438,19 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
           </TabPanel>
 
 
-          {githubProjects.length > 0 && (
+          {showGithubTab && (
           <TabPanel value={activeTab} index={tabIndex("github")} dir={theme.direction}>
+            {loading && projects.length === 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8" role="status" aria-label="Loading GitHub projects">
+                {[0,1,2,3,4,5].map((i) => (
+                  <div key={i} className="animate-pulse rounded-2xl bg-slate-400/20 h-64" />
+                ))}
+              </div>
+            ) : githubProjects.length === 0 ? (
+              <div className="text-center py-12">
+                <p className="text-slate-400 text-sm">No GitHub projects yet.</p>
+              </div>
+            ) : (
             <div className="container mx-auto flex justify-center items-center overflow-hidden">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 w-full">
                 {displayedGithub.map((project, index) => (
@@ -450,6 +462,7 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
                 ))}
               </div>
             </div>
+            )}
             {githubProjects.length > initialItems && (
               <div className="mt-6 w-full flex justify-start">
                 <ToggleButton onClick={() => toggleShowMore('github')} isShowingMore={showAllGithub} />

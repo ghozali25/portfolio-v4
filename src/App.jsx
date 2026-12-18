@@ -106,7 +106,7 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settin
             </div>
             {settings.about && <About />}
             {settings.portfolio && (
-              <Portofolio showCertificatesTab={settings.certificates_tab} />
+              <Portofolio showCertificatesTab={settings.certificates_tab} showGithubTab={settings.github_tab} />
             )}
             {/* Experience & Education sesudah Portfolio, sebelum Contact */}
             {(settings.experience || settings.education) && (

@@ -7,6 +7,7 @@ import {
 import Swal from 'sweetalert2';
 import { supabase } from "../lib/supabaseClient";
 import LivePreview from "./LivePreview";
+import { githubButtonUrl } from "../lib/githubProject";
 
 const TECH_ICONS = {
   React: Globe,
@@ -96,13 +97,10 @@ const handleGithubClick = (githubLink) => {
   return true;
 };
 
-// Link GitHub hanya boleh punya king (ghozali25). Selain itu dikosongkan
-// supaya tombolnya tidak tampil — jangan pernah mengarah ke GitHub orang lain.
-const sanitizeGithub = (url, category) => {
-  const value = String(url || '').trim();
-  if (category === 'GitHub') return /^https?:\/\/(www\.)?github\.com\//i.test(value) ? value : '';
-  return /^https?:\/\/(www\.)?github\.com\/ghozali25(\/|$)/i.test(value) ? value : '';
-};
+// Link GitHub hanya boleh punya king (ghozali25), kecuali proyek
+// contributor di tab GitHub Project yang repo-nya memang milik orang
+// lain. Selain itu dikosongkan supaya tombolnya tidak tampil.
+const sanitizeGithub = (project) => githubButtonUrl(project || {});
 
 const ProjectDetails = ({ id }) => {
   const [project, setProject] = useState(null);
@@ -202,7 +200,7 @@ const ProjectDetails = ({ id }) => {
         ...selectedProject,
         Features: selectedProject.Features || [],
         TechStack: selectedProject.TechStack || [],
-        Github: sanitizeGithub(selectedProject.Github, selectedProject.Category),
+        Github: sanitizeGithub(selectedProject),
       };
       setProject(enhancedProject);
     }
@@ -222,7 +220,7 @@ const ProjectDetails = ({ id }) => {
             ...data,
             Features: data.Features || [],
             TechStack: data.TechStack || [],
-            Github: sanitizeGithub(data.Github, data.Category),
+            Github: sanitizeGithub(data),
           });
         } else if (!selectedProject) {
           // Invalid/unknown id: stop the spinner and show not-found instead

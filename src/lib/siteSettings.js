@@ -15,6 +15,7 @@ export const SECTION_DEFS = [
   { key: "testimonials", label: "Testimonials", desc: "Client testimonials (shown when filled)", group: "Page Sections" },
   { key: "faq", label: "FAQ", desc: "Frequently asked questions", group: "Page Sections" },
   { key: "contact", label: "Contact", desc: "Get in Touch form", group: "Page Sections" },
+  { key: "github_tab", label: "GitHub Project Tab", desc: "GitHub Project tab in Portfolio (contributor projects)", group: "Portfolio Tabs" },
   { key: "certificates_tab", label: "Certificates Tab", desc: "Certificates tab in Portfolio", group: "Portfolio Tabs" },
 ];
 

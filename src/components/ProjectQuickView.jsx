@@ -3,6 +3,7 @@ import {
   X, ExternalLink, ArrowRight, Github, Star, Target, Lightbulb, TrendingUp,
 } from "lucide-react";
 import LivePreview from "./LivePreview";
+import { githubButtonUrl } from "../lib/githubProject";
 
 // Case-study quick view: klik kartu proyek membuka modal ringkasan
 // (banner, Problem/Solution/Result, metrics, tech) tanpa pindah
@@ -22,8 +23,7 @@ const ProjectQuickView = ({ project, onClose }) => {
 
   if (!project) return null;
 
-  const github = (project.Category === "GitHub" || /^https?:\/\/github\.com\/ghozali25(\/|$)/i.test(project.Github || ""))
-    ? project.Github : "";
+  const github = githubButtonUrl(project);
   const caseBlocks = [
     ["The Problem", project.Problem, Target],
     ["The Solution", project.Solution, Lightbulb],
