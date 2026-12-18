@@ -83,7 +83,7 @@ const SOCIAL_LINKS = [
   { icon: OdooIcon, link: "https://apps.odoo.com/apps/modules/browse?author=Ahmad%20Ghozali", label: "Odoo Apps Store", wide: true }
 ];
 
-const Home = ({ extras = {} }) => {
+const Home = () => {
   const [text, setText] = useState("")
   const [isTyping, setIsTyping] = useState(true)
   const [wordIndex, setWordIndex] = useState(0)
@@ -188,15 +188,6 @@ const Home = ({ extras = {} }) => {
               data-aos="fade-right"
               data-aos-delay="200">
               <div className="space-y-4 sm:space-y-6">
-                {extras.availability && (
-                  <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-400/30 text-teal-300 text-xs font-medium" data-aos="fade-up" data-aos-delay="400">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-400"></span>
-                    </span>
-                    {extras.availabilityText || "Available for work"}
-                  </span>
-                )}
                 <MainTitle />
 
                 {/* Typing Effect */}

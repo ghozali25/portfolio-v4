@@ -1,37 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Settings, Blocks, ArrowUpCircle, BarChart3, LineChart, PlugZap,
-  Wrench, Quote, ChevronDown, MessageCircle, Star,
-} from "lucide-react";
+import { Quote, ChevronDown, MessageCircle, Star } from "lucide-react";
 import SectionHeading from "./SectionHeading";
-
-const ICONS = { Settings, Blocks, ArrowUpCircle, BarChart3, LineChart, PlugZap, Wrench };
 
 const wrap = "md:px-[6%] xl:px-[10%] px-[5%] w-full py-16 sm:py-20 overflow-hidden";
 const card = "rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-6 hover:border-teal-400/40 hover:-translate-y-1 transition-all duration-300";
-
-export function Services({ items = [] }) {
-  if (!items.length) return null;
-  return (
-    <section id="Services" className={wrap}>
-      <SectionHeading title="Services" subtitle="What I can build and improve for your business." />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
-        {items.map((s, i) => {
-          const Icon = ICONS[s.icon] || Wrench;
-          return (
-            <div key={i} className={card} data-aos="fade-up" data-aos-delay={(i % 3) * 110}>
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#2563eb] to-[#14b8a6] flex items-center justify-center">
-                <Icon className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-white">{s.title}</h3>
-              <p className="mt-2 text-sm text-gray-400 leading-relaxed">{s.desc}</p>
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
 
 function Counter({ value, suffix }) {
   const ref = useRef(null);
@@ -71,26 +43,6 @@ export function StatsCounter({ stats = [] }) {
           </div>
         ))}
       </div>
-    </section>
-  );
-}
-
-export function Process({ items = [] }) {
-  if (!items.length) return null;
-  return (
-    <section id="Process" className={wrap}>
-      <SectionHeading title="How I Work" subtitle="A clear process from first message to go-live and support." />
-      <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mt-10">
-        {items.map((s, i) => (
-          <li key={i} className={card} data-aos="fade-up" data-aos-delay={i * 90}>
-            <p className="text-3xl font-bold bg-gradient-to-r from-[#2563eb] to-[#14b8a6] bg-clip-text text-transparent">
-              {String(i + 1).padStart(2, "0")}
-            </p>
-            <h3 className="mt-3 font-semibold text-white">{s.title}</h3>
-            <p className="mt-2 text-sm text-gray-400 leading-relaxed">{s.desc}</p>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

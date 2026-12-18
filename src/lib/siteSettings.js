@@ -11,8 +11,6 @@ export const SECTION_DEFS = [
   { key: "experience", label: "Experience", desc: "Work experience timeline", group: "Page Sections" },
   { key: "education", label: "Education", desc: "Education timeline", group: "Page Sections" },
   { key: "clients", label: "Clients", desc: "Our Clients card in the Contact section", group: "Page Sections" },
-  { key: "services", label: "Services", desc: "Services cards (content from Site Content menu)", group: "Page Sections" },
-  { key: "process", label: "How I Work", desc: "Work process steps", group: "Page Sections" },
   { key: "testimonials", label: "Testimonials", desc: "Client testimonials (shown when filled)", group: "Page Sections" },
   { key: "faq", label: "FAQ", desc: "Frequently asked questions", group: "Page Sections" },
   { key: "contact", label: "Contact", desc: "Get in Touch form", group: "Page Sections" },

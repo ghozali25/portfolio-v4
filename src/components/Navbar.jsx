@@ -12,7 +12,6 @@ const Navbar = ({ theme = 'dark', onToggleTheme, settings = {} }) => {
     const navItems = [
         { href: "#Home", label: "Home", visible: show("hero") },
         { href: "#About", label: "About", visible: show("about") },
-        { href: "#Services", label: "Services", visible: show("services") },
         { href: "#Portofolio", label: "Portfolio", visible: show("portfolio") },
         { href: "#Resume", label: "Resume", visible: show("experience") || show("education") },
         { href: "#Contact", label: "Contact", visible: show("contact") || show("clients") },

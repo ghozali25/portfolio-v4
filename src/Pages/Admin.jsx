@@ -302,11 +302,9 @@ async function removeImageBackground(file) {
 }
 
 
-// Editor daftar generik untuk Site Content (services/process/faq/testimonials):
+// Editor daftar generik untuk Site Content (faq/testimonials):
 // tiap item = field teks, tambah/hapus baris, simpan JSON ke site_settings.
 const CONTENT_DEFS = [
-  { key: "services", label: "Services", fields: [["title", "Title"], ["desc", "Description"], ["icon", "Icon (Settings, Blocks, ArrowUpCircle, BarChart3, LineChart, PlugZap)"]] },
-  { key: "process", label: "How I Work (Process)", fields: [["title", "Step Title"], ["desc", "Description"]] },
   { key: "testimonials", label: "Testimonials", fields: [["quote", "Quote"], ["name", "Name"], ["role", "Role"], ["company", "Company"], ["rating", "Rating 1-5"], ["avatar", "Avatar URL (optional)"]] },
   { key: "faq", label: "FAQ", fields: [["q", "Question"], ["a", "Answer"]] },
 ];
@@ -368,13 +366,7 @@ function ExtrasEditor({ extras, onSave, saving }) {
   const inputCls = "w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60";
   return (
     <div className="mt-4 space-y-4">
-      <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-        <input type="checkbox" checked={!!form.availability} onChange={(e) => setForm((p) => ({ ...p, availability: e.target.checked }))} className="w-5 h-5 accent-teal-600" />
-        Show availability badge in hero
-      </label>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <label><span className="block text-sm text-slate-600 mb-1">Availability Text</span>
-          <input value={form.availabilityText || ""} onChange={(e) => setForm((p) => ({ ...p, availabilityText: e.target.value }))} className={inputCls} /></label>
         <label><span className="block text-sm text-slate-600 mb-1">WhatsApp Number</span>
           <input value={form.whatsapp || ""} onChange={(e) => setForm((p) => ({ ...p, whatsapp: e.target.value }))} placeholder="62812xxxxxxx" className={inputCls} /></label>
       </div>
@@ -398,7 +390,7 @@ function ExtrasEditor({ extras, onSave, saving }) {
       </div>
       <button type="button" disabled={saving} onClick={() => onSave({ ...form, stats: stats.filter((x) => x.label) })}
         className="px-6 py-3 min-h-[48px] rounded-xl bg-gradient-to-r from-[#2563eb] to-[#0d9488] text-white text-sm font-medium disabled:opacity-60">
-        {saving ? "Saving..." : "Save Availability, WhatsApp & Stats"}
+        {saving ? "Saving..." : "Save WhatsApp & Stats"}
       </button>
     </div>
   );
@@ -2624,8 +2616,8 @@ const Admin = () => {
             {activeSection === "content" && (
               <div className="space-y-6">
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-                  <h2 className="text-lg font-semibold text-slate-800">Availability, WhatsApp & Stats</h2>
-                  <p className="text-sm text-slate-500 mt-1">Shown in the hero and as the stats counter. WhatsApp number in international format without + (example 62812xxxxxxx); leave empty to hide the button.</p>
+                  <h2 className="text-lg font-semibold text-slate-800">WhatsApp & Stats</h2>
+                  <p className="text-sm text-slate-500 mt-1">Shown as the stats counter. WhatsApp number in international format without + (example 62812xxxxxxx); leave empty to hide the button.</p>
                   {siteContent?.extras && (
                     <ExtrasEditor extras={siteContent.extras} saving={savingContent === "extras"} onSave={(v) => saveContent("extras", v)} />
                   )}
