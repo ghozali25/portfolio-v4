@@ -361,8 +361,6 @@ function ContentListEditor({ def, items, onSave, saving }) {
 function ExtrasEditor({ extras, onSave, saving }) {
   const [form, setForm] = useState(extras);
   useEffect(() => { setForm(extras); }, [extras]);
-  const stats = form.stats || [];
-  const setStat = (i, k, v) => setForm((prev) => ({ ...prev, stats: (prev.stats || []).map((r, j) => (j === i ? { ...r, [k]: v } : r)) }));
   const inputCls = "w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60";
   return (
     <div className="mt-4 space-y-4">
@@ -370,27 +368,9 @@ function ExtrasEditor({ extras, onSave, saving }) {
         <label><span className="block text-sm text-slate-600 mb-1">WhatsApp Number</span>
           <input value={form.whatsapp || ""} onChange={(e) => setForm((p) => ({ ...p, whatsapp: e.target.value }))} placeholder="62812xxxxxxx" className={inputCls} /></label>
       </div>
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <p className="text-sm font-medium text-slate-700">Stats Counter</p>
-          <button type="button" onClick={() => setForm((p) => ({ ...p, stats: [...(p.stats || []), { value: 0, suffix: "", label: "" }] }))}
-            className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"><Plus className="w-4 h-4" /> Add Stat</button>
-        </div>
-        <div className="space-y-2">
-          {stats.map((st, i) => (
-            <div key={i} className="grid grid-cols-[90px_70px_1fr_auto] gap-2 items-center">
-              <input type="number" value={st.value} onChange={(e) => setStat(i, "value", Number(e.target.value))} aria-label="Value" className={inputCls} />
-              <input value={st.suffix || ""} onChange={(e) => setStat(i, "suffix", e.target.value)} placeholder="+" aria-label="Suffix" className={inputCls} />
-              <input value={st.label || ""} onChange={(e) => setStat(i, "label", e.target.value)} placeholder="Label" aria-label="Label" className={inputCls} />
-              <button type="button" onClick={() => setForm((p) => ({ ...p, stats: (p.stats || []).filter((_, j) => j !== i) }))}
-                className="px-3 min-h-[44px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-sm font-medium transition">Delete</button>
-            </div>
-          ))}
-        </div>
-      </div>
-      <button type="button" disabled={saving} onClick={() => onSave({ ...form, stats: stats.filter((x) => x.label) })}
+      <button type="button" disabled={saving} onClick={() => onSave({ whatsapp: form.whatsapp || "" })}
         className="px-6 py-3 min-h-[48px] rounded-xl bg-gradient-to-r from-[#2563eb] to-[#0d9488] text-white text-sm font-medium disabled:opacity-60">
-        {saving ? "Saving..." : "Save WhatsApp & Stats"}
+        {saving ? "Saving..." : "Save WhatsApp"}
       </button>
     </div>
   );
@@ -2616,8 +2596,8 @@ const Admin = () => {
             {activeSection === "content" && (
               <div className="space-y-6">
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-                  <h2 className="text-lg font-semibold text-slate-800">WhatsApp & Stats</h2>
-                  <p className="text-sm text-slate-500 mt-1">Shown as the stats counter. WhatsApp number in international format without + (example 62812xxxxxxx); leave empty to hide the button.</p>
+                  <h2 className="text-lg font-semibold text-slate-800">WhatsApp</h2>
+                  <p className="text-sm text-slate-500 mt-1">WhatsApp number in international format without + (example 62812xxxxxxx); leave empty to hide the button.</p>
                   {siteContent?.extras && (
                     <ExtrasEditor extras={siteContent.extras} saving={savingContent === "extras"} onSave={(v) => saveContent("extras", v)} />
                   )}

@@ -72,7 +72,7 @@ const ContactPage = React.lazy(() => import("./Pages/Contact"));
 const Admin = React.lazy(() => import("./Pages/Admin"));
 const ProjectDetails = React.lazy(() => import("./components/ProjectDetail"));
 const WelcomeScreen = React.lazy(() => import("./Pages/WelcomeScreen"));
-const StatsCounter = React.lazy(() => import("./components/Sections").then(m => ({ default: m.StatsCounter })));
+const TechMarquee = React.lazy(() => import("./components/Sections").then(m => ({ default: m.TechMarquee })));
 const Testimonials = React.lazy(() => import("./components/Sections").then(m => ({ default: m.Testimonials })));
 const Faq = React.lazy(() => import("./components/Sections").then(m => ({ default: m.Faq })));
 const WhatsAppButton = React.lazy(() => import("./components/Sections").then(m => ({ default: m.WhatsAppButton })));
@@ -96,12 +96,12 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settin
           >
             <AnimatedBackground />
             {settings.hero && <Home />}
-            <Suspense fallback={null}>
-              <StatsCounter stats={content.extras?.stats} />
-            </Suspense>
+            {settings.tech_marquee && (
+              <Suspense fallback={null}><TechMarquee /></Suspense>
+            )}
             {settings.about && <About />}
             {settings.portfolio && (
-              <Portofolio showCertificatesTab={settings.certificates_tab} showTechStackTab={settings.tech_stack_tab} />
+              <Portofolio showCertificatesTab={settings.certificates_tab} />
             )}
             {/* Experience & Education sesudah Portfolio, sebelum Contact */}
             {(settings.experience || settings.education) && (

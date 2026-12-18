@@ -8,13 +8,11 @@ import Tab from "@mui/material/Tab";
 import Typography from "@mui/material/Typography";
 import Box from "@mui/material/Box";
 import CardProject from "../components/CardProject";
-import TechStackIcon from "../components/TechStackIcon";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
 import SectionHeading from "../components/SectionHeading";
-import { Code, Award, Boxes, Star } from "lucide-react";
-import { DEFAULT_TECH_STACKS, fetchTechStacks } from "../lib/techStack";
+import { Code, Award, Star } from "lucide-react";
 
 // Separate ShowMore/ShowLess button component
 const ToggleButton = ({ onClick, isShowingMore }) => (
@@ -100,15 +98,11 @@ function a11yProps(index) {
   };
 }
 
-// Tech Stack dinamis dari Supabase (tabel tech_stack); seed awal
-// di lib/techStack.js hanya fallback sebelum tabel dibuat/terisi.
-
-export default function FullWidthTabs({ showCertificatesTab = true, showTechStackTab = true }) {
+export default function FullWidthTabs({ showCertificatesTab = true }) {
   const theme = useTheme();
   const [value, setValue] = useState(0);
   const [projects, setProjects] = useState([]);
   const [certificates, setCertificates] = useState([]);
-  const [techStacks, setTechStacks] = useState(DEFAULT_TECH_STACKS);
   const [showAllProjects, setShowAllProjects] = useState(false);
   const [showAllCertificates, setShowAllCertificates] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -127,12 +121,6 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
       disable: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     });
   }, [sortAscending]);
-
-  useEffect(() => {
-    let alive = true;
-    fetchTechStacks().then(({ items }) => { if (alive) setTechStacks(items); });
-    return () => { alive = false; };
-  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -247,11 +235,11 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
     }
   }, []);
 
-  // Tab Certificates / Tech Stack bisa di-hide dari menu Settings admin.
+  // Tab Certificates bisa di-hide dari menu Settings admin. Tech Stack
+  // sekarang tampil sebagai marquee di bawah hero, bukan tab lagi.
   const tabDefs = [
     { id: "projects", icon: Code, label: `Projects (${projects.length})`, visible: true },
     { id: "certificates", icon: Award, label: `Certificates (${certificates.length})`, visible: showCertificatesTab },
-    { id: "techstack", icon: Boxes, label: "Tech Stack", visible: showTechStackTab },
   ].filter((t) => t.visible);
   const activeTab = Math.min(value, tabDefs.length - 1);
   const tabIndex = (id) => tabDefs.findIndex((t) => t.id === id);
@@ -465,23 +453,6 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
           </TabPanel>
           )}
 
-      {showTechStackTab && (
-      <TabPanel value={activeTab} index={tabIndex("techstack")} dir={theme.direction}>
-        <div className="container mx-auto flex justify-center items-center overflow-hidden pb-[5%]">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 lg:gap-8 gap-5">
-            {techStacks.map((stack, index) => (
-              <div
-                key={stack.id || stack.name}
-                data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
-                data-aos-duration="700" data-aos-delay={(index % 3) * 110}
-              >
-                <TechStackIcon TechStackIcon={stack.icon} Language={stack.name} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </TabPanel>
-      )}
     </Box>
   </div>
   );

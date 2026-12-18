@@ -427,3 +427,29 @@ html.light .spotlight-card .spotlight-glow {
 @media (prefers-reduced-motion: reduce) {
   .command-palette { animation: none; }
 }
+
+/* Tech Stack marquee (below hero) */
+.tech-marquee {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+.tech-marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  animation: tech-marquee-scroll 40s linear infinite;
+}
+.tech-marquee:hover .tech-marquee-track { animation-play-state: paused; }
+@keyframes tech-marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+html.light .tech-marquee-track > span {
+  background: rgba(255, 255, 255, .75);
+  border-color: rgba(15, 23, 42, .12);
+}
+html.light .tech-marquee-track > span > span { color: #1e293b; }
+@media (prefers-reduced-motion: reduce) {
+  .tech-marquee-track { animation: none; }
+  .tech-marquee { flex-wrap: wrap; justify-content: center; }
+}

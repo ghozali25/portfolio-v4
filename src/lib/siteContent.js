@@ -1,6 +1,6 @@
 import { supabase } from "./supabaseClient";
 
-// Konten dinamis tambahan (Testimonials, FAQ, WhatsApp/stats) tersimpan di tabel site_settings
+// Konten dinamis tambahan (Testimonials, FAQ, WhatsApp) tersimpan di tabel site_settings
 // sebagai JSON per key, diedit dari menu "Site Content" di admin.
 // Default di bawah tampil sebelum king mengedit / sebelum SQL jalan.
 export const DEFAULT_FAQ = [
@@ -15,12 +15,6 @@ export const DEFAULT_TESTIMONIALS = [];
 
 export const DEFAULT_EXTRAS = {
   whatsapp: "",
-  stats: [
-    { value: 8, suffix: "+", label: "Years Experience" },
-    { value: 49, suffix: "", label: "Projects" },
-    { value: 30, suffix: "", label: "Odoo Modules Live" },
-    { value: 18, suffix: "", label: "Certificates" },
-  ],
 };
 
 const KEYS = {

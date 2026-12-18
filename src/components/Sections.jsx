@@ -1,47 +1,39 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Quote, ChevronDown, MessageCircle, Star } from "lucide-react";
 import SectionHeading from "./SectionHeading";
+import { DEFAULT_TECH_STACKS, fetchTechStacks, techIconSrc } from "../lib/techStack";
 
 const wrap = "md:px-[6%] xl:px-[10%] px-[5%] w-full py-16 sm:py-20 overflow-hidden";
 const card = "rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-6 hover:border-teal-400/40 hover:-translate-y-1 transition-all duration-300";
 
-function Counter({ value, suffix }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(0);
+// Tech Stack marquee di bawah hero. Data dari tabel tech_stack
+// (menu Tech Stack di admin); seed lib/techStack.js hanya fallback.
+export function TechMarquee() {
+  const [items, setItems] = useState(DEFAULT_TECH_STACKS);
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let raf;
-    const io = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting) return;
-      io.disconnect();
-      const start = performance.now(), dur = 1400, target = Number(value) || 0;
-      const tick = (t) => {
-        const p = Math.min(1, (t - start) / dur);
-        setShown(Math.round(target * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-    }, { threshold: 0.4 });
-    io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
-  }, [value]);
-  return <span ref={ref}>{shown}{suffix || ""}</span>;
-}
-
-export function StatsCounter({ stats = [] }) {
-  if (!stats.length) return null;
+    let alive = true;
+    fetchTechStacks().then(({ items }) => { if (alive && items.length) setItems(items); });
+    return () => { alive = false; };
+  }, []);
+  if (!items.length) return null;
+  const row = (hidden) => (
+    <div className="tech-marquee-track" aria-hidden={hidden || undefined}>
+      {items.map((stack) => (
+        <span key={`${hidden ? "dup-" : ""}${stack.id || stack.name}`}
+          className="mx-3 inline-flex shrink-0 items-center gap-2.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm px-4 py-2">
+          {stack.icon && (
+            <img src={techIconSrc(stack.icon)} alt="" loading="lazy" className="h-6 w-6 object-contain" />
+          )}
+          <span className="text-sm font-medium text-slate-200 whitespace-nowrap">{stack.name}</span>
+        </span>
+      ))}
+    </div>
+  );
   return (
-    <section className="md:px-[6%] xl:px-[10%] px-[5%] w-full pb-4" aria-label="Key numbers">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm px-4 py-6">
-        {stats.map((s, i) => (
-          <div key={i} className="text-center">
-            <p className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-[#2563eb] to-[#14b8a6] bg-clip-text text-transparent">
-              <Counter value={s.value} suffix={s.suffix} />
-            </p>
-            <p className="mt-1 text-xs sm:text-sm text-gray-400">{s.label}</p>
-          </div>
-        ))}
+    <section aria-label="Tech stack" className="w-full overflow-hidden pb-10 pt-2">
+      <div className="tech-marquee flex">
+        {row(false)}
+        {row(true)}
       </div>
     </section>
   );

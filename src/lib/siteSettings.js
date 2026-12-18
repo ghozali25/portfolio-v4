@@ -6,6 +6,7 @@ import { supabase } from "./supabaseClient";
 // belum ada, halaman publik tetap tampil penuh seperti semula.
 export const SECTION_DEFS = [
   { key: "hero", label: "Hero (Home)", desc: "Opening section at the top", group: "Page Sections" },
+  { key: "tech_marquee", label: "Tech Stack Marquee", desc: "Scrolling tech stack below the hero", group: "Page Sections" },
   { key: "about", label: "About", desc: "About me and statistics", group: "Page Sections" },
   { key: "portfolio", label: "Portfolio", desc: "Portfolio Showcase (all tabs)", group: "Page Sections" },
   { key: "experience", label: "Experience", desc: "Work experience timeline", group: "Page Sections" },
@@ -15,7 +16,6 @@ export const SECTION_DEFS = [
   { key: "faq", label: "FAQ", desc: "Frequently asked questions", group: "Page Sections" },
   { key: "contact", label: "Contact", desc: "Get in Touch form", group: "Page Sections" },
   { key: "certificates_tab", label: "Certificates Tab", desc: "Certificates tab in Portfolio", group: "Portfolio Tabs" },
-  { key: "tech_stack_tab", label: "Tech Stack Tab", desc: "Tech Stack tab in Portfolio", group: "Portfolio Tabs" },
 ];
 
 export const DEFAULT_SITE_SETTINGS = Object.fromEntries(
