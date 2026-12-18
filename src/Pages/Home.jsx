@@ -49,12 +49,19 @@ const CTAButton = memo(({ href, text, icon: Icon }) => (
   </a>
 ));
 
-const SocialLink = memo(({ icon: Icon, link }) => (
-  <a href={link} target="_blank" rel="noopener noreferrer">
+// Odoo logo (Simple Icons, CC0) — lucide has no Odoo icon
+const OdooIcon = memo(({ className }) => (
+  <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" className={className} aria-hidden="true">
+    <path d="M21.1002 15.7957c-1.6015 0-2.8997-1.2983-2.8997-2.8998s1.2983-2.8997 2.8997-2.8997c1.6015 0 2.8998 1.2982 2.8998 2.8997 0 1.5999-1.2979 2.8998-2.8998 2.8998zm0-1.2c.9388.0006 1.7003-.7601 1.7008-1.6989.0004-.9388-.7602-1.7003-1.699-1.7007h-.0018c-.9388.0004-1.6994.7619-1.699 1.7007.0005.9381.761 1.6985 1.699 1.699zm-6.0655 1.2c-1.6014 0-2.8997-1.2983-2.8997-2.8998s1.2983-2.8997 2.8997-2.8997c1.6015 0 2.8998 1.2982 2.8998 2.8997 0 1.5999-1.2999 2.8998-2.8998 2.8998zm0-1.2c.9389.0006 1.7003-.7601 1.7008-1.6989.0005-.9388-.7602-1.7003-1.699-1.7007h-.0018c-.9388.0004-1.6994.7619-1.699 1.7007.0005.9381.761 1.6985 1.699 1.699zM11.865 12.858c0 1.6199-1.2979 2.9378-2.8977 2.9378s-2.8998-1.314-2.8998-2.9358 1.1799-2.8597 2.8998-2.8597c.6359 0 1.2239.134 1.6998.484v-1.68a.6.6 0 0 1 1.2 0v4.0537h-.002zm-2.8977 1.7399c.9388.0005 1.7002-.7602 1.7007-1.699.0005-.9388-.7602-1.7003-1.699-1.7007h-.0017c-.9389.0004-1.6995.7619-1.699 1.7007.0004.9381.7608 1.6985 1.699 1.699zm-6.0675 1.1979C1.2983 15.7957 0 14.4974 0 12.8959s1.2983-2.8997 2.8998-2.8997 2.8997 1.2982 2.8997 2.8997c0 1.5999-1.2999 2.8998-2.8998 2.8998zm0-1.2c.9388.0006 1.7002-.7601 1.7007-1.699.0005-.9387-.7602-1.7002-1.699-1.7006h-.0017c-.9388.0004-1.6995.7619-1.699 1.7007.0004.9381.7608 1.6985 1.699 1.699z" />
+  </svg>
+));
+
+const SocialLink = memo(({ icon: Icon, link, label, wide }) => (
+  <a href={link} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
     <button className="group relative p-3 active:scale-90 transition-transform duration-150">
       <div className="absolute inset-0 bg-gradient-to-r from-[#2563eb] to-[#14b8a6] rounded-xl blur opacity-20 group-hover:opacity-40 transition duration-300"></div>
       <div className="relative rounded-xl bg-black/50 backdrop-blur-xl p-2 flex items-center justify-center border border-white/10 group-hover:border-white/20 transition-all duration-300">
-        <Icon className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-gray-400 group-hover:text-white transition-colors" />
+        <Icon className={`${wide ? "w-7 sm:w-8 md:w-9" : "w-4 sm:w-5 md:w-6"} h-4 sm:h-5 md:h-6 text-gray-400 group-hover:text-white transition-colors`} />
       </div>
     </button>
   </a>
@@ -67,8 +74,9 @@ const PAUSE_DURATION = 2000;
 const WORDS = ["Data Analyst", "Data Science", "Accounting"];
 const TECH_STACK = ["Excel", "PowerBI", "Looker", "Tableau", "SQL"];
 const SOCIAL_LINKS = [
-  { icon: Github, link: "https://github.com/ghozali25" },
-  { icon: Linkedin, link: "https://www.linkedin.com/in/ahmadghozali25/" }
+  { icon: Github, link: "https://github.com/ghozali25", label: "GitHub" },
+  { icon: Linkedin, link: "https://www.linkedin.com/in/ahmadghozali25/", label: "LinkedIn" },
+  { icon: OdooIcon, link: "https://apps.odoo.com/apps/modules/browse?author=Ahmad%20Ghozali", label: "Odoo Apps Store", wide: true }
 ];
 
 const Home = () => {
