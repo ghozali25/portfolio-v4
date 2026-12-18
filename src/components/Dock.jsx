@@ -55,7 +55,7 @@ const Dock = ({ settings = {} }) => {
   // Magnification ala macOS: ukuran ikon membesar mulus mengikuti
   // jarak kursor ke tengah ikon (bukan lompat per item).
   const sizeFor = (i) => {
-    const base = 44;
+    const base = typeof window !== "undefined" && window.innerWidth < 640 ? 40 : 44;
     if (mouseX === null || !itemRefs.current[i]) return base;
     const rect = itemRefs.current[i].getBoundingClientRect();
     const center = rect.left + rect.width / 2;
@@ -73,7 +73,7 @@ const Dock = ({ settings = {} }) => {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div
-        className="dock-glass flex items-end gap-1.5 sm:gap-2 rounded-[22px] px-2.5 py-2"
+        className="dock-glass flex items-end gap-1 sm:gap-1.5 rounded-[20px] px-2 py-1.5"
         onMouseMove={(e) => setMouseX(e.clientX)}
         onMouseLeave={() => setMouseX(null)}
       >
@@ -83,17 +83,15 @@ const Dock = ({ settings = {} }) => {
             <>
               <span className="dock-tooltip" role="tooltip">{item.label}</span>
               <span
-                className={`flex items-center justify-center rounded-xl transition-all duration-200 ${
-                  item.active
-                    ? "bg-gradient-to-br from-[#2563eb] to-[#14b8a6] text-white shadow-[0_6px_18px_rgba(20,184,166,0.45)]"
-                    : "bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white"
+                className={`dock-item flex items-center justify-center rounded-[13px] transition-all duration-200 ${
+                  item.active ? "dock-item-active" : ""
                 }`}
                 ref={(el) => { itemRefs.current[i] = el; }}
                 style={{ width: sizeFor(i), height: sizeFor(i) }}
               >
                 <Icon className="h-5 w-5" />
               </span>
-              <span className={`mt-1 h-1 w-1 rounded-full ${item.active ? "bg-teal-400" : "bg-transparent"}`} aria-hidden="true" />
+              <span className={`dock-dot mt-0.5 h-1 w-1 rounded-full ${item.active ? "dock-dot-active" : ""}`} aria-hidden="true" />
             </>
           );
           const cls = "group relative flex flex-col items-center justify-end outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-xl";

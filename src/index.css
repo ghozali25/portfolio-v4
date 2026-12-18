@@ -479,25 +479,33 @@ html.light .tech-marquee-track > span > span { color: #1e293b; }
   .quick-view { animation: none; }
 }
 
-/* Dock glass ala macOS: blur + saturate, tepi terang, bayangan dalam */
+/* Dock ala macOS: glass tipis, border hairline halus, ikon tanpa
+   kotak gradient — penanda aktif cukup dot di bawah ikon. */
 .dock-glass {
-  background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.10));
-  border: 1px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.32);
+  border: 1px solid rgba(255,255,255,.45);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.45),
-    inset 0 -1px 0 rgba(255,255,255,.08),
-    0 24px 50px rgba(2,6,23,.38);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+    inset 0 1px 0 rgba(255,255,255,.35),
+    0 10px 28px rgba(2,6,23,.18);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
 }
 html:not(.light) .dock-glass {
-  background: linear-gradient(180deg, rgba(30,41,59,.55), rgba(15,23,42,.42));
-  border-color: rgba(255,255,255,.18);
+  background: rgba(30,41,59,.36);
+  border-color: rgba(255,255,255,.10);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.22),
-    inset 0 -1px 0 rgba(255,255,255,.05),
-    0 24px 50px rgba(0,0,0,.55);
+    inset 0 1px 0 rgba(255,255,255,.10),
+    0 10px 28px rgba(0,0,0,.35);
 }
+.dock-item { color: #334155; background: transparent; }
+.dock-item:hover { background: rgba(255,255,255,.35); color: #0f172a; }
+.dock-item-active { background: rgba(255,255,255,.45); color: #0f766e; }
+html:not(.light) .dock-item { color: #cbd5e1; }
+html:not(.light) .dock-item:hover { background: rgba(255,255,255,.10); color: #ffffff; }
+html:not(.light) .dock-item-active { background: rgba(255,255,255,.12); color: #5eead4; }
+.dock-dot { background: transparent; }
+.dock-dot-active { background: #0f766e; }
+html:not(.light) .dock-dot-active { background: #5eead4; }
 .dock-glass > button > span:nth-child(2) {
   transition: width .12s ease-out, height .12s ease-out, background-color .2s ease;
 }
