@@ -450,9 +450,9 @@ const Admin = () => {
       const has = (list || []).some((f) => f.name === 'cv_link.txt');
       if (!has) { setCvLink(""); return; }
       const { data } = supabase.storage.from('profile-images').getPublicUrl('about/cv_link.txt');
-      const url = data?.publicUrl;
+      const url = data?.publicUrl ? `${data.publicUrl}?v=${Date.now()}` : '';
       if (!url) { setCvLink(""); return; }
-      const res = await fetch(url);
+      const res = await fetch(url, { cache: 'no-store' });
       const text = await res.text();
       setCvLink((text || "").trim());
     } catch (e) {
@@ -471,7 +471,7 @@ const Admin = () => {
         return;
       }
       const blob = new Blob([cvLink || ""], { type: 'text/plain' });
-      const { error: upErr } = await supabase.storage.from('profile-images').upload('about/cv_link.txt', blob, { upsert: true, contentType: 'text/plain' });
+      const { error: upErr } = await supabase.storage.from('profile-images').upload('about/cv_link.txt', blob, { upsert: true, contentType: 'text/plain', cacheControl: '0' });
       if (upErr) throw upErr;
       if (typeof window !== 'undefined') localStorage.setItem('about_version', String(Date.now()));
       Swal.fire('Success', 'CV link saved', 'success');
@@ -487,7 +487,7 @@ const Admin = () => {
     setAboutSummarySaving(true);
     try {
       const blob = new Blob([aboutSummary || ""], { type: 'text/plain' });
-      const { error: upErr } = await supabase.storage.from('profile-images').upload('about/summary.txt', blob, { upsert: true, contentType: 'text/plain' });
+      const { error: upErr } = await supabase.storage.from('profile-images').upload('about/summary.txt', blob, { upsert: true, contentType: 'text/plain', cacheControl: '0' });
       if (upErr) throw upErr;
       if (typeof window !== 'undefined') localStorage.setItem('about_version', String(Date.now()));
       Swal.fire('Success', 'About summary saved', 'success');
@@ -520,9 +520,9 @@ const Admin = () => {
       const hasSummary = (list || []).some((f) => f.name === 'summary.txt');
       if (!hasSummary) { setAboutSummary(""); return; }
       const { data } = supabase.storage.from('profile-images').getPublicUrl('about/summary.txt');
-      const url = data?.publicUrl;
+      const url = data?.publicUrl ? `${data.publicUrl}?v=${Date.now()}` : '';
       if (!url) { setAboutSummary(""); return; }
-      const res = await fetch(url);
+      const res = await fetch(url, { cache: 'no-store' });
       const text = await res.text();
       setAboutSummary(text || "");
     } catch (e) {

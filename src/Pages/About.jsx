@@ -38,8 +38,7 @@ const ProfileImage = memo(() => (
           
           {(() => {
             const base = supabase.storage.from('profile-images').getPublicUrl('about/profile.png').data?.publicUrl;
-            const ver = typeof window !== 'undefined' ? (localStorage.getItem('about_version') || '') : '';
-            const aboutPhotoUrl = base ? `${base}?v=${encodeURIComponent(ver || Date.now())}` : '';
+            const aboutPhotoUrl = base ? `${base}?v=${Date.now()}` : '';
             return (
               <img
                 src={aboutPhotoUrl || "/Photo.png"}
@@ -133,8 +132,7 @@ const AboutPage = () => {
     const loadSummary = async () => {
       try {
         const { data } = supabase.storage.from('profile-images').getPublicUrl('about/summary.txt');
-        const ver = typeof window !== 'undefined' ? (localStorage.getItem('about_version') || '') : '';
-        const url = data?.publicUrl ? `${data.publicUrl}?v=${encodeURIComponent(ver || Date.now())}` : '';
+        const url = data?.publicUrl ? `${data.publicUrl}?v=${Date.now()}` : '';
         if (!url) return;
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return;
@@ -152,8 +150,7 @@ const AboutPage = () => {
     const loadCvLink = async () => {
       try {
         const { data } = supabase.storage.from('profile-images').getPublicUrl('about/cv_link.txt');
-        const ver = typeof window !== 'undefined' ? (localStorage.getItem('about_version') || '') : '';
-        const url = data?.publicUrl ? `${data.publicUrl}?v=${encodeURIComponent(ver || Date.now())}` : '';
+        const url = data?.publicUrl ? `${data.publicUrl}?v=${Date.now()}` : '';
         if (!url) return;
         const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return;
@@ -250,9 +247,7 @@ const AboutPage = () => {
               data-aos="fade-right"
               data-aos-duration="1500"
             >
-              {aboutSummary || (
-                "Saya berumur 28 Tahun Status Single, memiliki 3+ pengalaman di bidang akuntansi dan keuangan, 5+ di bidang data analyst, data science, pencapaian saya selama ini membuat sistem dan SOP yang memudahkan perusahaan dalam menjalankan bisnisnya, membantu dan membuat template report dan dashboard untuk stakeholder dan shareholder."
-              )}
+{aboutSummary}
             </p>
 
             <div className="flex flex-col lg:flex-row items-center lg:items-start gap-4 lg:gap-4 lg:px-0 w-full">
