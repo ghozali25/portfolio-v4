@@ -137,7 +137,14 @@ const ProjectPageLayout = ({ id, theme, onToggleTheme, settings }) => (
 );
 
 function App() {
-  const [showWelcome, setShowWelcome] = useState(true);
+  // Welcome screen only once per browser session, not on every reload/return.
+  const [showWelcome, setShowWelcome] = useState(() => {
+    try { return sessionStorage.getItem('welcome_seen') !== '1'; } catch (_) { return true; }
+  });
+  const finishWelcome = () => {
+    try { sessionStorage.setItem('welcome_seen', '1'); } catch (_) {}
+    setShowWelcome(false);
+  };
   const [theme, setTheme] = useState(() => { try { return localStorage.getItem('site_theme') === 'light' ? 'light' : 'dark'; } catch (_) { return 'dark'; } });
   const toggleTheme = () => setTheme((t) => { const next = t === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('site_theme', next); } catch (_) {} return next; });
   const [hash, setHash] = useState(typeof window !== 'undefined' ? window.location.hash : '');
@@ -197,7 +204,7 @@ function App() {
   return (
     <>
       {route.name === 'home' && (
-        <LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} theme={theme} onToggleTheme={toggleTheme} settings={settings} content={content} />
+        <LandingPage showWelcome={showWelcome} setShowWelcome={finishWelcome} theme={theme} onToggleTheme={toggleTheme} settings={settings} content={content} />
       )}
       {route.name === 'project' && (
         <ProjectPageLayout id={route.id} theme={theme} onToggleTheme={toggleTheme} settings={settings} />

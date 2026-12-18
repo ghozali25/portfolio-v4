@@ -941,13 +941,13 @@ const Admin = () => {
 
   // Loaders
   const loadProjects = async () => {
-    const { data, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false }).order('id', { ascending: false });
     if (error) { console.error(error); return; }
     setProjects(data || []);
   };
 
   const loadCertificates = async () => {
-    const { data, error } = await supabase.from('certificates').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase.from('certificates').select('*').order('created_at', { ascending: false }).order('id', { ascending: false });
     if (error) { console.error(error); return; }
     setCertificates(data || []);
   };
@@ -1494,7 +1494,7 @@ const Admin = () => {
   const filteredCertificates = certificates.filter((c) => matches(search.certificates, c.Link));
   const filteredTechStacks = techStacks.filter((t) => matches(search.techstack, t.name));
   const filteredResume = (key) => resumeData[key].items.filter((it) => matches(search[key], it.title, it.organization, it.period, it.gpa));
-  const sectionLabel = { dashboard: "Dashboard", contacts: "Contact Messages", projects: "Projects", about: "About", clients: "Clients", certificates: "Certificates", techstack: "Tech Stack", education: "Education", experience: "Experience", hero: "Hero Animation", settings: "Settings" }[activeSection];
+  const sectionLabel = { dashboard: "Dashboard", contacts: "Contact Messages", projects: "Projects", about: "About", clients: "Clients", certificates: "Certificates", techstack: "Tech Stack", education: "Education", experience: "Experience", hero: "Hero Animation", content: "Site Content", settings: "Settings" }[activeSection] || activeSection;
   const formLabel = formView === "project" ? (editingProjectId ? "Edit Project" : "Create Project")
     : formView === "client" ? (editingClientId ? "Edit Client" : "Create Client")
     : formView === "certificate" ? (editingCertificateId ? "Edit Certificate" : "Create Certificate")

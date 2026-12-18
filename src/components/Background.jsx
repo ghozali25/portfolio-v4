@@ -19,6 +19,7 @@ const AnimatedBackground = () => {
 			currentScroll = newScroll
 
 			blobRefs.current.forEach((blob, index) => {
+				if (!blob) return
 				const initialPos = initialPositions[index]
 
 				// Calculating movement in both X and Y direction
@@ -33,7 +34,6 @@ const AnimatedBackground = () => {
 				blob.style.transition = "transform 1.4s ease-out"
 			})
 
-			requestId = requestAnimationFrame(handleScroll)
 		}
 
 		window.addEventListener("scroll", handleScroll)

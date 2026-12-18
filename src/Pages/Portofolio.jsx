@@ -151,8 +151,8 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
     setLoadError("");
     try {
       const [{ data: proj, error: pErr }, { data: cert, error: cErr }] = await Promise.all([
-        supabase.from('projects').select('*').order('created_at', { ascending: sortAscending }),
-        supabase.from('certificates').select('*').order('created_at', { ascending: sortAscending }),
+        supabase.from('projects').select('*').order('created_at', { ascending: sortAscending }).order('id', { ascending: sortAscending }),
+        supabase.from('certificates').select('*').order('created_at', { ascending: sortAscending }).order('id', { ascending: sortAscending }),
       ]);
       if (pErr) throw pErr;
       if (cErr) throw cErr;
@@ -178,10 +178,13 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
         if (typeof A === 'number' && typeof B === 'number') res = A - B;
         else res = String(A).localeCompare(String(B));
         if (res === 0) {
-          // stable tie-breaker by id
-          const ai = String(a.id || '');
-          const bi = String(b.id || '');
-          res = ai.localeCompare(bi);
+          // Stable secondary sort by numeric id: bulk-inserted rows share
+          // created_at, and string compare would order "10" before "2".
+          const ai = Number(a.id);
+          const bi = Number(b.id);
+          res = (!Number.isNaN(ai) && !Number.isNaN(bi))
+            ? ai - bi
+            : String(a.id || '').localeCompare(String(b.id || ''));
         }
         return sortAscending ? res : -res;
       };
@@ -228,6 +231,13 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
     AOS.refreshHard();
   }, [projects.length, certificates.length, value, showAllProjects]);
 
+  // Filtering swaps the card set: without a refresh, AOS keeps new cards at
+  // opacity 0 and the filter looks broken. Refresh after the DOM updates.
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => AOS.refreshHard());
+    return () => cancelAnimationFrame(raf);
+  }, [search, techFilter, categoryFilter]);
+
   const toggleSort = () => {
     setSortAscending((prev) => !prev);
     // Instant UI feedback: reverse current lists
@@ -256,18 +266,49 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
   const activeTab = Math.min(value, tabDefs.length - 1);
   const tabIndex = (id) => tabDefs.findIndex((t) => t.id === id);
 
-  const techOptions = ["All", ...Array.from(new Set(projects.flatMap((p) => p.TechStack || []))).sort()];
+  // Category saved in admin wins; until king fills it, derive a sensible
+  // category from title/tech so the category filter works on existing data
+  // instead of showing only "All Categories".
+  const effectiveCategory = (p) => {
+    const saved = (p.Category || "").trim();
+    if (saved) return saved;
+    const hay = `${p.Title || ""} ${(p.TechStack || []).join(" ")}`.toLowerCase();
+    if (/migrat|upgrade|openupgrade/.test(hay)) return "Migration";
+    if (/dashboard/.test(hay)) return "Dashboards";
+    if (/odoo/.test(hay)) return "Odoo Modules";
+    if (/analy|power ?bi|tableau|looker|excel|sql|data/.test(hay)) return "Data Analytics";
+    return "Other";
+  };
+  const normTech = (t) => String(t || "").trim().toLowerCase();
+  const techOptions = ["All", ...Array.from(
+    new Map(projects.flatMap((p) => p.TechStack || [])
+      .map((t) => String(t || "").trim()).filter(Boolean)
+      .map((t) => [normTech(t), t])).values()
+  ).sort((a, b) => a.localeCompare(b))];
   const filteredProjects = projects.filter((p) => {
     const q = search.trim().toLowerCase();
-    const matchesSearch = !q || [p.Title, p.Description, ...(p.TechStack || [])]
+    const matchesSearch = !q || [p.Title, p.Description, effectiveCategory(p), ...(p.TechStack || [])]
       .filter(Boolean).join(" ").toLowerCase().includes(q);
-    const matchesTech = techFilter === "All" || (p.TechStack || []).includes(techFilter);
-    const matchesCategory = categoryFilter === "All" || p.Category === categoryFilter;
+    const matchesTech = techFilter === "All" || (p.TechStack || []).some((t) => normTech(t) === normTech(techFilter));
+    const matchesCategory = categoryFilter === "All" || effectiveCategory(p) === categoryFilter;
     return matchesSearch && matchesTech && matchesCategory;
   });
   const displayedProjects = showAllProjects ? filteredProjects : filteredProjects.slice(0, initialItems);
   const featuredProjects = projects.filter((p) => p.Featured).slice(0, 6);
-  const categoryOptions = ["All", ...PROJECT_CATEGORIES.filter((c) => projects.some((p) => p.Category === c))];
+  // Category filter options come from the actual data (any value saved in
+  // admin shows up), predefined categories first, the rest alphabetical.
+  const dataCategories = Array.from(new Set(projects.map(effectiveCategory)));
+  const categoryOptions = ["All",
+    ...PROJECT_CATEGORIES.filter((c) => dataCategories.includes(c)),
+    ...dataCategories.filter((c) => !PROJECT_CATEGORIES.includes(c)).sort(),
+  ];
+  const filtersActive = search.trim() !== "" || techFilter !== "All" || categoryFilter !== "All";
+  const clearFilters = () => {
+    setSearch("");
+    setTechFilter("All");
+    setCategoryFilter("All");
+    setShowAllProjects(false);
+  };
   const displayedCertificates = showAllCertificates ? certificates : certificates.slice(0, initialItems);
 
   return (
@@ -290,7 +331,7 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
         </div>
       </div>
 
-      {featuredProjects.length > 0 && (
+      {featuredProjects.length > 0 && !filtersActive && (
         <div className="mb-10">
           <h3 className="flex items-center gap-2 text-xl font-semibold text-white mb-5">
             <Star className="w-5 h-5 text-amber-400 fill-amber-400" /> Selected Work
@@ -415,7 +456,22 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
               >
                 {categoryOptions.map((c) => <option key={c} value={c}>{c === "All" ? "All Categories" : c}</option>)}
               </select>
+              {filtersActive && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="px-3 py-2 rounded-md bg-white/5 border border-white/10 text-sm text-slate-200 hover:bg-white/10 hover:border-teal-400/50 transition shrink-0"
+                >
+                  Reset Filters
+                </button>
+              )}
             </div>
+            {!loading && projects.length > 0 && (
+              <p className="mb-4 text-sm text-slate-400" role="status">
+                Showing {displayedProjects.length} of {filteredProjects.length} projects
+                {filtersActive ? ` (filtered from ${projects.length})` : ""}
+              </p>
+            )}
             {loading && projects.length === 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8" role="status" aria-label="Loading projects">
                 {[0,1,2,3,4,5].map((i) => (
@@ -430,7 +486,12 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
                 </button>
               </div>
             ) : filteredProjects.length === 0 ? (
-              <p className="text-center py-12 text-slate-400 text-sm">No projects match your search.</p>
+              <div className="text-center py-12">
+                <p className="text-slate-400 text-sm">No projects match your search.</p>
+                <button onClick={clearFilters} className="mt-4 px-4 py-2 rounded-md bg-gradient-to-r from-[#2563eb] to-[#0d9488] text-white text-sm font-medium">
+                  Reset Filters
+                </button>
+              </div>
             ) : (
             <div className="container mx-auto flex justify-center items-center overflow-hidden">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 w-full">
@@ -468,6 +529,13 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
 
           {showCertificatesTab && (
           <TabPanel value={activeTab} index={tabIndex("certificates")} dir={theme.direction}>
+            {loading && certificates.length === 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-3 md:gap-5 gap-4" role="status" aria-label="Loading certificates">
+                {[0,1,2,3,4,5].map((i) => (
+                  <div key={i} className="animate-pulse rounded-2xl bg-slate-400/20 aspect-[4/3]" />
+                ))}
+              </div>
+            ) : (
             <div className="container mx-auto flex justify-center items-center overflow-hidden">
               <div className="grid grid-cols-1 md:grid-cols-3 md:gap-5 gap-4">
                 {displayedCertificates.map((certificate, index) => (
@@ -482,6 +550,7 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
                 ))}
               </div>
             </div>
+            )}
             {certificates.length > initialItems && (
               <div className="mt-6 w-full flex justify-start">
                 <ToggleButton

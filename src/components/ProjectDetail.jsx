@@ -62,7 +62,7 @@ const ProjectStats = ({ project }) => {
         </div>
         <div className="flex-grow">
           <div className="text-lg md:text-xl font-semibold text-blue-200">{techStackCount}</div>
-          <div className="text-[10px] md:text-xs text-gray-400">Total Teknologi</div>
+          <div className="text-[10px] md:text-xs text-gray-400">Total Technologies</div>
         </div>
       </div>
 
@@ -106,6 +106,7 @@ const ProjectDetails = ({ id }) => {
   const thumbStripRef = useRef(null);
   const [lightbox, setLightbox] = useState(null); // { source: "banner" | "gallery", index }
   const [allProjects, setAllProjects] = useState([]);
+  const [notFound, setNotFound] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const galleryImages = project
@@ -171,11 +172,22 @@ const ProjectDetails = ({ id }) => {
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [lightbox, lightboxImages.length]);
 
+  // Tab title follows the open project; restored when leaving the detail page.
+  useEffect(() => {
+    if (!project?.Title) return;
+    const prevTitle = document.title;
+    document.title = `${project.Title} - Ahmad Ghozali`;
+    return () => { document.title = prevTitle; };
+  }, [project?.Title]);
+
   useEffect(() => {
     window.scrollTo(0, 0);
-    const storedProjects = JSON.parse(localStorage.getItem("projects")) || [];
-    const selectedProject = storedProjects.find((p) => String(p.id) === id);
-    
+    setNotFound(false);
+    let storedProjects = [];
+    try { storedProjects = JSON.parse(localStorage.getItem("projects")) || []; } catch (_) { storedProjects = []; }
+    const selectedProject = storedProjects.find((p) => String(p.id) === String(id));
+    if (!selectedProject) setProject(null);
+
     if (selectedProject) {
       const enhancedProject = {
         ...selectedProject,
@@ -187,7 +199,7 @@ const ProjectDetails = ({ id }) => {
     }
     (async () => {
       try {
-        const { data } = await supabase.from('projects').select('id, Title, Img, Category, TechStack').order('created_at', { ascending: false });
+        const { data } = await supabase.from('projects').select('id, Title, Img, Category, TechStack').order('created_at', { ascending: false }).order('id', { ascending: false });
         if (data) setAllProjects(data);
       } catch (_) { /* prev/next optional */ }
     })();
@@ -195,7 +207,7 @@ const ProjectDetails = ({ id }) => {
     // always refresh this project from Supabase.
     (async () => {
       try {
-        const { data, error } = await supabase.from('projects').select('*').eq('id', id).single();
+        const { data, error } = await supabase.from('projects').select('*').eq('id', id).maybeSingle();
         if (!error && data) {
           setProject({
             ...data,
@@ -203,8 +215,12 @@ const ProjectDetails = ({ id }) => {
             TechStack: data.TechStack || [],
             Github: data.Github || 'https://github.com/EkiZR',
           });
+        } else if (!selectedProject) {
+          // Invalid/unknown id: stop the spinner and show not-found instead
+          // of loading forever.
+          setNotFound(true);
         }
-      } catch (_) { /* keep localStorage version */ }
+      } catch (_) { if (!selectedProject) setNotFound(true); }
     })();
   }, [id]);
 
@@ -222,6 +238,21 @@ const ProjectDetails = ({ id }) => {
   const copyShare = async () => {
     try { await navigator.clipboard.writeText(shareUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (_) {}
   };
+
+  if (!project && notFound) {
+    return (
+      <div className="min-h-screen bg-[#020617] flex items-center justify-center px-6">
+        <div className="text-center space-y-4 animate-fadeIn">
+          <p className="text-6xl font-bold bg-gradient-to-r from-blue-400 to-teal-400 bg-clip-text text-transparent">404</p>
+          <h2 className="text-xl md:text-3xl font-bold text-white">Project Not Found</h2>
+          <p className="text-gray-400 text-sm md:text-base">This project does not exist or may have been removed.</p>
+          <a href="#Portofolio" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-teal-600 text-white text-sm font-medium hover:opacity-90 transition">
+            <ArrowLeft className="w-4 h-4" /> Back to Projects
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   if (!project) {
     return (

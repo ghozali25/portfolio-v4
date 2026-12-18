@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ExternalLink, ArrowRight, Star } from 'lucide-react';
 
 const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Category, Metrics = [], Featured }) => {
+  const [imgLoaded, setImgLoaded] = useState(false);
   // Handle kasus ketika ProjectLink kosong
   const handleLiveDemo = (e) => {
     if (!ProjectLink) {
@@ -27,11 +28,13 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Category,
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-teal-500/10 to-cyan-500/10 opacity-50 group-hover:opacity-70 transition-opacity duration-300"></div>
     
         <div className="relative p-5 z-10 flex h-full flex-col">
-          <div className="relative overflow-hidden rounded-lg aspect-video w-full shrink-0">
+          <div className={`relative overflow-hidden rounded-lg aspect-video w-full shrink-0 bg-slate-700/40 ${imgLoaded ? "" : "animate-pulse"}`}>
             <img
               src={Img}
               alt={Title}
-              className="absolute inset-0 h-full w-full object-cover transform transition-transform duration-700 ease-out group-hover:scale-105" loading="lazy" decoding="async"
+              onLoad={() => setImgLoaded(true)}
+              onError={() => setImgLoaded(true)}
+              className={`absolute inset-0 h-full w-full object-cover transform transition duration-700 ease-out group-hover:scale-105 ${imgLoaded ? "opacity-100" : "opacity-0"}`} loading="lazy" decoding="async"
             />
           </div>
           
