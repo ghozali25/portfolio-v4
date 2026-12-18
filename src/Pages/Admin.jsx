@@ -12,10 +12,13 @@ const Admin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("dashboard");
+  // null = list view; "project" | "client" | "certificate" = form view
+  const [formView, setFormView] = useState(null);
   const contentRef = useRef(null);
   const scrollContentTop = () => contentRef.current?.scrollTo({ top: 0 });
   const goSection = (id) => {
     setActiveSection(id);
+    setFormView(null);
     setSidebarOpen(false);
     // Each menu is its own view; only the content container scrolls,
     // the sidebar never moves.
@@ -94,6 +97,7 @@ const Admin = () => {
       const { error: updErr } = await supabase.from('certificates').update(payload).eq('id', editingCertificateId);
       if (updErr) throw updErr;
       Swal.fire('Updated', 'Certificate updated', 'success');
+      setFormView(null);
       setEditingCertificateId(null);
       setCertificateImg(null);
       setCertificateLink("");
@@ -429,6 +433,7 @@ const Admin = () => {
       }
 
       Swal.fire("Success", "Project created", "success");
+      setFormView(null);
       resetProjectForm();
       await loadProjects();
     } catch (err) {
@@ -460,6 +465,7 @@ const Admin = () => {
       }
 
       Swal.fire("Success", "Certificate added", "success");
+      setFormView(null);
       setCertificateImg(null);
       setCertificateLink("");
       if (certificatePreview) { URL.revokeObjectURL(certificatePreview); setCertificatePreview(""); }
@@ -586,6 +592,7 @@ const Admin = () => {
         throw updErr;
       }
       Swal.fire("Updated", "Project updated", "success");
+      setFormView(null);
       resetProjectForm();
       await loadProjects();
     } catch (err) {
@@ -674,6 +681,7 @@ const Admin = () => {
         Swal.fire("Success", "Client added", "success");
       }
       resetClientForm();
+      setFormView(null);
       await loadClients();
     } catch (err) {
       console.error(err);
@@ -1032,8 +1040,12 @@ const Admin = () => {
 
       {activeSection === "projects" && (<>
       {/* Project Form */}
+      {formView === "project" ? (<>
       <div id="projects" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-800 mb-5">{editingProjectId ? 'Edit Project' : 'Create Project'}</h2>
+        <div className="flex items-center gap-3 mb-5">
+          <button type="button" onClick={() => { resetProjectForm(); setFormView(null); }} className="px-4 min-h-[40px] rounded-lg bg-white border border-slate-200 hover:bg-slate-100 transition text-sm font-medium">← Back</button>
+          <h2 className="text-lg font-semibold text-slate-800">{editingProjectId ? 'Edit Project' : 'Create Project'}</h2>
+        </div>
         <form onSubmit={editingProjectId ? saveEditProject : onCreateProject} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="col-span-1">
             <label className="block text-sm text-slate-600 mb-1">Title</label>
@@ -1099,18 +1111,20 @@ const Admin = () => {
                 {isSavingProject ? (editingProjectId ? "Updating..." : "Saving...") : (editingProjectId ? "Update Project" : "Save Project")}
               </span>
             </button>
-            {editingProjectId && (
-              <button type="button" onClick={resetProjectForm} className="px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition">
-                Cancel
-              </button>
-            )}
+            <button type="button" onClick={() => { resetProjectForm(); setFormView(null); }} className="px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition">
+              Cancel
+            </button>
           </div>
         </form>
       </div>
 
+      </>) : (<>
       {/* Project List */}
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-800 mb-5">Projects</h2>
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <h2 className="text-lg font-semibold text-slate-800">Projects</h2>
+          <button type="button" onClick={() => { resetProjectForm(); setFormView("project"); scrollContentTop(); }} className="px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition">+ Add Project</button>
+        </div>
         <p className="text-xs text-slate-500 mb-4">{projects.length} project</p>
         <Table className="min-w-[720px]" containerClassName="-mx-5 sm:-mx-6 px-5 sm:px-6 w-auto">
             <TableHeader>
@@ -1138,7 +1152,7 @@ const Admin = () => {
                   <TableCell><Badge variant="secondary">{Array.isArray(p.Gallery) ? p.Gallery.length : 0}</Badge></TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
-                      <button onClick={() => { startEditProject(p); goSection("projects"); }} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                      <button onClick={() => { startEditProject(p); setFormView("project"); scrollContentTop(); }} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
                       <button onClick={() => deleteProject(p)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
                     </div>
                   </TableCell>
@@ -1148,7 +1162,7 @@ const Admin = () => {
           </Table>
           {projects.length === 0 && <p className="text-slate-500 py-4">Belum ada project.</p>}
       </div>
-
+      </>)}
       </>)}
 
       {activeSection === "about" && (<>
@@ -1264,8 +1278,12 @@ const Admin = () => {
 
       {activeSection === "clients" && (<>
       {/* Clients Form */}
+      {formView === "client" ? (<>
       <div id="clients" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-800 mb-5">{editingClientId ? 'Edit Client' : 'Add Client'}</h2>
+        <div className="flex items-center gap-3 mb-5">
+          <button type="button" onClick={() => { resetClientForm(); setFormView(null); }} className="px-4 min-h-[40px] rounded-lg bg-white border border-slate-200 hover:bg-slate-100 transition text-sm font-medium">← Back</button>
+          <h2 className="text-lg font-semibold text-slate-800">{editingClientId ? 'Edit Client' : 'Add Client'}</h2>
+        </div>
         <form onSubmit={onCreateClient} className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm text-slate-600 mb-1">Client Image</label>
@@ -1302,16 +1320,18 @@ const Admin = () => {
               <span className="absolute inset-0 bg-gradient-to-r from-[#6366f1] via-[#a855f7] to-[#ec4899] bg-[length:200%_100%] group-hover:bg-[position:100%_0] transition-[background-position] duration-500" />
               <span className="relative z-10">{isSavingClient ? 'Saving...' : (editingClientId ? 'Update Client' : 'Save Client')}</span>
             </button>
-            {editingClientId && (
-              <button type="button" onClick={resetClientForm} className="ml-3 px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition">Cancel</button>
-            )}
+            <button type="button" onClick={() => { resetClientForm(); setFormView(null); }} className="ml-3 px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition">Cancel</button>
           </div>
         </form>
       </div>
 
+      </>) : (<>
       {/* Clients List */}
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-800 mb-5">Clients</h2>
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <h2 className="text-lg font-semibold text-slate-800">Clients</h2>
+          <button type="button" onClick={() => { resetClientForm(); setFormView("client"); scrollContentTop(); }} className="px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition">+ Add Client</button>
+        </div>
         <p className="text-xs text-slate-500 mb-4">{clients.length} client</p>
         <Table className="min-w-[560px]" containerClassName="-mx-5 sm:-mx-6 px-5 sm:px-6 w-auto">
           <TableHeader>
@@ -1331,7 +1351,7 @@ const Admin = () => {
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => { startEditClient(c); goSection("clients"); }} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                    <button onClick={() => { startEditClient(c); setFormView("client"); scrollContentTop(); }} className="px-4 min-h-[40px] rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
                     <button onClick={() => deleteClient(c)} className="px-4 min-h-[40px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition text-sm font-medium">Delete</button>
                   </div>
                 </TableCell>
@@ -1341,13 +1361,17 @@ const Admin = () => {
         </Table>
         {clients.length === 0 && <p className="text-slate-500 py-4">Belum ada client.</p>}
       </div>
-
+      </>)}
       </>)}
 
       {activeSection === "certificates" && (<>
       {/* Certificate Form */}
+      {formView === "certificate" ? (<>
       <div id="certificates" className="scroll-mt-24 bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-800 mb-5">{editingCertificateId ? 'Edit Certificate' : 'Add Certificate'}</h2>
+        <div className="flex items-center gap-3 mb-5">
+          <button type="button" onClick={() => { setEditingCertificateId(null); setCertificateImg(null); setCertificateLink(""); setCertificatePreview(""); setFormView(null); }} className="px-4 min-h-[40px] rounded-lg bg-white border border-slate-200 hover:bg-slate-100 transition text-sm font-medium">← Back</button>
+          <h2 className="text-lg font-semibold text-slate-800">{editingCertificateId ? 'Edit Certificate' : 'Add Certificate'}</h2>
+        </div>
         <form onSubmit={editingCertificateId ? saveEditCertificate : onCreateCertificate} className="grid grid-cols-1 gap-4">
           <div>
             <label className="block text-sm text-slate-600 mb-1">Certificate Image</label>
@@ -1392,17 +1416,19 @@ const Admin = () => {
                   {isSavingCertificate ? (editingCertificateId ? 'Saving...' : 'Saving...') : (editingCertificateId ? 'Update Certificate' : 'Save Certificate')}
                 </span>
               </button>
-              {editingCertificateId && (
-                <button type="button" onClick={()=>{ setEditingCertificateId(null); setCertificateImg(null); setCertificateLink(""); const input = document.getElementById('certificate-input'); if (input) input.value = ""; if (certificatePreview) { URL.revokeObjectURL(certificatePreview); setCertificatePreview(""); } }} className="px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition">Cancel</button>
-              )}
+              <button type="button" onClick={()=>{ setEditingCertificateId(null); setCertificateImg(null); setCertificateLink(""); const input = document.getElementById('certificate-input'); if (input) input.value = ""; if (certificatePreview) { URL.revokeObjectURL(certificatePreview); setCertificatePreview(""); } setFormView(null); }} className="px-6 py-3 min-h-[48px] rounded-xl bg-white border border-slate-200 hover:bg-slate-100 active:scale-[.98] transition">Cancel</button>
             </div>
           </div>
         </form>
       </div>
 
+      </>) : (<>
       {/* Certificate List */}
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-800 mb-5">Certificates</h2>
+        <div className="flex items-center justify-between gap-3 mb-5">
+          <h2 className="text-lg font-semibold text-slate-800">Certificates</h2>
+          <button type="button" onClick={() => { setEditingCertificateId(null); setCertificateImg(null); setCertificateLink(""); setCertificatePreview(""); setFormView("certificate"); scrollContentTop(); }} className="px-5 min-h-[44px] rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition">+ Add Certificate</button>
+        </div>
         <p className="text-xs text-slate-500 mb-4">{certificates.length} certificate</p>
         <Table className="min-w-[640px]" containerClassName="-mx-5 sm:-mx-6 px-5 sm:px-6 w-auto">
           <TableHeader>
@@ -1427,7 +1453,7 @@ const Admin = () => {
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-2">
-                    <button onClick={() => { startEditCertificate(c); goSection("certificates"); }} className="px-4 min-h-[40px] inline-flex items-center rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
+                    <button onClick={() => { startEditCertificate(c); setFormView("certificate"); scrollContentTop(); }} className="px-4 min-h-[40px] inline-flex items-center rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition text-sm font-medium">Edit</button>
                     {c.Link && (
                       <a href={c.Link} target="_blank" rel="noopener noreferrer" className="px-4 min-h-[40px] inline-flex items-center rounded-lg bg-white hover:bg-slate-100 text-sm border border-slate-200 active:scale-[.97] transition">Open</a>
                     )}
@@ -1440,6 +1466,7 @@ const Admin = () => {
         </Table>
         {certificates.length === 0 && <p className="text-slate-500 py-4">Belum ada certificate.</p>}
       </div>
+      </>)}
       </>)}
           </div></main>
         </div>
