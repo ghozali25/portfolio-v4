@@ -1,18 +1,12 @@
 import React, { useEffect, useState } from "react";
 import {
-  Home, User, FolderGit2, FileText, Mail, Search, Sun, Moon, Github, Linkedin,
+  Home, User, FolderGit2, FileText, Mail,
 } from "lucide-react";
 
-// Dock navigation bawah ala macOS: ikon membesar mengikuti kursor,
-// tooltip di atas ikon. Di mobile dock ada di jangkauan jempol,
-// jadi navigasi satu tangan tanpa membuka menu hamburger.
-const OdooIcon = ({ className }) => (
-  <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" className={className} aria-hidden="true">
-    <path d="M21.1002 15.7957c-1.6015 0-2.8997-1.2983-2.8997-2.8998s1.2983-2.8997 2.8997-2.8997c1.6015 0 2.8998 1.2982 2.8998 2.8997 0 1.5999-1.2979 2.8998-2.8998 2.8998zm0-1.2c.9388.0006 1.7003-.7601 1.7008-1.6989.0004-.9388-.7602-1.7003-1.699-1.7007h-.0018c-.9388.0004-1.6994.7619-1.699 1.7007.0005.9381.761 1.6985 1.699 1.699zm-6.0655 1.2c-1.6014 0-2.8997-1.2983-2.8997-2.8998s1.2983-2.8997 2.8997-2.8997c1.6015 0 2.8998 1.2982 2.8998 2.8997 0 1.5999-1.2999 2.8998-2.8998 2.8998zm0-1.2c.9389.0006 1.7003-.7601 1.7008-1.6989.0005-.9388-.7602-1.7003-1.699-1.7007h-.0018c-.9388.0004-1.6994.7619-1.699 1.7007.0005.9381.761 1.6985 1.699 1.699zM11.865 12.858c0 1.6199-1.2979 2.9378-2.8977 2.9378s-2.8998-1.314-2.8998-2.9358 1.1799-2.8597 2.8998-2.8597c.6359 0 1.2239.134 1.6998.484v-1.68a.6.6 0 0 1 1.2 0v4.0537h-.002zm-2.8977 1.7399c.9388.0005 1.7002-.7602 1.7007-1.699.0005-.9388-.7602-1.7003-1.699-1.7007h-.0017c-.9389.0004-1.6995.7619-1.699 1.7007.0004.9381.7608 1.6985 1.699 1.699zm-6.0675 1.1979C1.2983 15.7957 0 14.4974 0 12.8959s1.2983-2.8997 2.8998-2.8997 2.8997 1.2982 2.8997 2.8997c0 1.5999-1.2999 2.8998-2.8998 2.8998zm0-1.2c.9388.0006 1.7002-.7601 1.7007-1.699.0005-.9387-.7602-1.7002-1.699-1.7006h-.0017c-.9388.0004-1.6995.7619-1.699 1.7007.0004.9381.7608 1.6985 1.699 1.699z" />
-  </svg>
-);
-
-const Dock = ({ theme = "dark", onToggleTheme, settings = {} }) => {
+// Dock navigation bawah ala macOS: menu saja, ikon membesar
+// mengikuti kursor, tooltip di atas ikon. Di mobile dock ada di
+// jangkauan jempol, jadi navigasi satu tangan tanpa hamburger.
+const Dock = ({ settings = {} }) => {
   const [hover, setHover] = useState(-1);
   const [active, setActive] = useState("Home");
   const show = (key) => settings[key] !== false;
@@ -52,25 +46,10 @@ const Dock = ({ theme = "dark", onToggleTheme, settings = {} }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sections.map((s) => s.id).join(",")]);
 
-  const items = [
-    ...sections.map((s) => ({
-      key: s.id, label: s.label, icon: s.icon, active: active === s.id,
-      onClick: () => goSection(s.id),
-    })),
-    { key: "sep1", separator: true },
-    { key: "github", label: "GitHub", icon: Github, href: "https://github.com/ghozali25" },
-    { key: "linkedin", label: "LinkedIn", icon: Linkedin, href: "https://www.linkedin.com/in/ahmadghozali25/" },
-    { key: "odoo", label: "Odoo Apps Store", icon: OdooIcon, wide: true, href: "https://apps.odoo.com/apps/modules/browse?author=Ahmad%20Ghozali" },
-    { key: "sep2", separator: true },
-    {
-      key: "search", label: "Search (Ctrl+K)", icon: Search,
-      onClick: () => window.dispatchEvent(new Event("open-command-palette")),
-    },
-    {
-      key: "theme", label: theme === "dark" ? "Light mode" : "Night mode",
-      icon: theme === "dark" ? Sun : Moon, onClick: onToggleTheme,
-    },
-  ];
+  const items = sections.map((s) => ({
+    key: s.id, label: s.label, icon: s.icon, active: active === s.id,
+    onClick: () => goSection(s.id),
+  }));
 
   const scaleFor = (i) => {
     if (hover < 0) return 1;
@@ -89,9 +68,6 @@ const Dock = ({ theme = "dark", onToggleTheme, settings = {} }) => {
         onMouseLeave={() => setHover(-1)}
       >
         {items.map((item, i) => {
-          if (item.separator) {
-            return <span key={item.key} aria-hidden="true" className="mx-0.5 h-8 w-px self-center bg-white/15" />;
-          }
           const Icon = item.icon;
           const inner = (
             <>
@@ -108,21 +84,13 @@ const Dock = ({ theme = "dark", onToggleTheme, settings = {} }) => {
                   transformOrigin: "bottom center",
                 }}
               >
-                <Icon className={item.wide ? "h-5 w-8" : "h-5 w-5"} />
+                <Icon className="h-5 w-5" />
               </span>
               <span className={`mt-1 h-1 w-1 rounded-full ${item.active ? "bg-teal-400" : "bg-transparent"}`} aria-hidden="true" />
             </>
           );
           const cls = "group relative flex flex-col items-center justify-end outline-none focus-visible:ring-2 focus-visible:ring-teal-400 rounded-xl";
-          return item.href ? (
-            <a
-              key={item.key} href={item.href} target="_blank" rel="noopener noreferrer"
-              aria-label={item.label} title={item.label} className={cls}
-              onMouseEnter={() => setHover(i)}
-            >
-              {inner}
-            </a>
-          ) : (
+          return (
             <button
               key={item.key} type="button" onClick={item.onClick}
               aria-label={item.label} title={item.label} className={cls}

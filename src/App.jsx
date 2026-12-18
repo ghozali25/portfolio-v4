@@ -226,7 +226,7 @@ function App() {
       )}
       {route.name === 'notfound' && <NotFound />}
       {route.name !== 'admin' && <BackToTop />}
-      {route.name !== 'admin' && <Dock theme={theme} onToggleTheme={toggleTheme} settings={settings} />}
+      {route.name !== 'admin' && <Dock settings={settings} />}
       {route.name !== 'admin' && <CommandPalette theme={theme} onToggleTheme={toggleTheme} />}
       {route.name === 'admin' && (
         <Suspense

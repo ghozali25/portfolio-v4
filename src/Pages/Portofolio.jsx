@@ -196,6 +196,7 @@ export default function FullWidthTabs({ showCertificatesTab = true }) {
         Problem: row.Problem || "",
         Solution: row.Solution || "",
         Result: row.Result || "",
+        Embed: row.Embed || "",
       }));
 
       const certSorted = (cert || []).slice().sort(cmp);

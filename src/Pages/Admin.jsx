@@ -376,7 +376,7 @@ function ExtrasEditor({ extras, onSave, saving }) {
   );
 }
 
-const EMPTY_PROJECT_FORM = { Title: "", Description: "", Link: "", Github: "", TechStack: "", Features: "", Img: null, Category: "", Featured: false, Role: "", Year: "", Client: "", Problem: "", Solution: "", Result: "", Metrics: "" };
+const EMPTY_PROJECT_FORM = { Title: "", Description: "", Link: "", Github: "", Embed: "", TechStack: "", Features: "", Img: null, Category: "", Featured: false, Role: "", Year: "", Client: "", Problem: "", Solution: "", Result: "", Metrics: "" };
 
 const Admin = () => {
   // Auth
@@ -788,9 +788,9 @@ const Admin = () => {
       ? supabase.from('projects').update(pl).eq('id', Number(editingProjectId))
       : supabase.from('projects').insert([pl]);
     let { error } = await run(payload);
-    if (error && /gallery|column|category|featured|problem|solution|result|role|year|client|metrics/i.test(error.message || "")) {
+    if (error && /gallery|column|category|featured|problem|solution|result|role|year|client|metrics|embed/i.test(error.message || "")) {
       console.warn("New project columns do not exist in Supabase yet, saving without them. Run docs/case-study.sql first.", error.message);
-      const { Gallery, Category, Featured, Role, Year, Client, Problem, Solution, Result, Metrics, ...rest } = payload;
+      const { Gallery, Category, Featured, Role, Year, Client, Problem, Solution, Result, Metrics, Embed, ...rest } = payload;
       ({ error } = await run(rest));
       if (!error) Swal.fire("Case study not saved yet", "The project was saved, but the new case-study columns do not exist in Supabase yet. Run docs/case-study.sql in the SQL Editor, then edit again.", "warning");
     }
@@ -820,6 +820,7 @@ const Admin = () => {
     Solution: projectForm.Solution || "",
     Result: projectForm.Result || "",
     Metrics: projectForm.Metrics ? projectForm.Metrics.split(",").map((x) => x.trim()).filter(Boolean) : [],
+    Embed: (projectForm.Embed || "").trim(),
   });
 
   const onCreateProject = async (e) => {
@@ -1108,6 +1109,7 @@ const Admin = () => {
       Description: p.Description || "",
       Link: p.Link || "",
       Github: p.Github || "",
+      Embed: p.Embed || "",
       TechStack: (p.TechStack || []).join(","),
       Features: (p.Features || []).join(","),
       Img: null,
@@ -1851,6 +1853,11 @@ const Admin = () => {
           <div className="col-span-1">
             <label className="block text-sm text-slate-600 mb-1">Github</label>
             <input name="Github" value={projectForm.Github} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition" />
+          </div>
+          <div className="col-span-1 md:col-span-2">
+            <label className="block text-sm text-slate-600 mb-1">Embed URL (live preview in Quick View)</label>
+            <input name="Embed" type="url" value={projectForm.Embed} onChange={handleProjectChange} placeholder="https://odoo18.hiddenlab.me/..." className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition" />
+            <p className="mt-1 text-xs text-slate-500">Optional. Shown as an iframe in the project Quick View. If the target site blocks embedding (X-Frame-Options), visitors get an "Open live preview" fallback button instead.</p>
           </div>
           <div className="col-span-1 md:col-span-2">
             <label className="block text-sm text-slate-600 mb-1">Description</label>

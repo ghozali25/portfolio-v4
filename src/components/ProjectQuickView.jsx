@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   X, ExternalLink, ArrowRight, Github, Star, Target, Lightbulb, TrendingUp,
 } from "lucide-react";
@@ -7,6 +7,20 @@ import {
 // (banner, Problem/Solution/Result, metrics, tech) tanpa pindah
 // halaman — posisi scroll daftar proyek tidak hilang.
 const ProjectQuickView = ({ project, onClose }) => {
+  const [embedLoaded, setEmbedLoaded] = useState(false);
+  const [embedSlow, setEmbedSlow] = useState(false);
+  const embedUrl = /^https:\/\//i.test(project?.Embed || "") ? project.Embed.trim() : "";
+
+  useEffect(() => {
+    setEmbedLoaded(false);
+    setEmbedSlow(false);
+    if (!embedUrl) return undefined;
+    // Iframe yang diblokir header (X-Frame-Options / CSP frame-ancestors)
+    // tampil kosong dan tidak bisa dideteksi pasti dari luar — sesudah
+    // 8 detik belum load, tampilkan fallback buka langsung.
+    const t = setTimeout(() => setEmbedSlow(true), 8000);
+    return () => clearTimeout(t);
+  }, [embedUrl]);
   useEffect(() => {
     if (!project) return undefined;
     const onKey = (e) => { if (e.key === "Escape") onClose(); };
@@ -105,6 +119,41 @@ const ProjectQuickView = ({ project, onClose }) => {
                   <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{text}</p>
                 </div>
               ))}
+            </div>
+          )}
+
+          {embedUrl && (
+            <div className="mt-6">
+              <h4 className="text-sm font-semibold text-teal-700 dark:text-teal-300">Live Preview</h4>
+              <div className="relative mt-2 overflow-hidden rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-slate-800">
+                {!embedLoaded && (
+                  <div className="absolute inset-0 flex items-center justify-center" role="status" aria-label="Loading live preview">
+                    <span className="h-8 w-8 animate-spin rounded-full border-2 border-teal-500 border-t-transparent" />
+                  </div>
+                )}
+                <iframe
+                  src={embedUrl}
+                  title={`Live preview: ${project.Title}`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
+                  onLoad={() => setEmbedLoaded(true)}
+                  className="relative h-[420px] w-full bg-white"
+                />
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <a
+                  href={embedUrl} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-white/15 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-100 transition hover:border-teal-400/50 active:scale-95"
+                >
+                  Open live preview <ExternalLink className="h-4 w-4" />
+                </a>
+                {embedSlow && !embedLoaded && (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Preview is taking long — the site may block embedding. Use "Open live preview" instead.
+                  </p>
+                )}
+              </div>
             </div>
           )}
 
