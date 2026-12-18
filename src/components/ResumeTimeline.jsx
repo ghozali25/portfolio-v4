@@ -43,10 +43,19 @@ function Timeline({ title, icon: Icon, items }) {
                   }`}
                 >
                   <div className={`bg-gray-900/50 backdrop-blur-lg rounded-2xl p-5 sm:p-6 border border-white/10 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl text-left ${left ? "md:text-right" : ""}`}>
-                    {item.period && (
-                      <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-teal-400 border border-[#14b8a6]/50 mb-3">
-                        {item.period}
-                      </span>
+                    {(item.period || item.gpa) && (
+                      <div className={`flex flex-wrap gap-2 mb-3 ${left ? "md:justify-end" : ""}`}>
+                        {item.period && (
+                          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-teal-400 border border-[#14b8a6]/50">
+                            {item.period}
+                          </span>
+                        )}
+                        {item.gpa && (
+                          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#2563eb] to-[#14b8a6]">
+                            GPA {item.gpa}
+                          </span>
+                        )}
+                      </div>
                     )}
                     <h4 className="text-lg sm:text-xl font-bold text-white">{item.title}</h4>
                     {(item.organization || item.logo) && (

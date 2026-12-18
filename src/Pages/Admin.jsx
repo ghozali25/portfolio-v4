@@ -9,7 +9,7 @@ import { fetchResume } from "../lib/resume";
 
 // Education & Experience: struktur sama, label beda
 const RESUME_CONFIG = {
-  education: { table: "education", label: "Education", titleLabel: "Degree / Program", orgLabel: "Institution", logoLabel: "University Logo", titlePh: "S1 Teknik Informatika", orgPh: "Nama universitas / sekolah" },
+  education: { table: "education", label: "Education", titleLabel: "Degree / Program", orgLabel: "Institution", logoLabel: "University Logo", titlePh: "S1 Teknik Informatika", orgPh: "Nama universitas / sekolah", hasGpa: true },
   experience: { table: "experience", label: "Experience", titleLabel: "Position", orgLabel: "Company", logoLabel: "Company Logo", titlePh: "Data Analyst", orgPh: "Nama perusahaan" },
 };
 
@@ -629,7 +629,7 @@ const Admin = () => {
   const [isSavingTech, setIsSavingTech] = useState(false);
   // Education & Experience state (dinamis dari tabel education/experience)
   const [resumeData, setResumeData] = useState({ education: { items: [], missing: false }, experience: { items: [], missing: false } });
-  const [resumeForm, setResumeForm] = useState({ title: "", organization: "", period: "", description: "", sort_order: "" });
+  const [resumeForm, setResumeForm] = useState({ title: "", organization: "", period: "", gpa: "", description: "", sort_order: "" });
   const [editingResumeId, setEditingResumeId] = useState(null);
   const [isSavingResume, setIsSavingResume] = useState(false);
   const [resumeLogo, setResumeLogo] = useState(null);
@@ -1129,7 +1129,7 @@ const Admin = () => {
   // Education & Experience CRUD (generik, key = "education" | "experience")
   const resetResumeForm = () => {
     setEditingResumeId(null);
-    setResumeForm({ title: "", organization: "", period: "", description: "", sort_order: "" });
+    setResumeForm({ title: "", organization: "", period: "", gpa: "", description: "", sort_order: "" });
     setResumeLogo(null); setResumeLogoRemoved(false);
     if (resumeLogoPreview && resumeLogoPreview.startsWith("blob:")) URL.revokeObjectURL(resumeLogoPreview);
     setResumeLogoPreview("");
@@ -1139,7 +1139,7 @@ const Admin = () => {
     setEditingResumeId(item.id);
     setResumeForm({
       title: item.title || "", organization: item.organization || "",
-      period: item.period || "", description: item.description || "",
+      period: item.period || "", gpa: item.gpa || "", description: item.description || "",
       sort_order: item.sort_order ?? "",
     });
     setResumeLogo(null); setResumeLogoRemoved(false);
@@ -1170,6 +1170,10 @@ const Admin = () => {
         description: resumeForm.description.trim(),
         sort_order: resumeForm.sort_order === "" ? 0 : Number(resumeForm.sort_order),
       };
+      if (key === "education") {
+        const orig = editingResumeId ? resumeData[key].items.find((i) => i.id === editingResumeId) : null;
+        if (resumeForm.gpa.trim() || orig?.gpa) payload.gpa = resumeForm.gpa.trim();
+      }
       if (logoUrl) payload.logo = logoUrl;
       else if (resumeLogoRemoved) payload.logo = "";
       const { error } = editingResumeId
@@ -1181,7 +1185,7 @@ const Admin = () => {
       await loadResume(key);
     } catch (err) {
       console.error(err);
-      Swal.fire("Error", (err.message || `Failed to save ${cfg.label}`) + "\nHint: jalankan SQL docs/education-experience.sql di Supabase SQL Editor bila tabel / kolom logo belum ada.", "error");
+      Swal.fire("Error", (err.message || `Failed to save ${cfg.label}`) + "\nHint: jalankan SQL docs/education-experience.sql di Supabase SQL Editor bila tabel / kolom logo / gpa belum ada.", "error");
     } finally { setIsSavingResume(false); }
   };
   const deleteResume = async (key, item) => {
@@ -1249,7 +1253,7 @@ const Admin = () => {
   const filteredClients = clients.filter((c) => matches(search.clients, c.Name));
   const filteredCertificates = certificates.filter((c) => matches(search.certificates, c.Link));
   const filteredTechStacks = techStacks.filter((t) => matches(search.techstack, t.name));
-  const filteredResume = (key) => resumeData[key].items.filter((it) => matches(search[key], it.title, it.organization, it.period));
+  const filteredResume = (key) => resumeData[key].items.filter((it) => matches(search[key], it.title, it.organization, it.period, it.gpa));
   const sectionLabel = { dashboard: "Dashboard", contacts: "Contact Messages", projects: "Projects", about: "About", clients: "Clients", certificates: "Certificates", techstack: "Tech Stack", education: "Education", experience: "Experience" }[activeSection];
   const formLabel = formView === "project" ? (editingProjectId ? "Edit Project" : "Create Project")
     : formView === "client" ? (editingClientId ? "Edit Client" : "Create Client")
@@ -2160,6 +2164,12 @@ const Admin = () => {
             <label className="block text-sm text-slate-600 mb-1">Period</label>
             <input type="text" value={resumeForm.period} onChange={(e)=>setResumeForm({...resumeForm, period:e.target.value})} className={inputCls} placeholder="2020 — Present" />
           </div>
+          {cfg.hasGpa && (
+          <div>
+            <label className="block text-sm text-slate-600 mb-1">GPA / IPK</label>
+            <input type="text" inputMode="decimal" value={resumeForm.gpa} onChange={(e)=>setResumeForm({...resumeForm, gpa:e.target.value})} className={inputCls} placeholder="3.85 / 4.00" />
+          </div>
+          )}
           <div>
             <label className="block text-sm text-slate-600 mb-1">Sort Order</label>
             <input type="number" value={resumeForm.sort_order} onChange={(e)=>setResumeForm({...resumeForm, sort_order:e.target.value})} className={inputCls} placeholder="1" />
@@ -2211,6 +2221,7 @@ const Admin = () => {
               <TableHead>{cfg.titleLabel}</TableHead>
               <TableHead>{cfg.orgLabel}</TableHead>
               <TableHead>Period</TableHead>
+              {cfg.hasGpa && <TableHead>GPA</TableHead>}
               <TableHead>Sort Order</TableHead>
               <TableHead className="text-right">Action</TableHead>
             </TableRow>
@@ -2228,6 +2239,7 @@ const Admin = () => {
                   </span>
                 </TableCell>
                 <TableCell>{it.period ? <Badge variant="outline">{it.period}</Badge> : "—"}</TableCell>
+                {cfg.hasGpa && <TableCell>{it.gpa ? <Badge variant="success">GPA {it.gpa}</Badge> : "—"}</TableCell>}
                 <TableCell className="text-slate-500">{it.sort_order ?? "—"}</TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-2">

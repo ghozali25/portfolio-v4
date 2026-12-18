@@ -10,6 +10,7 @@ create table if not exists public.education (
   organization text not null default '',
   logo text not null default '',
   period text not null default '',
+  gpa text not null default '',
   description text not null default '',
   sort_order int not null default 0,
   created_at timestamptz not null default now()
@@ -85,3 +86,6 @@ create policy "experience delete"
 -- Logo perusahaan / university (aman dijalankan ulang)
 alter table public.education add column if not exists logo text not null default '';
 alter table public.experience add column if not exists logo text not null default '';
+
+-- GPA / IPK education (aman dijalankan ulang)
+alter table public.education add column if not exists gpa text not null default '';
