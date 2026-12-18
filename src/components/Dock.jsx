@@ -59,6 +59,9 @@ const Dock = ({ settings = {} }) => {
     typeof window !== "undefined" && window.innerWidth < 640 ? 40 : 44;
   const iconSizeFor = (i) => {
     const baseIcon = 20;
+    // Mobile/touch: semua ikon sama besar seperti Mac saat diam.
+    // Magnification hanya untuk kursor hover desktop.
+    if (typeof window === "undefined" || window.innerWidth < 640) return baseIcon;
     if (mouseX === null || !itemRefs.current[i]) return baseIcon;
     const rect = itemRefs.current[i].getBoundingClientRect();
     const center = rect.left + rect.width / 2;
@@ -86,7 +89,7 @@ const Dock = ({ settings = {} }) => {
             <>
               <span className="dock-tooltip" role="tooltip">{item.label}</span>
               <span
-                className={`dock-item flex items-center justify-center rounded-[13px] transition-all duration-200 ${
+                className={`dock-item flex items-center justify-center rounded-[13px] max-sm:!bg-transparent transition-all duration-200 ${
                   item.active ? "dock-item-active" : ""
                 }`}
                 ref={(el) => { itemRefs.current[i] = el; }}

@@ -10,7 +10,7 @@ const Header = memo(() => (
   <SectionHeading
     title="About Me"
     subtitle="Data Analyst Expert"
-    className="lg:mb-8 mb-2 px-[5%]"
+    className="lg:mb-8 mb-1 sm:mb-2 px-[5%]"
   />
 ));
 
@@ -225,7 +225,7 @@ const AboutPage = () => {
 
   return (
     <div
-      className="h-auto pb-[10%] text-white overflow-hidden px-[5%] sm:px-[5%] lg:px-[10%] mt-3 sm:mt-0" 
+      className="h-auto pb-[10%] text-white overflow-hidden px-[5%] sm:px-[5%] lg:px-[10%] mt-2 sm:mt-0" 
       id="About"
     >
       <Header />
