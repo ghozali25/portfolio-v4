@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, ExternalLink, Github, Code2, Star, X,
   ChevronRight, ChevronLeft, Layers, Layout, Globe, Package, Cpu, Code,
+  Share2, Link2, Check, Target, Lightbulb, TrendingUp,
 } from "lucide-react";
 import Swal from 'sweetalert2';
 import { supabase } from "../lib/supabaseClient";
@@ -104,6 +105,8 @@ const ProjectDetails = ({ id }) => {
   const [galleryPaused, setGalleryPaused] = useState(false);
   const thumbStripRef = useRef(null);
   const [lightbox, setLightbox] = useState(null); // { source: "banner" | "gallery", index }
+  const [allProjects, setAllProjects] = useState([]);
+  const [copied, setCopied] = useState(false);
 
   const galleryImages = project
     ? (Array.isArray(project.Gallery) ? project.Gallery : []).filter(Boolean).filter((u, i, a) => a.indexOf(u) === i && u !== project.Img)
@@ -182,6 +185,12 @@ const ProjectDetails = ({ id }) => {
       };
       setProject(enhancedProject);
     }
+    (async () => {
+      try {
+        const { data } = await supabase.from('projects').select('id, Title, Img, Category, TechStack').order('created_at', { ascending: false });
+        if (data) setAllProjects(data);
+      } catch (_) { /* prev/next optional */ }
+    })();
     // localStorage copy can be stale (e.g. Gallery just added in admin):
     // always refresh this project from Supabase.
     (async () => {
@@ -198,6 +207,21 @@ const ProjectDetails = ({ id }) => {
       } catch (_) { /* keep localStorage version */ }
     })();
   }, [id]);
+
+  const idx = allProjects.findIndex((p) => String(p.id) === String(id));
+  const prevProject = idx > 0 ? allProjects[idx - 1] : null;
+  const nextProject = idx >= 0 && idx < allProjects.length - 1 ? allProjects[idx + 1] : null;
+  const relatedProjects = project
+    ? allProjects.filter((p) => String(p.id) !== String(id) && (
+        (project.Category && p.Category === project.Category) ||
+        (p.TechStack || []).some((t) => (project.TechStack || []).includes(t))
+      )).slice(0, 3)
+    : [];
+  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}#project/${id}` : "";
+  const shareText = project ? `${project.Title} — Ahmad Ghozali` : "";
+  const copyShare = async () => {
+    try { await navigator.clipboard.writeText(shareUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (_) {}
+  };
 
   if (!project) {
     return (
@@ -256,6 +280,28 @@ const ProjectDetails = ({ id }) => {
                 </p>
               </div>
 
+              {(project.Role || project.Year || project.Client || project.Category) && (
+                <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                  {[["Role", project.Role], ["Year", project.Year], ["Client / Industry", project.Client], ["Category", project.Category]]
+                    .filter(([, v]) => v).map(([k, v]) => (
+                    <div key={k} className="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5">
+                      <dt className="text-[11px] uppercase tracking-wide text-gray-400">{k}</dt>
+                      <dd className="mt-0.5 font-medium text-white/90">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+
+              {Array.isArray(project.Metrics) && project.Metrics.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {project.Metrics.map((m, i) => (
+                    <span key={i} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-500/15 border border-teal-400/30 text-teal-200 text-sm font-medium">
+                      <TrendingUp className="w-4 h-4" /> {m}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               <ProjectStats project={project} />
 
               <div className="flex flex-wrap gap-3 md:gap-4">
@@ -282,6 +328,16 @@ const ProjectDetails = ({ id }) => {
                   <Github className="relative w-4 h-4 md:w-5 md:h-5 group-hover:rotate-12 transition-transform" />
                   <span className="relative font-medium">Github</span>
                 </a>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-sm text-gray-400"><Share2 className="w-4 h-4" /> Share</span>
+                <button type="button" onClick={copyShare} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white/90 hover:bg-white/10 transition">
+                  {copied ? <Check className="w-4 h-4 text-teal-400" /> : <Link2 className="w-4 h-4" />} {copied ? "Copied" : "Copy Link"}
+                </button>
+                <a href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white/90 hover:bg-white/10 transition">WhatsApp</a>
+                <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white/90 hover:bg-white/10 transition">LinkedIn</a>
+                <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white/90 hover:bg-white/10 transition">X</a>
               </div>
 
               <div className="space-y-4 md:space-y-6">
@@ -335,6 +391,18 @@ const ProjectDetails = ({ id }) => {
               </div>
             </div>
           </div>
+
+          {(project.Problem || project.Solution || project.Result) && (
+            <div className="grid md:grid-cols-3 gap-5 mt-12 md:mt-16">
+              {[["The Problem", project.Problem, Target], ["The Solution", project.Solution, Lightbulb], ["The Result", project.Result, TrendingUp]]
+                .filter(([, v]) => v).map(([title, text, Icon]) => (
+                <div key={title} className="rounded-2xl bg-white/[0.02] backdrop-blur-xl border border-white/10 p-6 hover:border-teal-400/40 transition-colors">
+                  <h3 className="flex items-center gap-2 font-semibold text-white/90"><Icon className="w-5 h-5 text-teal-400" /> {title}</h3>
+                  <p className="mt-3 text-sm md:text-base text-gray-300/90 leading-relaxed whitespace-pre-line">{text}</p>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* Gallery full width di paling bawah */}
             {galleryImages.length > 0 && (
@@ -430,6 +498,36 @@ const ProjectDetails = ({ id }) => {
             )}
         </div>
       </div>
+
+      {(relatedProjects.length > 0 || prevProject || nextProject) && (
+        <div className="relative max-w-7xl mx-auto px-4 md:px-6 pb-16">
+          {relatedProjects.length > 0 && (
+            <div className="mt-4">
+              <h3 className="text-lg md:text-xl font-semibold text-white/90 mb-5">Related Projects</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                {relatedProjects.map((p) => (
+                  <a key={p.id} href={`#project/${p.id}`} className="group rounded-2xl overflow-hidden border border-white/10 bg-white/5 hover:border-teal-400/40 transition">
+                    <img src={p.Img} alt={p.Title} loading="lazy" className="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <p className="p-4 font-medium text-white/90 line-clamp-2">{p.Title}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="mt-10 flex flex-wrap justify-between gap-3">
+            {prevProject ? (
+              <a href={`#project/${prevProject.id}`} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/90 hover:bg-white/10 transition text-sm max-w-full">
+                <ChevronLeft className="w-4 h-4 shrink-0" /> <span className="truncate">Previous: {prevProject.Title}</span>
+              </a>
+            ) : <span />}
+            {nextProject && (
+              <a href={`#project/${nextProject.id}`} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/90 hover:bg-white/10 transition text-sm max-w-full">
+                <span className="truncate">Next: {nextProject.Title}</span> <ChevronRight className="w-4 h-4 shrink-0" />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
 
       {lightbox && lightboxImage && (
         <div

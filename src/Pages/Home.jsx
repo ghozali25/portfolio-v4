@@ -83,7 +83,7 @@ const SOCIAL_LINKS = [
   { icon: OdooIcon, link: "https://apps.odoo.com/apps/modules/browse?author=Ahmad%20Ghozali", label: "Odoo Apps Store", wide: true }
 ];
 
-const Home = () => {
+const Home = ({ extras = {} }) => {
   const [text, setText] = useState("")
   const [isTyping, setIsTyping] = useState(true)
   const [wordIndex, setWordIndex] = useState(0)
@@ -188,6 +188,15 @@ const Home = () => {
               data-aos="fade-right"
               data-aos-delay="200">
               <div className="space-y-4 sm:space-y-6">
+                {extras.availability && (
+                  <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-400/30 text-teal-300 text-xs font-medium" data-aos="fade-up" data-aos-delay="400">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-teal-400"></span>
+                    </span>
+                    {extras.availabilityText || "Available for work"}
+                  </span>
+                )}
                 <MainTitle />
 
                 {/* Typing Effect */}
@@ -202,7 +211,7 @@ const Home = () => {
                 <p className="text-base md:text-lg text-gray-400 max-w-xl leading-relaxed font-light"
                   data-aos="fade-up"
                   data-aos-delay="1000">
-      
+                  I build Odoo modules, dashboards, and data solutions that help businesses work faster and decide with confidence.
                 </p>
 
                 {/* Tech Stack */}
@@ -217,11 +226,10 @@ const Home = () => {
                   <CTAButton href="#Contact" text="Hire Me" icon={Briefcase} />
                   <CTAButton href={cvLink || "https://drive.google.com/drive/folders/1BOm51Grsabb3zj6Xk27K-iRwI1zITcpo"} text="Download CV" icon={FileText} external />
                   <CTAButton href="#Portofolio" text="Projects" icon={ExternalLink} />
-                  <CTAButton href="#Contact" text="Contact" icon={Mail} />
                 </div>
 
                 {/* Social Links */}
-                <div className="hidden sm:flex gap-4 justify-start" data-aos="fade-up" data-aos-delay="1600">
+                <div className="flex gap-4 justify-start" data-aos="fade-up" data-aos-delay="1600">
                   {SOCIAL_LINKS.map((social, index) => (
                     <SocialLink key={index} {...social} />
                   ))}

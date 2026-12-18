@@ -3,6 +3,7 @@ import Navbar from "./components/Navbar";
 import { AnimatePresence } from 'framer-motion';
 import { trackPageView } from "./lib/analytics";
 import { DEFAULT_SITE_SETTINGS, fetchSiteSettings } from "./lib/siteSettings";
+import { fetchSiteContent } from "./lib/siteContent";
 import { ArrowUp } from "lucide-react";
 
 const Footer = () => (
@@ -70,8 +71,14 @@ const ContactPage = React.lazy(() => import("./Pages/Contact"));
 const Admin = React.lazy(() => import("./Pages/Admin"));
 const ProjectDetails = React.lazy(() => import("./components/ProjectDetail"));
 const WelcomeScreen = React.lazy(() => import("./Pages/WelcomeScreen"));
+const Services = React.lazy(() => import("./components/Sections").then(m => ({ default: m.Services })));
+const StatsCounter = React.lazy(() => import("./components/Sections").then(m => ({ default: m.StatsCounter })));
+const Process = React.lazy(() => import("./components/Sections").then(m => ({ default: m.Process })));
+const Testimonials = React.lazy(() => import("./components/Sections").then(m => ({ default: m.Testimonials })));
+const Faq = React.lazy(() => import("./components/Sections").then(m => ({ default: m.Faq })));
+const WhatsAppButton = React.lazy(() => import("./components/Sections").then(m => ({ default: m.WhatsAppButton })));
 
-const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settings }) => {
+const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settings, content }) => {
   return (
     <div className="public-site">
       <AnimatePresence mode="wait">
@@ -89,8 +96,12 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settin
             fallback={<Skeleton label="Loading experience..." />}
           >
             <AnimatedBackground />
-            {settings.hero && <Home />}
+            {settings.hero && <Home extras={content.extras} />}
+            <Suspense fallback={null}>
+              <StatsCounter stats={content.extras?.stats} />
+            </Suspense>
             {settings.about && <About />}
+            {settings.services && <Services items={content.services} />}
             {settings.portfolio && (
               <Portofolio showCertificatesTab={settings.certificates_tab} showTechStackTab={settings.tech_stack_tab} />
             )}
@@ -98,11 +109,15 @@ const LandingPage = ({ showWelcome, setShowWelcome, theme, onToggleTheme, settin
             {(settings.experience || settings.education) && (
               <ResumeTimeline showExperience={settings.experience} showEducation={settings.education} />
             )}
+            {settings.process && <Process items={content.process} />}
+            {settings.testimonials && <Testimonials items={content.testimonials} />}
+            {settings.faq && <Faq items={content.faq} />}
             {(settings.contact || settings.clients) && (
               <ContactPage showContact={settings.contact} showClients={settings.clients} />
             )}
           </Suspense>
           <Footer />
+          <Suspense fallback={null}><WhatsAppButton number={content.extras?.whatsapp} /></Suspense>
         </>
       )}
     </div>
@@ -128,9 +143,11 @@ function App() {
   const [hash, setHash] = useState(typeof window !== 'undefined' ? window.location.hash : '');
   // Toggle seksi publik dari menu Settings admin; default semua tampil.
   const [settings, setSettings] = useState(DEFAULT_SITE_SETTINGS);
+  const [content, setContent] = useState({ services: [], process: [], faq: [], testimonials: [], extras: {} });
   useEffect(() => {
     let alive = true;
     fetchSiteSettings().then(({ settings: s }) => { if (alive) setSettings(s); });
+    fetchSiteContent().then(({ content: c }) => { if (alive) setContent(c); });
     return () => { alive = false; };
   }, []);
 
@@ -166,7 +183,7 @@ function App() {
       return { name: 'project', id };
     }
     if (hash === '#admin') return { name: 'admin' };
-    const sections = ['', '#', '#home', '#about', '#portofolio', '#resume', '#contact', '#clients', '#projects', '#certificates', '#techstack', '#contacts'];
+    const sections = ['', '#', '#home', '#about', '#services', '#portofolio', '#resume', '#process', '#testimonials', '#faq', '#contact', '#clients', '#projects', '#certificates', '#techstack', '#contacts'];
     if (sections.includes(hash.toLowerCase())) return { name: 'home' };
     return { name: 'notfound' };
   }, [hash]);
@@ -180,7 +197,7 @@ function App() {
   return (
     <>
       {route.name === 'home' && (
-        <LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} theme={theme} onToggleTheme={toggleTheme} settings={settings} />
+        <LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} theme={theme} onToggleTheme={toggleTheme} settings={settings} content={content} />
       )}
       {route.name === 'project' && (
         <ProjectPageLayout id={route.id} theme={theme} onToggleTheme={toggleTheme} settings={settings} />

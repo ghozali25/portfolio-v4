@@ -1,7 +1,7 @@
 import React from 'react';
-import { ExternalLink, ArrowRight } from 'lucide-react';
+import { ExternalLink, ArrowRight, Star } from 'lucide-react';
 
-const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
+const CardProject = ({ Img, Title, Description, Link: ProjectLink, id, Category, Metrics = [], Featured }) => {
   // Handle kasus ketika ProjectLink kosong
   const handleLiveDemo = (e) => {
     if (!ProjectLink) {
@@ -43,6 +43,22 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
             <p className="text-gray-300/80 text-sm leading-relaxed line-clamp-2">
               {Description}
             </p>
+
+            {(Category || Featured || Metrics.length > 0) && (
+              <div className="flex flex-wrap gap-1.5">
+                {Featured && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] font-medium">
+                    <Star className="w-3 h-3 fill-amber-300" /> Featured
+                  </span>
+                )}
+                {Category && (
+                  <span className="px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[11px] font-medium">{Category}</span>
+                )}
+                {Metrics.slice(0, 2).map((m, i) => (
+                  <span key={i} className="px-2 py-0.5 rounded-full bg-teal-500/15 border border-teal-400/30 text-teal-300 text-[11px] font-medium">{m}</span>
+                ))}
+              </div>
+            )}
             
             <div className="mt-auto pt-4 flex items-center justify-between">
               {ProjectLink ? (

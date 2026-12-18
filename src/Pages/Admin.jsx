@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
-import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone, Activity, Timer, MousePointerClick, Radio, Wrench, Layers, Sparkles, Boxes, GraduationCap, Settings } from "lucide-react";
+import { Bell, Eye, EyeOff, User, Lock, LayoutDashboard, Mail, Briefcase, Award, Users, Menu, X, LogOut, Search, Sun, Moon, ChevronRight, ChevronLeft, Plus, PanelLeftClose, PanelLeftOpen, PanelLeft, BarChart3, CalendarDays, Globe, MonitorSmartphone, Activity, Timer, MousePointerClick, Radio, Wrench, Layers, Sparkles, Boxes, GraduationCap, Settings, LayoutGrid } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "../components/ui/table";
 import { Badge } from "../components/ui/badge";
 import { DEFAULT_TECH_STACKS, fetchTechStacks, techIconSrc } from "../lib/techStack";
 import { fetchResume } from "../lib/resume";
 import { SECTION_DEFS, DEFAULT_SITE_SETTINGS, fetchSiteSettings, saveSiteSetting } from "../lib/siteSettings";
+import { fetchSiteContent, saveSiteContent, PROJECT_CATEGORIES } from "../lib/siteContent";
 import { HERO_PRESETS, DEFAULT_HERO_ANIMATION, fetchHeroAnimation, saveHeroAnimation, detectHeroType, heroNameFromUrl, visibleHeroPresets, HERO_PREVIEW_BOX_CLASS, HERO_PREVIEW_MEDIA_CLASS } from "../lib/heroAnimation";
 const DotLottieReact = React.lazy(() => import("@lottiefiles/dotlottie-react").then(m => ({ default: m.DotLottieReact })));
 
@@ -300,6 +301,111 @@ async function removeImageBackground(file) {
   } catch { return file; }
 }
 
+
+// Editor daftar generik untuk Site Content (services/process/faq/testimonials):
+// tiap item = field teks, tambah/hapus baris, simpan JSON ke site_settings.
+const CONTENT_DEFS = [
+  { key: "services", label: "Services", fields: [["title", "Title"], ["desc", "Description"], ["icon", "Icon (Settings, Blocks, ArrowUpCircle, BarChart3, LineChart, PlugZap)"]] },
+  { key: "process", label: "How I Work (Process)", fields: [["title", "Step Title"], ["desc", "Description"]] },
+  { key: "testimonials", label: "Testimonials", fields: [["quote", "Quote"], ["name", "Name"], ["role", "Role"], ["company", "Company"], ["rating", "Rating 1-5"], ["avatar", "Avatar URL (optional)"]] },
+  { key: "faq", label: "FAQ", fields: [["q", "Question"], ["a", "Answer"]] },
+];
+
+function ContentListEditor({ def, items, onSave, saving }) {
+  const [rows, setRows] = useState(items || []);
+  useEffect(() => { setRows(items || []); }, [items]);
+  const blank = Object.fromEntries(def.fields.map(([k]) => [k, ""]));
+  const setField = (i, k, v) => setRows((prev) => prev.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <h2 className="text-lg font-semibold text-slate-800">{def.label}</h2>
+        <button type="button" onClick={() => setRows((prev) => [...prev, { ...blank }])}
+          className="inline-flex items-center gap-1.5 px-4 min-h-[40px] rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition">
+          <Plus className="w-4 h-4" /> Add
+        </button>
+      </div>
+      {rows.length === 0 && <p className="text-sm text-slate-500">No items yet. The section stays hidden on the public page until filled.</p>}
+      <div className="space-y-4">
+        {rows.map((row, i) => (
+          <div key={i} className="rounded-xl border border-slate-200 p-4">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Item {i + 1}</span>
+              <button type="button" onClick={() => setRows((prev) => prev.filter((_, j) => j !== i))}
+                className="px-3 min-h-[36px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-sm font-medium transition">Delete</button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {def.fields.map(([k, label]) => (
+                <label key={k} className={k === "desc" || k === "quote" || k === "a" ? "md:col-span-2" : ""}>
+                  <span className="block text-sm text-slate-600 mb-1">{label}</span>
+                  {k === "desc" || k === "quote" || k === "a" ? (
+                    <textarea value={row[k] || ""} onChange={(e) => setField(i, k, e.target.value)} rows={3}
+                      className="w-full p-3 min-h-[84px] resize-y text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60" />
+                  ) : (
+                    <input value={row[k] || ""} onChange={(e) => setField(i, k, e.target.value)}
+                      className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60" />
+                  )}
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <button type="button" disabled={saving} onClick={() => onSave(def.key, rows.filter((r) => def.fields.some(([k]) => String(r[k] || "").trim())))}
+        className="mt-4 px-6 py-3 min-h-[48px] rounded-xl bg-gradient-to-r from-[#2563eb] to-[#0d9488] text-white text-sm font-medium disabled:opacity-60">
+        {saving ? "Saving..." : `Save ${def.label}`}
+      </button>
+    </div>
+  );
+}
+
+
+function ExtrasEditor({ extras, onSave, saving }) {
+  const [form, setForm] = useState(extras);
+  useEffect(() => { setForm(extras); }, [extras]);
+  const stats = form.stats || [];
+  const setStat = (i, k, v) => setForm((prev) => ({ ...prev, stats: (prev.stats || []).map((r, j) => (j === i ? { ...r, [k]: v } : r)) }));
+  const inputCls = "w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60";
+  return (
+    <div className="mt-4 space-y-4">
+      <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+        <input type="checkbox" checked={!!form.availability} onChange={(e) => setForm((p) => ({ ...p, availability: e.target.checked }))} className="w-5 h-5 accent-teal-600" />
+        Show availability badge in hero
+      </label>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <label><span className="block text-sm text-slate-600 mb-1">Availability Text</span>
+          <input value={form.availabilityText || ""} onChange={(e) => setForm((p) => ({ ...p, availabilityText: e.target.value }))} className={inputCls} /></label>
+        <label><span className="block text-sm text-slate-600 mb-1">WhatsApp Number</span>
+          <input value={form.whatsapp || ""} onChange={(e) => setForm((p) => ({ ...p, whatsapp: e.target.value }))} placeholder="62812xxxxxxx" className={inputCls} /></label>
+      </div>
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-sm font-medium text-slate-700">Stats Counter</p>
+          <button type="button" onClick={() => setForm((p) => ({ ...p, stats: [...(p.stats || []), { value: 0, suffix: "", label: "" }] }))}
+            className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"><Plus className="w-4 h-4" /> Add Stat</button>
+        </div>
+        <div className="space-y-2">
+          {stats.map((st, i) => (
+            <div key={i} className="grid grid-cols-[90px_70px_1fr_auto] gap-2 items-center">
+              <input type="number" value={st.value} onChange={(e) => setStat(i, "value", Number(e.target.value))} aria-label="Value" className={inputCls} />
+              <input value={st.suffix || ""} onChange={(e) => setStat(i, "suffix", e.target.value)} placeholder="+" aria-label="Suffix" className={inputCls} />
+              <input value={st.label || ""} onChange={(e) => setStat(i, "label", e.target.value)} placeholder="Label" aria-label="Label" className={inputCls} />
+              <button type="button" onClick={() => setForm((p) => ({ ...p, stats: (p.stats || []).filter((_, j) => j !== i) }))}
+                className="px-3 min-h-[44px] rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-sm font-medium transition">Delete</button>
+            </div>
+          ))}
+        </div>
+      </div>
+      <button type="button" disabled={saving} onClick={() => onSave({ ...form, stats: stats.filter((x) => x.label) })}
+        className="px-6 py-3 min-h-[48px] rounded-xl bg-gradient-to-r from-[#2563eb] to-[#0d9488] text-white text-sm font-medium disabled:opacity-60">
+        {saving ? "Saving..." : "Save Availability, WhatsApp & Stats"}
+      </button>
+    </div>
+  );
+}
+
+const EMPTY_PROJECT_FORM = { Title: "", Description: "", Link: "", Github: "", TechStack: "", Features: "", Img: null, Category: "", Featured: false, Role: "", Year: "", Client: "", Problem: "", Solution: "", Result: "", Metrics: "" };
+
 const Admin = () => {
   // Auth
   const [isAuthed, setIsAuthed] = useState(() => localStorage.getItem("admin_auth") === "1");
@@ -323,6 +429,8 @@ const Admin = () => {
   const [savingHero, setSavingHero] = useState(false);
   const [heroLink, setHeroLink] = useState("");
   const [heroLinkName, setHeroLinkName] = useState("");
+  const [siteContent, setSiteContent] = useState(null);
+  const [savingContent, setSavingContent] = useState(null);
   // Visitor analytics: null = loading, "missing" = table not created yet
   const [pageViews, setPageViews] = useState(null);
   const [chartDays, setChartDays] = useState(14);
@@ -420,6 +528,7 @@ const Admin = () => {
         ImgUrl = pub?.publicUrl;
       }
       const payload = { Link: (certificateLink || null) };
+      Object.assign(payload, caseStudyPayload());
       if (ImgUrl) payload.Img = ImgUrl;
       const { error: updErr } = await supabase.from('certificates').update(payload).eq('id', editingCertificateId);
       if (updErr) throw updErr;
@@ -583,15 +692,7 @@ const Admin = () => {
   };
 
   // Project form state
-  const [projectForm, setProjectForm] = useState({
-    Title: "",
-    Description: "",
-    Link: "",
-    Github: "",
-    TechStack: "",
-    Features: "",
-    Img: null,
-  });
+  const [projectForm, setProjectForm] = useState({ ...EMPTY_PROJECT_FORM });
   const [isSavingProject, setIsSavingProject] = useState(false);
   const [projects, setProjects] = useState([]);
   const [editingProjectId, setEditingProjectId] = useState(null);
@@ -652,7 +753,8 @@ const Admin = () => {
   const [selectedContactIds, setSelectedContactIds] = useState([]);
 
   const handleProjectChange = (e) => {
-    const { name, value, files } = e.target;
+    const { name, value, files, type, checked } = e.target;
+    if (type === "checkbox") { setProjectForm((prev) => ({ ...prev, [name]: checked })); return; }
     if (name === "Img") {
       const file = files?.[0] || null;
       setProjectForm((prev) => ({ ...prev, Img: file }));
@@ -714,17 +816,17 @@ const Admin = () => {
       ? supabase.from('projects').update(pl).eq('id', Number(editingProjectId))
       : supabase.from('projects').insert([pl]);
     let { error } = await run(payload);
-    if (error && /gallery|column/i.test(error.message || "")) {
-      console.warn("Gallery column does not exist in Supabase yet, saving without gallery. Run the gallery SQL first.", error.message);
-      const { Gallery, ...rest } = payload;
+    if (error && /gallery|column|category|featured|problem|solution|result|role|year|client|metrics/i.test(error.message || "")) {
+      console.warn("New project columns do not exist in Supabase yet, saving without them. Run docs/case-study.sql first.", error.message);
+      const { Gallery, Category, Featured, Role, Year, Client, Problem, Solution, Result, Metrics, ...rest } = payload;
       ({ error } = await run(rest));
-      if (!error) Swal.fire("Gallery not saved yet", "The project was saved, but the Gallery column does not exist in Supabase yet. Run the gallery SQL in the SQL Editor, then edit again to add the gallery.", "warning");
+      if (!error) Swal.fire("Case study not saved yet", "The project was saved, but the new case-study columns do not exist in Supabase yet. Run docs/case-study.sql in the SQL Editor, then edit again.", "warning");
     }
     return error;
   };
 
   const resetProjectForm = () => {
-    setProjectForm({ Title: "", Description: "", Link: "", Github: "", TechStack: "", Features: "", Img: null });
+    setProjectForm({ ...EMPTY_PROJECT_FORM });
     setEditingProjectId(null);
     setProjectImgPreview((prev) => {
       if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
@@ -735,6 +837,18 @@ const Admin = () => {
     setGalleryNew((prev) => { prev.forEach((g) => g.preview && URL.revokeObjectURL(g.preview)); return []; });
     setGalleryInputKey((k) => k + 1);
   };
+
+  const caseStudyPayload = () => ({
+    Category: projectForm.Category || "",
+    Featured: !!projectForm.Featured,
+    Role: projectForm.Role || "",
+    Year: projectForm.Year || "",
+    Client: projectForm.Client || "",
+    Problem: projectForm.Problem || "",
+    Solution: projectForm.Solution || "",
+    Result: projectForm.Result || "",
+    Metrics: projectForm.Metrics ? projectForm.Metrics.split(",").map((x) => x.trim()).filter(Boolean) : [],
+  });
 
   const onCreateProject = async (e) => {
     e.preventDefault();
@@ -770,6 +884,7 @@ const Admin = () => {
         Features,
         Img: ImgUrl,
         Gallery,
+        ...caseStudyPayload(),
       }, false);
       if (insErr) {
         Swal.fire("Error", (insErr.message || "Failed to create project") + "\nHint: Make sure the RLS INSERT policy for the 'projects' table allows public access.", "error");
@@ -919,6 +1034,17 @@ const Admin = () => {
 
   const loadHeroAnim = async () => { setHeroAnim(await fetchHeroAnimation()); };
 
+  const loadSiteContent = async () => { const { content } = await fetchSiteContent(); setSiteContent(content); };
+
+  const saveContent = async (key, value) => {
+    setSavingContent(key);
+    const error = await saveSiteContent(key, value);
+    setSavingContent(null);
+    if (error) { Swal.fire("Error", "Failed to save. Make sure docs/site-settings.sql has been run in the Supabase SQL Editor.", "error"); return; }
+    setSiteContent((prev) => ({ ...(prev || {}), [key]: value }));
+    Swal.fire({ icon: "success", title: "Saved", timer: 1400, showConfirmButton: false });
+  };
+
   const persistHero = async (value, successTitle) => {
     const prev = heroAnim;
     setHeroAnim(value); setSavingHero(true);
@@ -990,7 +1116,7 @@ const Admin = () => {
   };
 
   const loadData = async () => {
-    await Promise.all([loadProjects(), loadCertificates(), loadClients(), loadContacts(), loadAboutPhoto(), loadAboutSummary(), loadCvLink(), loadPageViews(), loadTechStacks(), loadResume("education"), loadResume("experience"), loadSiteSettings(), loadHeroAnim()]);
+    await Promise.all([loadProjects(), loadCertificates(), loadClients(), loadContacts(), loadAboutPhoto(), loadAboutSummary(), loadCvLink(), loadPageViews(), loadTechStacks(), loadResume("education"), loadResume("experience"), loadSiteSettings(), loadHeroAnim(), loadSiteContent()]);
   };
 
   // Helpers
@@ -1013,6 +1139,15 @@ const Admin = () => {
       TechStack: (p.TechStack || []).join(","),
       Features: (p.Features || []).join(","),
       Img: null,
+      Category: p.Category || "",
+      Featured: !!p.Featured,
+      Role: p.Role || "",
+      Year: p.Year || "",
+      Client: p.Client || "",
+      Problem: p.Problem || "",
+      Solution: p.Solution || "",
+      Result: p.Result || "",
+      Metrics: (Array.isArray(p.Metrics) ? p.Metrics : []).join(", "),
     });
     // Show the project's current image; clear any stale chosen file.
     setProjectImgPreview((prev) => {
@@ -1049,6 +1184,7 @@ const Admin = () => {
         TechStack,
         Features,
       };
+      Object.assign(payload, caseStudyPayload());
       if (ImgUrl) payload.Img = ImgUrl;
       payload.Gallery = await uploadGallery();
       const updErr = await saveProjectRow(payload, true);
@@ -1137,7 +1273,8 @@ const Admin = () => {
       }
       if (editingClientId) {
         const payload = { Name: (clientName || null) };
-        if (ImgUrl) payload.Img = ImgUrl;
+        Object.assign(payload, caseStudyPayload());
+      if (ImgUrl) payload.Img = ImgUrl;
         const { error: updErr } = await supabase.from('clients').update(payload).eq('id', Number(editingClientId));
         if (updErr) { Swal.fire("Error", updErr.message || "Failed to update client", "error"); throw updErr; }
         Swal.fire("Updated", "Client updated", "success");
@@ -1475,6 +1612,7 @@ const Admin = () => {
               { id: "experience", label: "Experience", icon: Briefcase, badge: resumeData.experience.items.length },
               { id: "education", label: "Education", icon: GraduationCap, badge: resumeData.education.items.length },
               { id: "hero", label: "Hero Animation", icon: Sparkles },
+              { id: "content", label: "Site Content", icon: LayoutGrid },
               { id: "settings", label: "Settings", icon: Settings },
             ].map((item) => (
               <button key={item.id} type="button" onClick={() => goSection(item.id)} title={sidebarMini ? item.label : undefined}
@@ -1754,6 +1892,41 @@ const Admin = () => {
             <label className="block text-sm text-slate-600 mb-1">Features</label>
             <input name="Features" value={projectForm.Features} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition" placeholder="Auth,Dashboard,etc" />
           </div>
+          <div className="col-span-1">
+            <label className="block text-sm text-slate-600 mb-1">Category</label>
+            <select name="Category" value={projectForm.Category} onChange={handleProjectChange} className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60">
+              <option value="">No category</option>
+              {PROJECT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+          <div className="col-span-1 flex items-end pb-1">
+            <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input type="checkbox" name="Featured" checked={!!projectForm.Featured} onChange={handleProjectChange} className="w-5 h-5 accent-teal-600" />
+              Featured (Selected Work)
+            </label>
+          </div>
+          <div className="col-span-1">
+            <label className="block text-sm text-slate-600 mb-1">Role</label>
+            <input name="Role" value={projectForm.Role} onChange={handleProjectChange} placeholder="Lead Developer" className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60" />
+          </div>
+          <div className="col-span-1">
+            <label className="block text-sm text-slate-600 mb-1">Year</label>
+            <input name="Year" value={projectForm.Year} onChange={handleProjectChange} placeholder="2026" className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60" />
+          </div>
+          <div className="col-span-1">
+            <label className="block text-sm text-slate-600 mb-1">Client / Industry</label>
+            <input name="Client" value={projectForm.Client} onChange={handleProjectChange} placeholder="Retail / Odoo Apps Store" className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60" />
+          </div>
+          <div className="col-span-1">
+            <label className="block text-sm text-slate-600 mb-1">Metrics (comma separated)</label>
+            <input name="Metrics" value={projectForm.Metrics} onChange={handleProjectChange} placeholder="30 modules live, 62% faster closing" className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60" />
+          </div>
+          {[["Problem", "The Problem"], ["Solution", "The Solution"], ["Result", "The Result"]].map(([name, label]) => (
+            <div key={name} className="col-span-1 md:col-span-2">
+              <label className="block text-sm text-slate-600 mb-1">{label} (case study)</label>
+              <textarea name={name} value={projectForm[name]} onChange={handleProjectChange} rows={3} className="w-full p-3 min-h-[96px] resize-y leading-relaxed text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60" />
+            </div>
+          ))}
           <div className="col-span-1 md:col-span-2">
             <label className="block text-sm font-semibold text-slate-700 mb-1">Banner</label>
             <input key={projectImgInputKey} name="Img" type="file" accept="image/*" onChange={handleProjectChange} className="w-full min-h-[48px] text-sm file:mr-3 file:min-h-[44px] file:px-4 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 file:cursor-pointer cursor-pointer" />
@@ -1831,7 +2004,15 @@ const Admin = () => {
                       ) : (
                         <div className="w-20 h-12 shrink-0 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center text-[10px] text-slate-400">No image</div>
                       )}
-                      <span className="font-medium text-slate-800 line-clamp-2">{p.Title}</span>
+                      <span className="min-w-0">
+                          <span className="font-medium text-slate-800 line-clamp-2">{p.Title}</span>
+                          {(p.Category || p.Featured) && (
+                            <span className="mt-1 flex flex-wrap gap-1">
+                              {p.Featured && <Badge>Featured</Badge>}
+                              {p.Category && <Badge variant="secondary">{p.Category}</Badge>}
+                            </span>
+                          )}
+                        </span>
                     </div>
                   </TableCell>
                   <TableCell className="text-slate-500"><p className="line-clamp-2 max-w-md">{p.Description}</p></TableCell>
@@ -2438,6 +2619,21 @@ const Admin = () => {
                     </TableBody>
                   </Table>
                 </div>
+              </div>
+            )}
+            {activeSection === "content" && (
+              <div className="space-y-6">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                  <h2 className="text-lg font-semibold text-slate-800">Availability, WhatsApp & Stats</h2>
+                  <p className="text-sm text-slate-500 mt-1">Shown in the hero and as the stats counter. WhatsApp number in international format without + (example 62812xxxxxxx); leave empty to hide the button.</p>
+                  {siteContent?.extras && (
+                    <ExtrasEditor extras={siteContent.extras} saving={savingContent === "extras"} onSave={(v) => saveContent("extras", v)} />
+                  )}
+                </div>
+                {CONTENT_DEFS.map((def) => (
+                  <ContentListEditor key={def.key} def={def} items={siteContent?.[def.key] || []}
+                    saving={savingContent === def.key} onSave={saveContent} />
+                ))}
               </div>
             )}
             {activeSection === "settings" && (

@@ -13,7 +13,8 @@ import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
 import SectionHeading from "../components/SectionHeading";
-import { Code, Award, Boxes, Search } from "lucide-react";
+import { Code, Award, Boxes, Search, Star } from "lucide-react";
+import { PROJECT_CATEGORIES } from "../lib/siteContent";
 import { DEFAULT_TECH_STACKS, fetchTechStacks } from "../lib/techStack";
 
 // Separate ShowMore/ShowLess button component
@@ -118,6 +119,7 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
   const [loadError, setLoadError] = useState("");
   const [search, setSearch] = useState("");
   const [techFilter, setTechFilter] = useState("All");
+  const [categoryFilter, setCategoryFilter] = useState("All");
 
   useEffect(() => {
     // Initialize AOS once
@@ -196,6 +198,9 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
         Features: Array.isArray(row.Features) ? row.Features : [],
         TechStack: Array.isArray(row.TechStack) ? row.TechStack : [],
         Gallery: Array.isArray(row.Gallery) ? row.Gallery : [],
+        Category: row.Category || "",
+        Featured: !!row.Featured,
+        Metrics: Array.isArray(row.Metrics) ? row.Metrics : [],
       }));
 
       const certSorted = (cert || []).slice().sort(cmp);
@@ -257,9 +262,12 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
     const matchesSearch = !q || [p.Title, p.Description, ...(p.TechStack || [])]
       .filter(Boolean).join(" ").toLowerCase().includes(q);
     const matchesTech = techFilter === "All" || (p.TechStack || []).includes(techFilter);
-    return matchesSearch && matchesTech;
+    const matchesCategory = categoryFilter === "All" || p.Category === categoryFilter;
+    return matchesSearch && matchesTech && matchesCategory;
   });
   const displayedProjects = showAllProjects ? filteredProjects : filteredProjects.slice(0, initialItems);
+  const featuredProjects = projects.filter((p) => p.Featured).slice(0, 6);
+  const categoryOptions = ["All", ...PROJECT_CATEGORIES.filter((c) => projects.some((p) => p.Category === c))];
   const displayedCertificates = showAllCertificates ? certificates : certificates.slice(0, initialItems);
 
   return (
@@ -281,6 +289,21 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
           </button>
         </div>
       </div>
+
+      {featuredProjects.length > 0 && (
+        <div className="mb-10">
+          <h3 className="flex items-center gap-2 text-xl font-semibold text-white mb-5">
+            <Star className="w-5 h-5 text-amber-400 fill-amber-400" /> Selected Work
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
+            {featuredProjects.map((project) => (
+              <CardProject key={`featured-${project.id}`} Img={project.Img} Title={project.Title}
+                Description={project.Description} Link={project.Link} id={project.id}
+                Category={project.Category} Metrics={project.Metrics} Featured />
+            ))}
+          </div>
+        </div>
+      )}
 
       <Box sx={{ width: "100%" }}>
         {/* AppBar and Tabs section - unchanged */}
@@ -384,6 +407,14 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
               >
                 {techOptions.map((t) => <option key={t} value={t}>{t === "All" ? "All Technologies" : t}</option>)}
               </select>
+              <select
+                value={categoryFilter}
+                onChange={(e) => { setCategoryFilter(e.target.value); setShowAllProjects(false); }}
+                aria-label="Filter by category"
+                className="px-3 py-2 rounded-md bg-white/5 border border-white/10 text-sm text-slate-200 focus:outline-none focus:border-teal-400/60 [&>option]:text-slate-900"
+              >
+                {categoryOptions.map((c) => <option key={c} value={c}>{c === "All" ? "All Categories" : c}</option>)}
+              </select>
             </div>
             {loading && projects.length === 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8" role="status" aria-label="Loading projects">
@@ -416,6 +447,9 @@ export default function FullWidthTabs({ showCertificatesTab = true, showTechStac
                       Description={project.Description}
                       Link={project.Link}
                       id={project.id}
+                      Category={project.Category}
+                      Metrics={project.Metrics}
+                      Featured={project.Featured}
                     />
                   </div>
                 ))}
