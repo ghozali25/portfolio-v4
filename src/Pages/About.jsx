@@ -1,31 +1,17 @@
 import React, { useEffect, memo, useMemo, useState } from "react"
 import { supabase } from "../lib/supabaseClient"
-import { FileText, Code, Award, Globe, ArrowUpRight, Sparkles, UserCheck } from "lucide-react"
+import { FileText, Code, Award, Globe, ArrowUpRight, UserCheck } from "lucide-react"
+import SectionHeading from "../components/SectionHeading"
 import AOS from 'aos'
 import 'aos/dist/aos.css'
 
 // Memoized Components
 const Header = memo(() => (
-  <div className="text-center lg:mb-8 mb-2 px-[5%]">
-    <div className="inline-block relative group">
-      <h2 
-        className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#2563eb] to-[#14b8a6]" 
-        data-aos="zoom-in-up"
-        data-aos-duration="600"
-      >
-        About Me
-      </h2>
-    </div>
-    <p 
-      className="mt-2 text-gray-400 max-w-2xl mx-auto text-base sm:text-lg flex items-center justify-center gap-2"
-      data-aos="zoom-in-up"
-      data-aos-duration="800"
-    >
-      <Sparkles className="w-5 h-5 text-teal-400" />
-      Data Analyst Expert
-      <Sparkles className="w-5 h-5 text-teal-400" />
-    </p>
-  </div>
+  <SectionHeading
+    title="About Me"
+    subtitle="Data Analyst Expert"
+    className="lg:mb-8 mb-2 px-[5%]"
+  />
 ));
 
 const ProfileImage = memo(() => (

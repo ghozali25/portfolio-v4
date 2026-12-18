@@ -12,6 +12,7 @@ import TechStackIcon from "../components/TechStackIcon";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
+import SectionHeading from "../components/SectionHeading";
 import { Code, Award, Boxes } from "lucide-react";
 import { DEFAULT_TECH_STACKS, fetchTechStacks } from "../lib/techStack";
 
@@ -237,21 +238,11 @@ export default function FullWidthTabs() {
   return (
     <div className="md:px-[6%] xl:px-[10%] px-[5%] w-full sm:mt-0 mt-[3rem] overflow-hidden" id="Portofolio">
       {/* Header section - unchanged */}
-      <div className="text-center pb-6" data-aos="fade-up" data-aos-duration="1000">
-        <h2 className="inline-block text-3xl md:text-5xl font-bold text-center mx-auto text-transparent bg-clip-text bg-gradient-to-r from-[#2563eb] to-[#14b8a6]">
-          <span style={{
-            color: '#2563eb',
-            backgroundImage: 'linear-gradient(45deg, #2563eb 10%, #14b8a6 93%)',
-            WebkitBackgroundClip: 'text',
-            backgroundClip: 'text',
-            WebkitTextFillColor: 'transparent'
-          }}>
-            Portfolio Showcase
-          </span>
-        </h2>
-        <p className="text-slate-400 max-w-2xl mx-auto text-sm md:text-base mt-2">
-          Explore my journey through projects, certifications, and technical expertise.
-        </p>
+      <div className="pb-6">
+        <SectionHeading
+          title="Portfolio Showcase"
+          subtitle="Explore my journey through projects, certifications, and technical expertise."
+        />
         <div className="mt-4 flex justify-center">
           <button
             onClick={toggleSort}

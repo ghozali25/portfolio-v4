@@ -1,24 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { GraduationCap, Briefcase } from "lucide-react";
+import SectionHeading from "./SectionHeading";
 import { fetchEducation, fetchExperience } from "../lib/resume";
 
 // Timeline alternating kiri-kanan, garis di tengah (desktop).
 // Mobile: garis di kiri, semua kartu satu sisi.
 // Data dinamis dari Supabase; kosong / tabel belum ada = sembunyi.
-function Timeline({ title, icon: Icon, items }) {
+function Timeline({ title, subtitle, items }) {
   if (!items.length) return null;
   return (
     <div className="mt-16">
-      <h3
-        className="flex items-center justify-center gap-3 text-2xl sm:text-3xl font-bold text-white"
-        data-aos="fade-up"
-        data-aos-duration="800"
-      >
-        <span className="w-11 h-11 rounded-full flex items-center justify-center bg-gradient-to-r from-[#2563eb] to-[#14b8a6] text-white shrink-0">
-          <Icon className="w-5 h-5" />
-        </span>
-        {title}
-      </h3>
+      <SectionHeading title={title} subtitle={subtitle} />
 
       <div className="relative mt-10">
         {/* Garis tengah (desktop) / kiri (mobile) */}
@@ -106,8 +97,8 @@ export default function ResumeTimeline() {
       className="w-full mx-auto text-white overflow-hidden px-4 sm:px-6 lg:px-8 pb-[5%]"
       id="Resume"
     >
-      <Timeline title="Experience" icon={Briefcase} items={experience} />
-      <Timeline title="Education" icon={GraduationCap} items={education} />
+      <Timeline title="Experience" subtitle="My professional journey and the roles that shaped my expertise." items={experience} />
+      <Timeline title="Education" subtitle="My academic background and formal education." items={education} />
     </div>
   );
 }

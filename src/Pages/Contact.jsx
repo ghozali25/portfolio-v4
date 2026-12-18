@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { Share2, User, Mail, MessageSquare, Send } from "lucide-react";
+import { User, Mail, MessageSquare, Send } from "lucide-react";
 
 import SocialLinks from "../components/SocialLinks";
+import SectionHeading from "../components/SectionHeading";
 import { supabase } from "../lib/supabaseClient";
 import Swal from "sweetalert2";
 import AOS from "aos";
@@ -97,33 +98,11 @@ const ContactPage = () => {
 
   return (
     <>
-      <div className="text-center lg:mt-[5%] mt-10 mb-2 sm:px-0 px-[5%]">
-        <h2
-          data-aos="fade-down"
-          data-aos-duration="1000"
-          className="inline-block text-3xl md:text-5xl font-bold text-center mx-auto text-transparent bg-clip-text bg-gradient-to-r from-[#2563eb] to-[#14b8a6]"
-        >
-          <span
-            style={{
-              color: "#2563eb",
-              backgroundImage:
-                "linear-gradient(45deg, #2563eb 10%, #14b8a6 93%)",
-              WebkitBackgroundClip: "text",
-              backgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-            }}
-          >
-            Contact Me
-          </span>
-        </h2>
-        <p
-          data-aos="fade-up"
-          data-aos-duration="1100"
-          className="text-slate-400 max-w-2xl mx-auto text-sm md:text-base mt-2"
-        >
-          Got a question? Send me a message, and I'll get back to you soon.
-        </p>
-      </div>
+      <SectionHeading
+        title="Contact Me"
+        subtitle="Got a question? Send me a message, and I'll get back to you soon."
+        className="lg:mt-[5%] mt-10 mb-2 sm:px-0 px-[5%]"
+      />
 
       <div
         className="h-auto py-10 flex items-center justify-center px-[5%] md:px-0"
@@ -135,16 +114,9 @@ const ContactPage = () => {
             data-aos-duration="1200"
             className="bg-[#1a1d23] rounded-3xl shadow-2xl p-5 py-10 sm:p-10 transform transition-all duration-300 hover:shadow-[#2563eb]/10"
           >
-            <div className="flex justify-between items-start mb-8">
-              <div>
-                <h2 className="text-4xl font-bold mb-3 text-transparent bg-clip-text bg-gradient-to-r from-[#2563eb] to-[#14b8a6]">
-                  Get in Touch
-                </h2>
-                <p className="text-gray-400">
-                  Have something to discuss? Send me a message and let's talk.
-                </p>
-              </div>
-              <Share2 className="w-10 h-10 text-[#2563eb] opacity-50" />
+            <div className="text-center mb-8">
+              <h2 className="text-3xl md:text-4xl font-bold mb-3 text-transparent bg-clip-text bg-gradient-to-r from-[#2563eb] to-[#14b8a6]">Get in Touch</h2>
+              <p className="text-gray-400">Have something to discuss? Send me a message and let's talk.</p>
             </div>
 
             <form 
@@ -222,23 +194,14 @@ const ContactPage = () => {
           </div>
 
           <div className="bg-[#1a1d23] rounded-3xl p-3 py-6 md:p-10 md:py-10 shadow-2xl transform transition-all duration-300 hover:shadow-[#2563eb]/10 overflow-hidden">
-            <div className="flex justify-between items-start mb-3">
-              <h2 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#2563eb] to-[#14b8a6]">
-                <span
-                  style={{
-                    color: '#2563eb',
-                    backgroundImage: 'linear-gradient(45deg, #2563eb 10%, #14b8a6 93%)',
-                    WebkitBackgroundClip: 'text',
-                    backgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                  }}
-                >
+            <div className="text-center mb-6">
+              <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#2563eb] to-[#14b8a6]">
+                <span style={{ color: '#2563eb', backgroundImage: 'linear-gradient(45deg, #2563eb 10%, #14b8a6 93%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
                   Our Clients ({clients.length})
                 </span>
               </h2>
-              <Share2 className="w-10 h-10 text-[#2563eb] opacity-50" />
+              <p className="text-slate-400 max-w-2xl mx-auto text-sm md:text-base mt-2">Brands and teams I’ve collaborated with.</p>
             </div>
-            <p className="text-gray-400 mb-6">Brands and teams I’ve collaborated with.</p>
             {clients.length === 0 ? (
               <p className="text-gray-400">Belum ada data client.</p>
             ) : (
