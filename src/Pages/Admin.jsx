@@ -1156,7 +1156,7 @@ const Admin = () => {
     try {
       let logoUrl;
       if (resumeLogo) {
-        const cleanLogo = await removeImageBackground(resumeLogo);
+        const cleanLogo = resumeLogo; // Education/Experience: tanpa auto background remove (keputusan king 2026-12-18), logo disimpan asli
         const filePath = `${key}/${Date.now()}_${cleanLogo.name}`;
         const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, cleanLogo, { upsert: true });
         if (upErr) throw upErr;
