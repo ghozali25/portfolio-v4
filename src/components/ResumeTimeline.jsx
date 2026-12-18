@@ -2,6 +2,71 @@ import React, { useEffect, useState } from "react";
 import SectionHeading from "./SectionHeading";
 import { fetchEducation, fetchExperience } from "../lib/resume";
 
+// Logo perusahaan/university: bentuk asli logo (tanpa circle, tanpa
+// latar putih), tinggi sama seperti sebelumnya (h-11 / sm:h-14),
+// lebar mengikuti rasio logo. Background PUTIH dihilangkan saat render
+// (flood-fill dari tepi, hanya piksel nyaris putih) agar menyatu dengan
+// kartu; logo berlatar warna/gelap (mis. FishLog biru) tampil apa adanya.
+// Upload di admin tetap tanpa auto-remove (keputusan king 2026-12-18).
+function OrgLogo({ src, alt }) {
+  const [url, setUrl] = useState(src);
+  useEffect(() => {
+    let alive = true;
+    setUrl(src);
+    if (!src || /\.svg($|\?)/i.test(src)) return undefined;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h), d = data.data;
+        // Hanya proses bila sudut-sudutnya nyaris putih & opak.
+        const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + w - 1) * 4];
+        const nearWhite = (i) => d[i] > 232 && d[i + 1] > 232 && d[i + 2] > 232 && d[i + 3] > 200;
+        if (!corners.every(nearWhite)) return;
+        const seen = new Uint8Array(w * h), stack = [];
+        const push = (x, y) => {
+          if (x < 0 || y < 0 || x >= w || y >= h) return;
+          const k = y * w + x;
+          if (seen[k]) return;
+          seen[k] = 1;
+          const i = k * 4;
+          // Lolos flood hanya lewat piksel terang; tepi anti-alias
+          // (abu sangat muda) ikut dilunakkan alpha-nya.
+          if (d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200) stack.push(k);
+        };
+        for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+        for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+        while (stack.length) {
+          const k = stack.pop(), i = k * 4;
+          const m = Math.min(d[i], d[i + 1], d[i + 2]);
+          d[i + 3] = m > 245 ? 0 : Math.round(d[i + 3] * Math.max(0, (245 - m) / 45));
+          const x = k % w, y = (k / w) | 0;
+          push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+        }
+        ctx.putImageData(data, 0, 0);
+        if (alive) setUrl(canvas.toDataURL("image/png"));
+      } catch { /* CORS/gagal: tampilkan logo asli */ }
+    };
+    img.src = src;
+    return () => { alive = false; };
+  }, [src]);
+  return (
+    <img
+      src={url}
+      alt={alt}
+      loading="lazy"
+      className="h-11 sm:h-14 w-auto max-w-[7rem] sm:max-w-[9rem] shrink-0 object-contain"
+    />
+  );
+}
+
 // Timeline alternating kiri-kanan, garis di tengah (desktop).
 // Mobile: garis di kiri, semua kartu satu sisi.
 // Data dinamis dari Supabase; kosong / tabel belum ada = sembunyi.
@@ -57,11 +122,10 @@ function Timeline({ title, subtitle, items }) {
                         )}
                       </div>
                     )}
-                    {/* Logo circle sejajar blok job title + nama perusahaan */}
+                    {/* Logo bentuk asli (transparan, tanpa circle) sejajar
+                        blok job title + nama perusahaan */}
                     <div className={`flex items-center gap-3 min-w-0 ${left ? "md:flex-row-reverse" : ""}`}>
-                      {item.logo && (
-                        <img src={item.logo} alt={item.organization || title} loading="lazy" className="h-11 w-11 sm:h-14 sm:w-14 shrink-0 object-cover rounded-full bg-white border border-white/20 shadow-sm" />
-                      )}
+                      {item.logo && <OrgLogo src={item.logo} alt={item.organization || title} />}
                       <div className="min-w-0 flex-1">
                         <h4 className="text-base sm:text-xl font-bold text-white leading-snug break-words">{item.title}</h4>
                         {item.organization && (
