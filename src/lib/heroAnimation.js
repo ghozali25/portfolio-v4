@@ -35,27 +35,6 @@ export const HERO_PRESETS = [
     type: "image",
     url: `${BASE}hero-anim/data-analyst-animated.svg`,
   },
-  {
-    id: "undraw-dashboard",
-    name: "unDraw Dashboard (Static)",
-    desc: "Static illustration - person with analytics dashboard",
-    type: "image",
-    url: "https://cdn.undraw.co/illustrations/dashboard_p93p.svg",
-  },
-  {
-    id: "undraw-data-analysis",
-    name: "unDraw Data Analysis (Static)",
-    desc: "Static illustration - data analyst with charts",
-    type: "image",
-    url: "https://cdn.undraw.co/illustration/data-analysis_b7cp.svg",
-  },
-  {
-    id: "undraw-analytics",
-    name: "unDraw Analytics (Static)",
-    desc: "Static illustration - analytics charts",
-    type: "image",
-    url: "https://cdn.undraw.co/illustrations/analytics_6mru.svg",
-  },
 ];
 
 export const DEFAULT_HERO_ANIMATION = {
@@ -87,6 +66,11 @@ export function normalizeHeroAnimation(value) {
   // Kompatibel data lama: custom aktif tunggal masuk daftar.
   if (value?.preset === "custom" && value.url && !items.some((i) => i.url === value.url)) {
     items.push({ id: "custom-legacy", name: value.name || heroNameFromUrl(value.url), type: value.type || detectHeroType(value.url), url: value.url });
+  }
+  // Preset statis unDraw sudah dihapus: bila masih aktif di data
+  // tersimpan, balik ke animasi default agar tidak tampil lagi.
+  if (String(value?.preset || "").startsWith("undraw-")) {
+    return { ...DEFAULT_HERO_ANIMATION, items };
   }
   return { ...DEFAULT_HERO_ANIMATION, ...(value || {}), items };
 }

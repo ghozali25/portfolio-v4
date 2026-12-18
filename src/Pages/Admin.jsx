@@ -2385,7 +2385,7 @@ const Admin = () => {
                     const custom = !(HERO_PRESETS.some((preset) => preset.id === item.id));
                     return (
                       <div key={item.id} className={`rounded-xl border p-3 flex flex-col ${active ? "border-teal-500 ring-2 ring-teal-100" : "border-slate-200"}`}>
-                        <div className="h-36 rounded-lg bg-slate-50 flex items-center justify-center overflow-hidden">
+                        <div className="h-36 rounded-lg bg-transparent flex items-center justify-center overflow-hidden">
                           {item.type === "lottie"
                             ? <React.Suspense fallback={null}><DotLottieReact src={item.url} loop autoplay style={{ width: "100%", height: "100%" }} /></React.Suspense>
                             : <img src={item.url} alt={item.name} loading="lazy" className="max-h-full max-w-full object-contain" />}
