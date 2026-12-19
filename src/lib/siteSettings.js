@@ -31,41 +31,82 @@ export const DEFAULT_SITE_SETTINGS = {
 // Bentuknya dipaksa CIRCLE (sudut transparan) dengan ring teal supaya
 // tetap terbaca di tab bar mode terang maupun gelap, apa pun gambar
 // yang di-upload admin (kotak, latar putih, dsb).
+//
+// Kenapa tidak cukup mengubah href link lama: Chrome Android sering
+// mengabaikan mutasi href favicon pada tab yang sudah terbuka, jadi
+// elemen link lama DIBUANG dan diganti elemen baru. Gambar diambil
+// lewat fetch->blob (bukan <img crossOrigin>) karena salinan cache
+// non-CORS dari <img> header membuat load crossOrigin gagal dan
+// fallback lama memasang gambar kotak aslinya ke tab.
 let faviconToken = 0;
+const DEFAULT_FAVICON = "./favicon/favicon-circle.svg";
+function setFaviconLinks(href, type) {
+  document
+    .querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="shortcut icon"]')
+    .forEach((el) => el.remove());
+  const icon = document.createElement("link");
+  icon.rel = "icon";
+  if (type) icon.type = type;
+  icon.href = href;
+  document.head.appendChild(icon);
+  const apple = document.createElement("link");
+  apple.rel = "apple-touch-icon";
+  apple.href = href;
+  document.head.appendChild(apple);
+}
+function circleDataUrl(img) {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+  ctx.clip();
+  const scale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+  const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+  ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, size / 2 - 5, 0, Math.PI * 2);
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = "#14b8a6";
+  ctx.stroke();
+  return canvas.toDataURL("image/png");
+}
 export function applyFavicon(url) {
   if (typeof document === "undefined") return;
-  const links = document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="shortcut icon"]');
-  links.forEach((el) => { if (!el.dataset.defaultHref) el.dataset.defaultHref = el.getAttribute("href") || ""; });
   const token = ++faviconToken;
   if (!url) {
-    links.forEach((el) => { if (el.dataset.defaultHref) el.href = el.dataset.defaultHref; });
+    setFaviconLinks(DEFAULT_FAVICON, "image/svg+xml");
     return;
   }
-  const setAll = (href) => { if (token === faviconToken) links.forEach((el) => { el.href = href; }); };
-  const img = new Image();
-  img.crossOrigin = "anonymous";
-  img.onload = () => {
-    try {
-      const size = 256;
-      const canvas = document.createElement("canvas");
-      canvas.width = size; canvas.height = size;
-      const ctx = canvas.getContext("2d");
-      ctx.beginPath();
-      ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-      ctx.clip();
-      const scale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
-      const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
-      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-      ctx.beginPath();
-      ctx.arc(size / 2, size / 2, size / 2 - 5, 0, Math.PI * 2);
-      ctx.lineWidth = 10;
-      ctx.strokeStyle = "#14b8a6";
-      ctx.stroke();
-      setAll(canvas.toDataURL("image/png"));
-    } catch (_) { setAll(url); }
+  const done = (href, type) => { if (token === faviconToken) setFaviconLinks(href, type); };
+  const fromBlob = (blob) => {
+    const objUrl = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      try { done(circleDataUrl(img), "image/png"); }
+      catch (_) { done(DEFAULT_FAVICON, "image/svg+xml"); }
+      URL.revokeObjectURL(objUrl);
+    };
+    img.onerror = () => { URL.revokeObjectURL(objUrl); done(DEFAULT_FAVICON, "image/svg+xml"); };
+    img.src = objUrl;
   };
-  img.onerror = () => setAll(url);
-  img.src = url;
+  // Cache-bust + reload: hindari salinan cache non-CORS dari <img> header.
+  const bust = url + (url.includes("?") ? "&" : "?") + "favicon-circle=1";
+  fetch(bust, { mode: "cors", cache: "reload" })
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
+    .then(fromBlob)
+    .catch(() => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try { done(circleDataUrl(img), "image/png"); }
+        catch (_) { done(DEFAULT_FAVICON, "image/svg+xml"); }
+      };
+      // Jangan pernah fallback ke gambar kotak asli: tab harus circle.
+      img.onerror = () => done(DEFAULT_FAVICON, "image/svg+xml");
+      img.src = bust;
+    });
 }
 
 const toBool = (v) => !(v === false || v === "false" || v === 0);
