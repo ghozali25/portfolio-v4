@@ -513,3 +513,16 @@ html:not(.light) .dock-dot-active { background: #5eead4; }
 @media (prefers-reduced-motion: reduce) {
   .dock-glass > button > span:nth-child(2) { transition: none; }
 }
+
+/* Brand favicon: selalu circle, ring kontras di kedua mode */
+.brand-favicon {
+  border-radius: 9999px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1.5px rgba(45, 212, 191, .95), 0 0 0 3px rgba(2, 6, 23, .45);
+}
+html.light .brand-favicon {
+  box-shadow: 0 0 0 1.5px rgba(15, 118, 110, .95), 0 1px 4px rgba(15, 23, 42, .30);
+}
+.admin-dark .brand-favicon {
+  box-shadow: 0 0 0 1.5px rgba(45, 212, 191, .95), 0 0 0 3px rgba(2, 6, 23, .45);
+}

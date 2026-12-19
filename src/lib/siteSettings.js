@@ -28,9 +28,44 @@ export const DEFAULT_SITE_SETTINGS = {
 };
 
 // Terapkan favicon dari admin ke tab browser (front end + admin).
+// Bentuknya dipaksa CIRCLE (sudut transparan) dengan ring teal supaya
+// tetap terbaca di tab bar mode terang maupun gelap, apa pun gambar
+// yang di-upload admin (kotak, latar putih, dsb).
+let faviconToken = 0;
 export function applyFavicon(url) {
-  if (!url || typeof document === "undefined") return;
-  document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="shortcut icon"]').forEach((el) => { el.href = url; });
+  if (typeof document === "undefined") return;
+  const links = document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="shortcut icon"]');
+  links.forEach((el) => { if (!el.dataset.defaultHref) el.dataset.defaultHref = el.getAttribute("href") || ""; });
+  const token = ++faviconToken;
+  if (!url) {
+    links.forEach((el) => { if (el.dataset.defaultHref) el.href = el.dataset.defaultHref; });
+    return;
+  }
+  const setAll = (href) => { if (token === faviconToken) links.forEach((el) => { el.href = href; }); };
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    try {
+      const size = 256;
+      const canvas = document.createElement("canvas");
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+      ctx.clip();
+      const scale = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+      const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size / 2 - 5, 0, Math.PI * 2);
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = "#14b8a6";
+      ctx.stroke();
+      setAll(canvas.toDataURL("image/png"));
+    } catch (_) { setAll(url); }
+  };
+  img.onerror = () => setAll(url);
+  img.src = url;
 }
 
 const toBool = (v) => !(v === false || v === "false" || v === 0);

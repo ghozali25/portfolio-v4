@@ -90,7 +90,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme, settings = {} }) => {
                         onClick={(e) => scrollToSection(e, "#Home")}
                         className="text-xl font-bold text-[#14b8a6]"
                     >
-                        {settings.brand_favicon ? <img src={settings.brand_favicon} alt="" className="inline-block h-6 w-6 sm:h-7 sm:w-7 rounded-md object-contain align-[-5px] mr-2" /> : null}{settings.brand_name || "Ali"}
+                        {settings.brand_favicon ? <img src={settings.brand_favicon} alt="" className="brand-favicon inline-block h-6 w-6 sm:h-7 sm:w-7 rounded-full object-cover align-[-5px] mr-2" /> : null}{settings.brand_name || "Ali"}
                     </a>
                 </div>
     
