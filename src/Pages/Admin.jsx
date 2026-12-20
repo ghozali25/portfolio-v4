@@ -376,6 +376,24 @@ function ExtrasEditor({ extras, onSave, saving }) {
   );
 }
 
+
+// Auto-convert upload gambar ke WebP (maks lebar 1600, kualitas 0.82).
+// GIF/SVG/WebP dan sertifikat tidak diubah.
+const toWebp = async (file) => {
+  if (!file || !/^image\/(png|jpe?g|bmp)$/i.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / bmp.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/webp", 0.82));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, ".webp"), { type: "image/webp" });
+  } catch { return file; }
+};
+
 const EMPTY_PROJECT_FORM = { Title: "", Description: "", Link: "", Github: "", Embed: "", EmbedEnabled: true, TechStack: "", Features: "", Img: null, Category: "", Featured: false, Role: "", Year: "", Client: "", Problem: "", Solution: "", Result: "", Metrics: "" };
 
 const Admin = () => {
@@ -774,7 +792,8 @@ const Admin = () => {
   // Upload newly chosen gallery files, return final URL array (existing kept + new)
   const uploadGallery = async () => {
     const urls = [...galleryExisting];
-    for (const { file } of galleryNew) {
+    for (const { file: rawFile } of galleryNew) {
+      const file = await toWebp(rawFile);
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const filePath = `projects/gallery/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safe}`;
       const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, file, { upsert: true, cacheControl: '0' });
@@ -837,8 +856,9 @@ const Admin = () => {
     setIsSavingProject(true);
     try {
       // Upload image to Supabase Storage
-      const filePath = `projects/${Date.now()}_${projectForm.Img.name}`;
-      const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, projectForm.Img, { upsert: true, cacheControl: '0' });
+      const imgFile = await toWebp(projectForm.Img);
+      const filePath = `projects/${Date.now()}_${imgFile.name}`;
+      const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, imgFile, { upsert: true, cacheControl: '0' });
       if (upErr) throw upErr;
       const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
       const ImgUrl = pub?.publicUrl;
@@ -1205,8 +1225,9 @@ const Admin = () => {
     try {
       let ImgUrl;
       if (projectForm.Img) {
-        const filePath = `projects/${Date.now()}_${projectForm.Img.name}`;
-        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, projectForm.Img, { upsert: true, cacheControl: '0' });
+        const imgFile = await toWebp(projectForm.Img);
+        const filePath = `projects/${Date.now()}_${imgFile.name}`;
+        const { error: upErr } = await supabase.storage.from('profile-images').upload(filePath, imgFile, { upsert: true, cacheControl: '0' });
         if (upErr) throw upErr;
         const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(filePath);
         ImgUrl = pub?.publicUrl;
