@@ -937,6 +937,58 @@ const Admin = () => {
   };
 
   // Loaders
+
+  // Auto-fetch PR GitHub king -> upsert project Category GitHub.
+  const syncGithubProjects = async () => {
+    try {
+      Swal.fire({ title: "Syncing GitHub PRs...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      const items = [];
+      for (let page = 1; page <= 3; page += 1) {
+        const res = await fetch(`https://api.github.com/search/issues?q=author:ghozali25+type:pr&per_page=100&page=${page}`);
+        if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+        const data = await res.json();
+        items.push(...(data.items || []));
+        if ((data.items || []).length < 100) break;
+      }
+      const map = new Map();
+      items.forEach((it) => {
+        const full = it.repository_url.split("/repos/")[1];
+        if (!full || full.startsWith("ghozali25/")) return;
+        const r = map.get(full) || { full, total: 0, merged: 0 };
+        r.total += 1;
+        if (it.pull_request?.merged_at) r.merged += 1;
+        map.set(full, r);
+      });
+      const { data: existing } = await supabase.from("projects").select("id,Github").eq("Category", "GitHub");
+      const byUrl = new Map((existing || []).map((x) => [(x.Github || "").toLowerCase(), x.id]));
+      let inserted = 0; let updated = 0;
+      for (const r of map.values()) {
+        const url = `https://github.com/${r.full}`;
+        const metrics = [`${r.merged} merged PRs`];
+        const features = [`${r.total} pull requests`, `${r.merged} merged`];
+        const id = byUrl.get(url.toLowerCase());
+        if (id) {
+          await supabase.from("projects").update({ Metrics: metrics, Features: features }).eq("id", id);
+          updated += 1;
+        } else {
+          await supabase.from("projects").insert([{
+            Title: r.full.split("/")[1],
+            Description: `Open-source contributions to ${r.full} — ${r.merged} of ${r.total} pull requests merged.`,
+            Img: `https://opengraph.githubassets.com/1/${r.full}`,
+            Link: `https://github.com/${r.full}/pulls?q=is%3Apr+author%3Aghozali25`,
+            Github: url, Category: "GitHub", Role: "Contributor", Year: "2026",
+            Metrics: metrics, Features: features, TechStack: [], Gallery: [],
+          }]);
+          inserted += 1;
+        }
+      }
+      await loadProjects();
+      Swal.fire("GitHub synced", `${inserted} new, ${updated} updated.`, "success");
+    } catch (e) {
+      Swal.fire("Sync failed", e.message || "GitHub API error", "error");
+    }
+  };
+
   const loadProjects = async () => {
     const { data, error } = await supabase.from('projects').select('*').order('created_at', { ascending: false }).order('id', { ascending: false });
     if (error) { console.error(error); return; }
@@ -2043,6 +2095,7 @@ const Admin = () => {
       <div className="bg-white shadow-sm rounded-2xl border border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-5">
           <h2 className="text-lg font-semibold text-slate-800">Projects</h2>
+          <button type="button" onClick={syncGithubProjects} className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">Sync GitHub PRs</button>
           <button type="button" onClick={() => { resetProjectForm(); setFormView("project"); scrollContentTop(); }} className="inline-flex items-center gap-1.5 px-5 min-h-[44px] rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition"><Plus className="w-4 h-4" /> Add Project</button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
