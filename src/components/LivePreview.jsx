@@ -15,6 +15,8 @@ const LivePreview = ({ embed, title, dark = false }) => {
     const u = new URL(rawUrl);
     if (/\.(xlsx|xls|csv|ods)(\?|$)/i.test(u.pathname + u.search)) {
       embedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(rawUrl)}`;
+    } else if ((u.hostname === "lookerstudio.google.com" || u.hostname === "datastudio.google.com") && u.pathname.includes("/reporting/") && !u.pathname.includes("/embed/")) {
+      embedUrl = rawUrl.replace("/reporting/", "/embed/reporting/");
     } else if (u.hostname === "docs.google.com" && u.pathname.includes("/spreadsheets/")) {
       embedUrl = rawUrl.replace(/\/edit.*$/, "/preview");
     }
