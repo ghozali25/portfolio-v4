@@ -376,7 +376,7 @@ function ExtrasEditor({ extras, onSave, saving }) {
   );
 }
 
-const EMPTY_PROJECT_FORM = { Title: "", Description: "", Link: "", Github: "", Embed: "", TechStack: "", Features: "", Img: null, Category: "", Featured: false, Role: "", Year: "", Client: "", Problem: "", Solution: "", Result: "", Metrics: "" };
+const EMPTY_PROJECT_FORM = { Title: "", Description: "", Link: "", Github: "", Embed: "", EmbedEnabled: true, TechStack: "", Features: "", Img: null, Category: "", Featured: false, Role: "", Year: "", Client: "", Problem: "", Solution: "", Result: "", Metrics: "" };
 
 const Admin = () => {
   // Auth
@@ -824,7 +824,7 @@ const Admin = () => {
     Solution: projectForm.Solution || "",
     Result: projectForm.Result || "",
     Metrics: projectForm.Metrics ? projectForm.Metrics.split(",").map((x) => x.trim()).filter(Boolean) : [],
-    Embed: (projectForm.Embed || "").trim(),
+    Embed: (() => { const u = (projectForm.Embed || "").trim().replace(/^off:/i, ""); return u && projectForm.EmbedEnabled === false ? `off:${u}` : u; })(),
   });
 
   const onCreateProject = async (e) => {
@@ -1171,7 +1171,8 @@ const Admin = () => {
       Description: p.Description || "",
       Link: p.Link || "",
       Github: p.Github || "",
-      Embed: p.Embed || "",
+      Embed: (p.Embed || "").replace(/^off:/i, ""),
+      EmbedEnabled: !/^off:/i.test(p.Embed || ""),
       TechStack: (p.TechStack || []).join(","),
       Features: (p.Features || []).join(","),
       Img: null,
@@ -1919,6 +1920,7 @@ const Admin = () => {
           <div className="col-span-1 md:col-span-2">
             <label className="block text-sm text-slate-600 mb-1">Embed URL (live preview in Quick View)</label>
             <input name="Embed" type="url" value={projectForm.Embed} onChange={handleProjectChange} placeholder="https://odoo18.hiddenlab.me/..." className="w-full p-3 min-h-[48px] text-base sm:text-sm rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60 focus:border-blue-300/40 transition" />
+            <label className="mt-2 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={projectForm.EmbedEnabled !== false} onChange={(e) => setProjectForm((f) => ({ ...f, EmbedEnabled: e.target.checked }))} className="h-4 w-4 accent-teal-600" /> Live Preview enabled</label>
             <p className="mt-1 text-xs text-slate-500">Optional. Shown as an iframe in the project Quick View. If the target site blocks embedding (X-Frame-Options), visitors get an "Open live preview" fallback button instead.</p>
           </div>
           <div className="col-span-1 md:col-span-2">
