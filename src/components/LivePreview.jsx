@@ -7,7 +7,18 @@ import { ExternalLink } from "lucide-react";
 const LivePreview = ({ embed, title, dark = false }) => {
   const [loaded, setLoaded] = useState(false);
   const [slow, setSlow] = useState(false);
-  const embedUrl = /^https:\/\//i.test(embed || "") ? embed.trim() : "";
+  const rawUrl = /^https:\/\//i.test(embed || "") ? embed.trim() : "";
+  // Spreadsheet/Excel: file .xlsx/.xls/.csv tidak render di iframe,
+  // tampilkan lewat Office viewer. Google Sheets: ubah /edit jadi /preview.
+  let embedUrl = rawUrl;
+  try {
+    const u = new URL(rawUrl);
+    if (/\.(xlsx|xls|csv|ods)(\?|$)/i.test(u.pathname + u.search)) {
+      embedUrl = `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(rawUrl)}`;
+    } else if (u.hostname === "docs.google.com" && u.pathname.includes("/spreadsheets/")) {
+      embedUrl = rawUrl.replace(/\/edit.*$/, "/preview");
+    }
+  } catch { embedUrl = rawUrl; }
   // Odoo multi-DB (14: HLB + datatest): route /web/auto-login 404 bila
   // session belum punya db (nodb routing). Prime dulu lewat
   // /web/login?db=<db> di iframe yang sama supaya session db ter-set,
