@@ -1,0 +1,28 @@
+# Ahmad Ghozali
+
+> Odoo Developer & Data Analyst based in Indonesia (WIB, UTC+7). Builds Odoo 14/18 modules, HR/payroll systems (PPh 21, BPJS), financial reports, and data dashboards with live demos.
+
+## Portfolio
+- Website: https://hiddenlab.me
+- Testing: https://ghozali25.github.io/portfolio-v4/
+- GitHub: https://github.com/ghozali25
+- Odoo Apps Store: 30+ modules published as Ahmad Ghozali
+
+## Selected Work
+- HRMS Suite for Odoo 18: all-in-one HR & payroll, PPh 21 verified against the official DJP guide (20,000-wage oracle, zero differences). Live preview on the portfolio.
+- Advanced Financial Reports: Balance Sheet, Profit & Loss, cash flow for Odoo 18. 54/54 tests passed. Live preview on the portfolio.
+- Team Drive: employee document archive and sharing for Odoo 18. Live preview on the portfolio.
+- 32 Odoo modules with live previews (auto-login demo, read-only) on the portfolio.
+- Open-source contributor: 80+ pull requests across 25+ repositories (ChurchCRM, Stashpad, safe-anything, 9router-go, and more), auto-synced on the portfolio GitHub Project tab.
+
+## Skills
+Odoo 14/18 development, Python, PostgreSQL, OWL/JavaScript, REST API, data analysis, SQL, Excel, Looker Studio, Power BI, Linux/Docker self-hosting.
+
+## Experience
+- Leader Data Analyst, PT Bach Multi Global (2024–Present)
+- Internal Audit, PT Subur Jaya Gemilang (2018–2019)
+- Data Analyst, PT Aeon Credit (2017–2018)
+- S1 Management, STIE Kesatuan (2013–2017)
+
+## Availability
+Available for Odoo projects and data roles. Response within 24 hours, WIB timezone.
