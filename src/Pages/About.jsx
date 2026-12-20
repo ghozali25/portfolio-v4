@@ -1,4 +1,4 @@
-import React, { useEffect, memo, useMemo, useState } from "react"
+import React, { useEffect, memo, useMemo, useRef, useState } from "react"
 import { supabase } from "../lib/supabaseClient"
 import { FileText, Code, Award, Globe, ArrowUpRight, UserCheck } from "lucide-react"
 import SectionHeading from "../components/SectionHeading"
@@ -62,6 +62,32 @@ const ProfileImage = memo(() => (
   </div>
 ));
 
+
+// Angka menghitung naik saat kartu masuk layar.
+const CountUp = ({ value }) => {
+  const ref = useRef(null);
+  const [display, setDisplay] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof value !== "number") return undefined;
+    let raf;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = (t) => {
+        const k = Math.min(1, (t - start) / 1600);
+        setDisplay(Math.round(value * (1 - Math.pow(1 - k, 3))));
+        if (k < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [value]);
+  return <span ref={ref}>{display}</span>;
+};
+
 const StatCard = memo(({ icon: Icon, color, value, label, description, animation }) => (
   <div data-aos={animation} data-aos-duration={1300} className="relative group">
     <div className="relative z-10 bg-gray-900/50 backdrop-blur-lg rounded-2xl p-6 border border-white/10 overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-2xl h-full flex flex-col justify-between">
@@ -78,7 +104,7 @@ const StatCard = memo(({ icon: Icon, color, value, label, description, animation
           data-aos-duration="1500"
           data-aos-anchor-placement="top-bottom"
         >
-          {value}
+          <CountUp value={value} />
         </span>
       </div>
 
