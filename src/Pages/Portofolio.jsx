@@ -309,7 +309,11 @@ export default function FullWidthTabs({ showCertificatesTab = true, showGithubTa
 
   // Tab Certificates bisa di-hide dari menu Settings admin. Tech Stack
   // sekarang tampil sebagai marquee di bawah hero, bukan tab lagi.
-  const githubProjects = projects.filter(isGithubProject);
+  const githubProjects = projects.filter(isGithubProject).slice().sort((a, b) => {
+    const n = (x) => { const m = /^(\d+)\/(\d+)/.exec((x.Metrics || [])[0] || ""); return m ? [Number(m[2]), Number(m[1])] : [0, 0]; };
+    const [at, am] = n(a); const [bt, bm] = n(b);
+    return bt - at || bm - am;
+  });
   const tabDefs = [
     { id: "projects", icon: Code, label: `Projects (${showGithubTab ? projects.length - githubProjects.length : projects.length})`, visible: true },
     { id: "github", icon: Github, label: `GitHub Project (${githubProjects.length})`, visible: showGithubTab },
