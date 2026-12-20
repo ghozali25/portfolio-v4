@@ -222,6 +222,65 @@ export default function FullWidthTabs({ showCertificatesTab = true, showGithubTa
     fetchData();
   }, [fetchData]);
 
+  // GitHub Project auto-sync: ambil PR king langsung dari GitHub API
+  // (cache 6 jam), repo baru langsung tampil tanpa input manual.
+  useEffect(() => {
+    const KEY = "gh-pr-sync-v1";
+    const apply = (repos) => {
+      setProjects((prev) => {
+        const byUrl = new Map(prev.map((x) => [(x.Github || "").toLowerCase(), x]));
+        const merged = prev.map((x) => {
+          const r = repos.find((y) => y.url.toLowerCase() === (x.Github || "").toLowerCase());
+          return r ? { ...x, Metrics: [`${r.merged}/${r.total} PRs merged`] } : x;
+        });
+        repos.forEach((r) => {
+          if (!byUrl.has(r.url.toLowerCase())) {
+            merged.push({
+              id: `gh-${r.full}`, Title: r.name,
+              Description: `Open-source contributions to ${r.full} — ${r.merged} of ${r.total} pull requests merged.`,
+              Img: `https://opengraph.githubassets.com/1/${r.full}`,
+              Link: `https://github.com/${r.full}/pulls?q=is%3Apr+author%3Aghozali25`,
+              Github: r.url, Features: [], TechStack: [], Gallery: [],
+              Category: "GitHub", Featured: false,
+              Metrics: [`${r.merged}/${r.total} PRs merged`],
+              Role: "Contributor", Year: "2026", Client: "",
+              Problem: "", Solution: "", Result: "", Embed: "",
+            });
+          }
+        });
+        return merged;
+      });
+    };
+    try {
+      const cached = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (cached && Date.now() - cached.at < 6 * 3600 * 1000) { apply(cached.repos); return; }
+    } catch { /* abaikan cache rusak */ }
+    (async () => {
+      try {
+        const items = [];
+        for (let page = 1; page <= 3; page += 1) {
+          const res = await fetch(`https://api.github.com/search/issues?q=author:ghozali25+type:pr&per_page=100&page=${page}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          items.push(...(data.items || []));
+          if ((data.items || []).length < 100) break;
+        }
+        const map = new Map();
+        items.forEach((it) => {
+          const full = it.repository_url.split("/repos/")[1];
+          if (!full || full.startsWith("ghozali25/")) return;
+          const r = map.get(full) || { full, name: full.split("/")[1], url: `https://github.com/${full}`, total: 0, merged: 0 };
+          r.total += 1;
+          if (it.pull_request?.merged_at) r.merged += 1;
+          map.set(full, r);
+        });
+        const repos = [...map.values()];
+        localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), repos }));
+        apply(repos);
+      } catch { /* offline/rate-limit: tampilkan data DB saja */ }
+    })();
+  }, [projects.length > 0]);
+
   useEffect(() => {
     AOS.refreshHard();
   }, [projects.length, certificates.length, value, showAllProjects]);
