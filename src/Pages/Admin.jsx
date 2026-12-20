@@ -415,6 +415,7 @@ const Admin = () => {
   const [siteSettings, setSiteSettings] = useState(DEFAULT_SITE_SETTINGS);
   const [settingsMissing, setSettingsMissing] = useState(false);
   const [savingSetting, setSavingSetting] = useState(null);
+  const [githubUsername, setGithubUsername] = useState("ghozali25");
   const [brandName, setBrandName] = useState("Ali");
   const [brandFavicon, setBrandFavicon] = useState("");
   const [savingBrand, setSavingBrand] = useState(false);
@@ -940,11 +941,12 @@ const Admin = () => {
 
   // Auto-fetch PR GitHub king -> upsert project Category GitHub.
   const syncGithubProjects = async () => {
+    const ghUser = (siteSettings.github_username || githubUsername || "ghozali25").trim();
     try {
       Swal.fire({ title: "Syncing GitHub PRs...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       const items = [];
       for (let page = 1; page <= 3; page += 1) {
-        const res = await fetch(`https://api.github.com/search/issues?q=author:ghozali25+type:pr&per_page=100&page=${page}`);
+        const res = await fetch(`https://api.github.com/search/issues?q=author:${ghUser}+type:pr&per_page=100&page=${page}`);
         if (!res.ok) throw new Error(`GitHub API ${res.status}`);
         const data = await res.json();
         items.push(...(data.items || []));
@@ -953,7 +955,7 @@ const Admin = () => {
       const map = new Map();
       items.forEach((it) => {
         const full = it.repository_url.split("/repos/")[1];
-        if (!full || full.startsWith("ghozali25/")) return;
+        if (!full || full.startsWith(`${ghUser}/`)) return;
         const r = map.get(full) || { full, total: 0, merged: 0 };
         r.total += 1;
         if (it.pull_request?.merged_at) r.merged += 1;
@@ -975,7 +977,7 @@ const Admin = () => {
             Title: r.full.split("/")[1],
             Description: `Open-source contributions to ${r.full} — ${r.merged} of ${r.total} pull requests merged.`,
             Img: `https://opengraph.githubassets.com/1/${r.full}`,
-            Link: `https://github.com/${r.full}/pulls?q=is%3Apr+author%3Aghozali25`,
+            Link: `https://github.com/${r.full}/pulls?q=is%3Apr+author%3A${ghUser}`,
             Github: url, Category: "GitHub", Role: "Contributor", Year: "2026",
             Metrics: metrics, Features: features, TechStack: [], Gallery: [],
           }]);
@@ -1066,6 +1068,7 @@ const Admin = () => {
     setSiteSettings(settings);
     setSettingsMissing(missing);
     setBrandName(settings.brand_name || "Ali");
+    setGithubUsername(settings.github_username || "ghozali25");
     setBrandFavicon(settings.brand_favicon || "");
     applyFavicon(settings.brand_favicon);
   };
@@ -2782,7 +2785,13 @@ const Admin = () => {
                 </div>
               </div>
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-                <h2 className="text-lg font-semibold text-slate-800">Show on Front End</h2>
+                <h2 className="text-lg font-semibold text-slate-800">GitHub Username</h2>
+                <p className="text-sm text-slate-500 mt-1">Author used by Sync GitHub PRs and the GitHub Project auto-fetch.</p>
+                <div className="mt-3 flex gap-2">
+                  <input value={githubUsername} onChange={(e) => setGithubUsername(e.target.value)} placeholder="ghozali25" className="flex-1 p-3 min-h-[48px] rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-400/60" />
+                  <button type="button" onClick={async () => { const name = githubUsername.trim(); const error = await saveSiteSetting("github_username", name); if (error) { Swal.fire("Error", "Failed to save GitHub username.", "error"); return; } setSiteSettings((prev) => ({ ...prev, github_username: name })); Swal.fire("Saved", "GitHub username updated.", "success"); }} className="px-5 min-h-[48px] rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition">Save</button>
+                </div>
+                <h2 className="text-lg font-semibold text-slate-800 mt-8">Show on Front End</h2>
                 <p className="text-sm text-slate-500 mt-1">On = the section is shown on the public page, off = hidden. Changes are saved immediately.</p>
                 {settingsMissing && (
                   <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-slate-600">

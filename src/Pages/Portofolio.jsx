@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { fetchSiteSettings } from "../lib/siteSettings";
 import { supabase } from "../lib/supabaseClient";
 import PropTypes from "prop-types";
 import { useTheme } from "@mui/material/styles";
@@ -225,6 +226,7 @@ export default function FullWidthTabs({ showCertificatesTab = true, showGithubTa
   // GitHub Project auto-sync: ambil PR king langsung dari GitHub API
   // (cache 6 jam), repo baru langsung tampil tanpa input manual.
   useEffect(() => {
+    let ghUser = "ghozali25";
     const KEY = "gh-pr-sync-v1";
     const apply = (repos) => {
       setProjects((prev) => {
@@ -239,7 +241,7 @@ export default function FullWidthTabs({ showCertificatesTab = true, showGithubTa
               id: `gh-${r.full}`, Title: r.name,
               Description: `Open-source contributions to ${r.full} — ${r.merged} of ${r.total} pull requests merged.`,
               Img: `https://opengraph.githubassets.com/1/${r.full}`,
-              Link: `https://github.com/${r.full}/pulls?q=is%3Apr+author%3Aghozali25`,
+              Link: `https://github.com/${r.full}/pulls?q=is%3Apr+author%3A${ghUser}`,
               Github: r.url, Features: [], TechStack: [], Gallery: [],
               Category: "GitHub", Featured: false,
               Metrics: [`${r.merged}/${r.total} PRs merged`],
@@ -251,6 +253,7 @@ export default function FullWidthTabs({ showCertificatesTab = true, showGithubTa
         return merged;
       });
     };
+    (async () => { try { const { settings } = await fetchSiteSettings(); if (settings.github_username) ghUser = settings.github_username; } catch { /* default */ } })();
     try {
       const cached = JSON.parse(localStorage.getItem(KEY) || "null");
       if (cached && Date.now() - cached.at < 6 * 3600 * 1000) { apply(cached.repos); return; }
@@ -259,7 +262,7 @@ export default function FullWidthTabs({ showCertificatesTab = true, showGithubTa
       try {
         const items = [];
         for (let page = 1; page <= 3; page += 1) {
-          const res = await fetch(`https://api.github.com/search/issues?q=author:ghozali25+type:pr&per_page=100&page=${page}`);
+          const res = await fetch(`https://api.github.com/search/issues?q=author:${ghUser}+type:pr&per_page=100&page=${page}`);
           if (!res.ok) return;
           const data = await res.json();
           items.push(...(data.items || []));
@@ -268,7 +271,7 @@ export default function FullWidthTabs({ showCertificatesTab = true, showGithubTa
         const map = new Map();
         items.forEach((it) => {
           const full = it.repository_url.split("/repos/")[1];
-          if (!full || full.startsWith("ghozali25/")) return;
+          if (!full || full.startsWith(`${ghUser}/`)) return;
           const r = map.get(full) || { full, name: full.split("/")[1], url: `https://github.com/${full}`, total: 0, merged: 0 };
           r.total += 1;
           if (it.pull_request?.merged_at) r.merged += 1;
