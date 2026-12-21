@@ -150,19 +150,14 @@ const Home = () => {
 
   // Lottie configuration
   
-  const isDefaultAnim = heroAnim.preset === "current";
   const lottieOptions = {
     src: heroAnim.url,
     loop: true,
     autoplay: true,
     style: { width: "100%", height: "100%" },
-    className: `${HERO_MEDIA_CLASS} transition-all duration-500 ${
-      isDefaultAnim
-        ? (isHovering
-          ? "scale-[180%] sm:scale-[160%] md:scale-[150%] lg:scale-[145%] rotate-2"
-          : "scale-[175%] sm:scale-[155%] md:scale-[145%] lg:scale-[140%]")
-        : "scale-100"
-    }`
+    // Tanpa overscale: scale 140%+ membuat animasi terpotong kolom
+    // kanan (overflow). Ukuran diatur dari HERO_MEDIA_BOX_CLASS.
+    className: `${HERO_MEDIA_CLASS} transition-all duration-500 scale-100`
   };
 
   return (
@@ -214,7 +209,7 @@ const Home = () => {
             </div>
 
             {/* Right Column - Hero animation, desktop only (hidden on mobile) */}
-            <div className="hidden lg:flex w-full lg:w-1/2 relative items-center justify-center order-2 lg:order-2 overflow-hidden"
+            <div className="hidden lg:flex w-full lg:w-1/2 relative items-center justify-center order-2 lg:order-2"
               onMouseEnter={() => setIsHovering(true)}
               onMouseLeave={() => setIsHovering(false)}
               data-aos="fade-left"
@@ -226,7 +221,7 @@ const Home = () => {
                 </div>
 
                 <div className={`hero-media relative z-10 w-full h-full opacity-90 transform transition-transform duration-500 ${
-                  isHovering ? "scale-105" : "scale-100"
+                  isHovering ? "scale-[1.02]" : "scale-100"
                 }`}>
                   {heroAnim.type === "lottie"
                     ? <React.Suspense fallback={<div className="w-full h-full" aria-hidden="true" />}><DotLottieReact key={heroAnim.url} {...lottieOptions} /></React.Suspense>

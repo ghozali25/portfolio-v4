@@ -12,7 +12,7 @@ const BASE = import.meta.env.BASE_URL || "/";
 // media mengisi kotak dengan object-contain, jadi ganti animasi
 // tidak mengubah ukuran dan layout tidak melompat.
 export const HERO_MEDIA_BOX_CLASS =
-  "relative w-full max-w-[520px] h-[320px] sm:h-[420px] lg:h-[520px] xl:h-[560px] mx-auto shrink-0";
+  "relative w-full max-w-[560px] h-[320px] sm:h-[420px] lg:h-[480px] xl:h-[560px] mx-auto shrink-0";
 export const HERO_MEDIA_CLASS = "block w-full h-full object-contain bg-transparent";
 // Preview tabel admin: kotak tetap yang sama untuk semua baris/tipe.
 export const HERO_PREVIEW_BOX_CLASS =

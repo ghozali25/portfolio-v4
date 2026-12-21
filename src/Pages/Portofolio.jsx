@@ -14,7 +14,7 @@ import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
 import SectionHeading from "../components/SectionHeading";
-import { Code, Award, Star, Github } from "lucide-react";
+import { Code, Award, Github } from "lucide-react";
 import { isGithubProject } from "../lib/githubProject";
 
 // Separate ShowMore/ShowLess button component
@@ -327,7 +327,6 @@ export default function FullWidthTabs({ showCertificatesTab = true, showGithubTa
 
   const filteredProjects = showGithubTab ? projects.filter((p) => !isGithubProject(p)) : projects;
   const displayedProjects = showAllProjects ? filteredProjects : filteredProjects.slice(0, initialItems);
-  const featuredProjects = projects.filter((p) => p.Featured).slice(0, 6);
   const displayedCertificates = showAllCertificates ? certificates : certificates.slice(0, initialItems);
   const displayedGithub = showAllGithub ? githubProjects : githubProjects.slice(0, initialItems);
 
@@ -350,22 +349,6 @@ export default function FullWidthTabs({ showCertificatesTab = true, showGithubTa
           </button>
         </div>
       </div>
-
-      {featuredProjects.length > 0 && (
-        <div className="mb-10">
-          <h3 className="flex items-center gap-2 text-xl font-semibold text-white mb-5">
-            <Star className="w-5 h-5 text-amber-400 fill-amber-400" /> Selected Work
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
-            {featuredProjects.map((project) => (
-              <CardProject key={`featured-${project.id}`} Img={project.Img} Title={project.Title}
-                Description={project.Description} Link={project.Link} id={project.id}
-                Category={project.Category} Metrics={project.Metrics} Featured
-                project={project} onQuickView={setQuickView} />
-            ))}
-          </div>
-        </div>
-      )}
 
       <Box sx={{ width: "100%" }}>
         {/* AppBar and Tabs section - unchanged */}
