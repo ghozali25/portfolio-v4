@@ -242,6 +242,8 @@ const ProjectDetails = ({ id }) => {
     : [];
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}#project/${id}` : "";
   const shareText = project ? `${project.Title} — Ahmad Ghozali` : "";
+  const hasLivePreview = /^https:\/\//i.test(project?.Embed || "");
+  const hasCaseStudy = Boolean(project?.Problem || project?.Solution || project?.Result);
   const copyShare = async () => {
     try { await navigator.clipboard.writeText(shareUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch (_) {}
   };
@@ -345,8 +347,6 @@ const ProjectDetails = ({ id }) => {
 
               <ProjectStats project={project} />
 
-              <LivePreview embed={project.Embed} title={project.Title} dark />
-
               <div className="flex flex-wrap gap-3 md:gap-4">
                 {/* Action buttons */}
                 {project.Link && (
@@ -387,21 +387,6 @@ const ProjectDetails = ({ id }) => {
                 <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white/90 hover:bg-white/10 transition">X</a>
               </div>
 
-              <div className="space-y-4 md:space-y-6">
-                <h3 className="text-lg md:text-xl font-semibold text-white/90 mt-[3rem] md:mt-0 flex items-center gap-2 md:gap-3">
-                  <Code2 className="w-4 h-4 md:w-5 md:h-5 text-blue-400" />
-                  Technologies Used
-                </h3>
-                {project.TechStack.length > 0 ? (
-                  <div className="flex flex-wrap gap-2 md:gap-3">
-                    {project.TechStack.map((tech, index) => (
-                      <TechBadge key={index} tech={tech} />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-sm md:text-base text-gray-400 opacity-50">No technologies added.</p>
-                )}
-              </div>
             </div>
 
             <div className="space-y-6 md:space-y-10 animate-slideInRight">
@@ -439,15 +424,45 @@ const ProjectDetails = ({ id }) => {
             </div>
           </div>
 
-          {(project.Problem || project.Solution || project.Result) && (
-            <div className="grid md:grid-cols-3 gap-5 mt-12 md:mt-16">
-              {[["The Problem", project.Problem, Target], ["The Solution", project.Solution, Lightbulb], ["The Result", project.Result, TrendingUp]]
-                .filter(([, v]) => v).map(([title, text, Icon]) => (
-                <div key={title} className="rounded-2xl bg-white/[0.02] backdrop-blur-xl border border-white/10 p-6 hover:border-teal-400/40 transition-colors">
-                  <h3 className="flex items-center gap-2 font-semibold text-white/90"><Icon className="w-5 h-5 text-teal-400" /> {title}</h3>
-                  <p className="mt-3 text-sm md:text-base text-gray-300/90 leading-relaxed whitespace-pre-line">{text}</p>
+          {/* Live Preview sejajar Technologies + Problem/Solution/Result
+              yang bertumpuk vertikal di kanan; sesudahnya hanya Gallery. */}
+          {(hasLivePreview || project.TechStack.length > 0 || hasCaseStudy) && (
+            <div className={`mt-12 md:mt-16 grid items-start gap-8 ${hasLivePreview && (project.TechStack.length > 0 || hasCaseStudy) ? "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : ""}`}>
+              {hasLivePreview && (
+                <div className="[&>div]:mt-0">
+                  <LivePreview embed={project.Embed} title={project.Title} dark />
                 </div>
-              ))}
+              )}
+              {(project.TechStack.length > 0 || hasCaseStudy) && (
+                <div className="space-y-8">
+              <div className="space-y-4 md:space-y-6">
+                <h3 className="text-lg md:text-xl font-semibold text-white/90 flex items-center gap-2 md:gap-3">
+                  <Code2 className="w-4 h-4 md:w-5 md:h-5 text-blue-400" />
+                  Technologies Used
+                </h3>
+                {project.TechStack.length > 0 ? (
+                  <div className="flex flex-wrap gap-2 md:gap-3">
+                    {project.TechStack.map((tech, index) => (
+                      <TechBadge key={index} tech={tech} />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm md:text-base text-gray-400 opacity-50">No technologies added.</p>
+                )}
+              </div>
+              {hasCaseStudy && (
+                <div className="grid gap-5">
+                {[["The Problem", project.Problem, Target], ["The Solution", project.Solution, Lightbulb], ["The Result", project.Result, TrendingUp]]
+                  .filter(([, v]) => v).map(([title, text, Icon]) => (
+                  <div key={title} className="rounded-2xl bg-white/[0.02] backdrop-blur-xl border border-white/10 p-6 hover:border-teal-400/40 transition-colors">
+                    <h3 className="flex items-center gap-2 font-semibold text-white/90"><Icon className="w-5 h-5 text-teal-400" /> {title}</h3>
+                    <p className="mt-3 text-sm md:text-base text-gray-300/90 leading-relaxed whitespace-pre-line">{text}</p>
+                  </div>
+                ))}
+                </div>
+              )}
+                </div>
+              )}
             </div>
           )}
 
