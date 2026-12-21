@@ -101,7 +101,7 @@ const Dock = ({ settings = {} }) => {
   return (
     <nav
       aria-label="Dock navigation"
-      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[96vw] flex flex-col items-center"
+      className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[96vw] flex flex-col items-center md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div
