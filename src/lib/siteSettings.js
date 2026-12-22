@@ -39,7 +39,7 @@ export const DEFAULT_SITE_SETTINGS = {
 // non-CORS dari <img> header membuat load crossOrigin gagal dan
 // fallback lama memasang gambar kotak aslinya ke tab.
 let faviconToken = 0;
-const DEFAULT_FAVICON = "./favicon/favicon-circle.svg";
+const DEFAULT_FAVICON = "./favicon/favicon-32x32.png?v=ag3";
 function setFaviconLinks(href, type) {
   document
     .querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="shortcut icon"]')
